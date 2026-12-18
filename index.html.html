@@ -438,10 +438,23 @@
     const STORAGE_KEY = 'sunrise_cattle_company_v2';
     const TAG_COLORS = ['Yellow', 'Red', 'Green', 'Blue', 'Orange', 'White', 'Black', 'Pink'];
     const COAT_COLORS = ['Black', 'Red', 'White', 'Gray', 'Yellow'];
-    const DESCRIPTIONS = ['White Face', 'Mot', 'Star', 'White Belly'];
+    const DESCRIPTIONS = ['Solid', 'White Face', 'Mot', 'Star', 'White Belly'];
+    const BCS_OPTIONS = [
+      { value: '', label: '— Not Recorded —' },
+      { value: '1', label: '1 - Emaciated' },
+      { value: '2', label: '2 - Very Thin' },
+      { value: '3', label: '3 - Thin' },
+      { value: '4', label: '4 - Borderline' },
+      { value: '5', label: '5 - Moderate' },
+      { value: '6', label: '6 - Good' },
+      { value: '7', label: '7 - Fleshy' },
+      { value: '8', label: '8 - Obese' },
+      { value: '9', label: '9 - Very Obese' }
+    ];
     const HERD_SEXES = ['Cow', 'Bull', 'Heifer'];
     const CALF_SEXES = ['Bull', 'Heifer', 'Steer'];
-    const EXPENSE_CATS = ['Day Work', 'Pasture Lease', 'Miscellaneous'];
+    const EXPENSE_CATS = ['Day Work', 'Pasture Lease', 'Supplement', 'Feed', 'Miscellaneous'];
+    const MED_SUGGESTIONS = ['Penicillin', 'Nuflor', 'Draxxin', 'Banamine', 'Oxytetracycline', 'LA-200', 'Baytril'];
 
     const NAV_ITEMS = [
       { id: 'dashboard', label: 'Dashboard', icon: '📊' },
@@ -511,6 +524,7 @@
             useAI: false, hormones: [], dateInseminated: '', aiBullName: '', cleanUpBullDate: '',
             dateBullExposed: '2026-04-15', bullExposedName: 'Thunder 88B',
             predictedDueDate: addDays('2026-04-15', 283),
+            bcsBreeding: '6', bcsCalving: '5',
             calvingDifficulties: 'None', nursingDifficulties: 'None', favorite: true
           },
           {
@@ -523,6 +537,7 @@
             useAI: false, hormones: [], dateInseminated: '', aiBullName: '', cleanUpBullDate: '',
             dateBullExposed: '2026-05-01', bullExposedName: 'Thunder 88B',
             predictedDueDate: addDays('2026-05-01', 283),
+            bcsBreeding: '5', bcsCalving: '5',
             calvingDifficulties: 'None', nursingDifficulties: 'None', favorite: true
           },
           {
@@ -535,6 +550,7 @@
             useAI: false, hormones: [], dateInseminated: '', aiBullName: '', cleanUpBullDate: '',
             dateBullExposed: '2026-04-22', bullExposedName: 'Copper King 12',
             predictedDueDate: addDays('2026-04-22', 283),
+            bcsBreeding: '4', bcsCalving: '4',
             calvingDifficulties: 'Minor pull in 2024', nursingDifficulties: 'None', favorite: false
           },
           {
@@ -552,6 +568,7 @@
             dateInseminated: '2026-04-22', aiBullName: 'SAV Rainfall 6846', cleanUpBullDate: '2026-05-12',
             dateBullExposed: '', bullExposedName: '',
             predictedDueDate: addDays('2026-04-22', 283),
+            bcsBreeding: '6', bcsCalving: '',
             calvingDifficulties: '', nursingDifficulties: '', favorite: false
           },
           {
@@ -618,7 +635,9 @@
         expenses: [
           { id: 'ex_1', date: '2026-10-15', category: 'Day Work', amount: 450, description: 'Two day-riders for fall gather & chute work', headCount: 0, months: 0, ratePerAum: 0 },
           { id: 'ex_2', date: '2026-11-01', category: 'Pasture Lease', amount: 1800, description: 'South Ridge fall lease', headCount: 30, months: 3, ratePerAum: 20 },
-          { id: 'ex_3', date: '2026-11-18', category: 'Miscellaneous', amount: 315, description: 'Mineral tubs & fence wire', headCount: 0, months: 0, ratePerAum: 0 }
+          { id: 'ex_3', date: '2026-11-10', category: 'Supplement', amount: 340, description: 'Mineral tubs & trace salt blocks', headCount: 0, months: 0, ratePerAum: 0 },
+          { id: 'ex_4', date: '2026-11-15', category: 'Feed', amount: 1250, description: 'Grass hay bales (winter stockpile)', headCount: 0, months: 0, ratePerAum: 0 },
+          { id: 'ex_5', date: '2026-11-18', category: 'Miscellaneous', amount: 115, description: 'Fence wire & T-posts', headCount: 0, months: 0, ratePerAum: 0 }
         ],
         movementHistory: []
       };
@@ -860,6 +879,7 @@
             <button class="btn btn-primary btn-sm" onclick="openBatchModal('${target}','pasture')">📍 Move Pasture</button>
             <button class="btn btn-sky btn-sm" onclick="openBatchModal('${target}','vaccination')">💉 Log Vaccination</button>
             <button class="btn btn-teal btn-sm" onclick="openBatchModal('${target}','wormer')">🛡 Log Wormer</button>
+            <button class="btn btn-outline btn-sm" style="background:#fff;color:var(--ranch-dark)" onclick="openBatchModal('${target}','medication')">💊 Log Medication</button>
             <button class="btn btn-amber btn-sm" onclick="openBatchModal('${target}','sales')">💲 Sale / Disposition</button>
             <button class="btn btn-sm" style="background:rgba(255,255,255,0.14);color:#fff" onclick="openBatchModal('${target}','more')">⚙ More Edits</button>
           </div>
@@ -983,6 +1003,7 @@
                       ${a.sex === 'Bull' ? `<div class="small muted">Reg: ${esc(a.bullRegNumber || '—')}</div>`
                         : a.predictedDueDate ? `<div class="small bold">Due: ${esc(a.predictedDueDate)}</div><div class="small muted">${a.useAI ? 'AI: '+esc(a.aiBullName) : esc(a.bullExposedName)}</div>`
                         : `<span class="small muted">—</span>`}
+                      ${a.sex !== 'Bull' && (a.bcsBreeding || a.bcsCalving) ? `<div class="mt-2"><span class="badge ${(Number(a.bcsBreeding)<=4 && a.bcsBreeding) || (Number(a.bcsCalving)<=4 && a.bcsCalving) ? 'b-red' : 'b-teal'}">BCS B:${esc(a.bcsBreeding || '—')} / C:${esc(a.bcsCalving || '—')}</span></div>` : ''}
                     </td>
                     <td>${statusBadge}</td>
                     <td class="no-print">
@@ -1011,9 +1032,9 @@
         appearanceNotes: '', photo: '', purchaseDate: '', purchaseSeller: '', purchasePrice: '',
         salvage: false, salvagePrice: '', deathLoss: false, deathLossPrice: '', sold: false, soldPrice: '',
         bullName: '', bullBirthDate: '', bullRegNumber: '', bullRegPhoto: '',
-        pastureId: state.pastures[0]?.id || '', dateTurnedOut: todayStr(), dateRemoved: '',
-        useAI: false, hormones: [], dateInseminated: '', aiBullName: '', cleanUpBullDate: '',
+        dateInseminated: '', aiBullName: '', cleanUpBullDate: '',
         dateBullExposed: '', bullExposedName: '', predictedDueDate: '',
+        bcsBreeding: '', bcsCalving: '',
         calvingDifficulties: '', nursingDifficulties: '', favorite: false
       };
       modalPhotoData = a.photo || '';
@@ -1154,12 +1175,54 @@
               <div class="field"><label>Date Bull Exposed to Cow</label><input class="input" type="date" name="dateBullExposed" value="${esc(a.dateBullExposed)}" onchange="calcDueDateFrom(this.value)" /></div>
               <div class="field"><label>Bull Exposed Name</label><input class="input" name="bullExposedName" value="${esc(a.bullExposedName)}" /></div>
               <div class="field"><label>Predicted Due Date (+283d)</label><input class="input" type="date" name="predictedDueDate" id="predictedDueInput" value="${esc(a.predictedDueDate)}" /></div>
+              <div class="field">
+                <label>Body Score (BCS) at Breeding</label>
+                <select class="select" name="bcsBreeding">
+                  ${BCS_OPTIONS.map(o => `<option value="${o.value}" ${String(a.bcsBreeding || '')===o.value?'selected':''}>${o.label}</option>`).join('')}
+                </select>
+              </div>
+              <div class="field">
+                <label>Body Score (BCS) at Calving</label>
+                <select class="select" name="bcsCalving">
+                  ${BCS_OPTIONS.map(o => `<option value="${o.value}" ${String(a.bcsCalving || '')===o.value?'selected':''}>${o.label}</option>`).join('')}
+                </select>
+              </div>
               <div class="field"><label>Calving Difficulties</label><input class="input" name="calvingDifficulties" value="${esc(a.calvingDifficulties)}" placeholder="None" /></div>
               <div class="field"><label>Nursing Difficulties</label><input class="input" name="nursingDifficulties" value="${esc(a.nursingDifficulties)}" placeholder="None" /></div>
             </div>
           </div>
 
           ${a.id ? `
+            <div class="form-section teal">
+              <div class="flex items-center justify-between mb-2">
+                <div class="form-section-title" style="margin:0">Medications (${linkedHealth.filter(r => r.recordType === 'Medication').length})</div>
+                <button type="button" class="btn btn-outline btn-sm" onclick="toggleInlineMedForm('animal')">+ Add Medication</button>
+              </div>
+              <div id="inlineMedForm_animal" class="hidden" style="background:#fff;border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:10px;">
+                <div class="form-grid">
+                  <div class="field"><label>Date</label><input class="input" type="date" id="im_date_animal" value="${todayStr()}" /></div>
+                  <div class="field"><label>Time</label><input class="input" type="time" id="im_time_animal" value="08:00" /></div>
+                  <div class="field"><label>Medication Name / Type</label><input class="input" list="medList" id="im_type_animal" placeholder="e.g. Penicillin, Draxxin" /></div>
+                  <div class="field"><label>Price ($)</label><input class="input" type="number" step="0.01" id="im_price_animal" placeholder="0.00" /></div>
+                  <div class="field full"><label>Cause / Reason</label><input class="input" id="im_cause_animal" placeholder="e.g. Foot rot, Pinkeye, Pneumonia, Scours" /></div>
+                  <div class="field full"><label>Notes</label><input class="input" id="im_notes_animal" placeholder="Optional dosage / withdrawal notes" /></div>
+                </div>
+                <div class="flex gap-2 mt-2">
+                  <button type="button" class="btn btn-primary btn-sm" onclick="saveInlineMedication('${a.id}', 'animal')">Save Medication</button>
+                  <button type="button" class="btn btn-outline btn-sm" onclick="toggleInlineMedForm('animal')">Cancel</button>
+                </div>
+              </div>
+              <datalist id="medList">${MED_SUGGESTIONS.map(m => `<option value="${m}"></option>`).join('')}</datalist>
+              ${linkedHealth.filter(r => r.recordType === 'Medication').length ? linkedHealth.filter(r => r.recordType === 'Medication').map(r => `
+                <div class="flex items-center justify-between" style="padding:6px 0;border-bottom:1px solid #e2e8f0;">
+                  <div class="small">
+                    <strong>${esc(r.treatmentType)}</strong> &middot; ${esc(r.date)}${r.time ? ' ' + esc(r.time) : ''}
+                    <div class="muted">${r.cause ? 'Cause: ' + esc(r.cause) + ' &middot; ' : ''}${fmtMoney(r.price)}${r.notes ? ' &middot; ' + esc(r.notes) : ''}</div>
+                  </div>
+                  <button type="button" class="btn btn-danger btn-sm" onclick="deleteInlineMedication('${r.id}', '${a.id}', 'animal')">✕</button>
+                </div>
+              `).join('') : '<div class="small muted">No medications recorded for this animal.</div>'}
+            </div>
             <div class="grid-2">
               <div class="form-section">
                 <div class="flex items-center justify-between mb-2">
@@ -1169,8 +1232,8 @@
                 ${linkedCalves.length ? linkedCalves.map(c => `<div class="small" style="padding:4px 0"><span class="tag-chip tag-${esc(c.earTagColor)}">#${esc(c.earTagNumber)}</span> ${esc(c.sex)} &middot; Wean: ${c.weanWeight || '—'} lb</div>`).join('') : '<div class="small muted">No calves linked yet.</div>'}
               </div>
               <div class="form-section">
-                <div class="form-section-title">Health History (${linkedHealth.length})</div>
-                ${linkedHealth.length ? linkedHealth.slice(0,5).map(r => `<div class="small" style="padding:4px 0"><strong>${esc(r.recordType)}:</strong> ${esc(r.treatmentType)} (${esc(r.date)})</div>`).join('') : '<div class="small muted">No treatments logged yet.</div>'}
+                <div class="form-section-title">Vaccination &amp; Wormer History (${linkedHealth.filter(r => r.recordType !== 'Medication').length})</div>
+                ${linkedHealth.filter(r => r.recordType !== 'Medication').length ? linkedHealth.filter(r => r.recordType !== 'Medication').slice(0,5).map(r => `<div class="small" style="padding:4px 0"><strong>${esc(r.recordType)}:</strong> ${esc(r.treatmentType)} (${esc(r.date)})</div>`).join('') : '<div class="small muted">No vaccinations or wormers logged yet.</div>'}
               </div>
             </div>
           ` : ''}
@@ -1265,6 +1328,8 @@
         dateBullExposed: fd.get('dateBullExposed') || '',
         bullExposedName: fd.get('bullExposedName') || '',
         predictedDueDate: fd.get('predictedDueDate') || '',
+        bcsBreeding: fd.get('bcsBreeding') || '',
+        bcsCalving: fd.get('bcsCalving') || '',
         calvingDifficulties: fd.get('calvingDifficulties') || '',
         nursingDifficulties: fd.get('nursingDifficulties') || ''
       };
@@ -1461,6 +1526,42 @@
             </div>
           </div>
 
+          ${c.id ? (() => {
+            const calfMeds = state.healthRecords.filter(r => r.recordType === 'Medication' && (r.animalIds || []).includes(c.id));
+            return `
+              <div class="form-section teal">
+                <div class="flex items-center justify-between mb-2">
+                  <div class="form-section-title" style="margin:0">Medications (${calfMeds.length})</div>
+                  <button type="button" class="btn btn-outline btn-sm" onclick="toggleInlineMedForm('calf')">+ Add Medication</button>
+                </div>
+                <div id="inlineMedForm_calf" class="hidden" style="background:#fff;border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:10px;">
+                  <div class="form-grid">
+                    <div class="field"><label>Date</label><input class="input" type="date" id="im_date_calf" value="${todayStr()}" /></div>
+                    <div class="field"><label>Time</label><input class="input" type="time" id="im_time_calf" value="08:00" /></div>
+                    <div class="field"><label>Medication Name / Type</label><input class="input" list="medList" id="im_type_calf" placeholder="e.g. Penicillin, Nuflor" /></div>
+                    <div class="field"><label>Price ($)</label><input class="input" type="number" step="0.01" id="im_price_calf" placeholder="0.00" /></div>
+                    <div class="field full"><label>Cause / Reason</label><input class="input" id="im_cause_calf" placeholder="e.g. Scours, Pneumonia, Pinkeye" /></div>
+                    <div class="field full"><label>Notes</label><input class="input" id="im_notes_calf" placeholder="Optional notes" /></div>
+                  </div>
+                  <div class="flex gap-2 mt-2">
+                    <button type="button" class="btn btn-primary btn-sm" onclick="saveInlineMedication('${c.id}', 'calf')">Save Medication</button>
+                    <button type="button" class="btn btn-outline btn-sm" onclick="toggleInlineMedForm('calf')">Cancel</button>
+                  </div>
+                </div>
+                <datalist id="medList">${MED_SUGGESTIONS.map(m => `<option value="${m}"></option>`).join('')}</datalist>
+                ${calfMeds.length ? calfMeds.map(r => `
+                  <div class="flex items-center justify-between" style="padding:6px 0;border-bottom:1px solid #e2e8f0;">
+                    <div class="small">
+                      <strong>${esc(r.treatmentType)}</strong> &middot; ${esc(r.date)}${r.time ? ' ' + esc(r.time) : ''}
+                      <div class="muted">${r.cause ? 'Cause: ' + esc(r.cause) + ' &middot; ' : ''}${fmtMoney(r.price)}${r.notes ? ' &middot; ' + esc(r.notes) : ''}</div>
+                    </div>
+                    <button type="button" class="btn btn-danger btn-sm" onclick="deleteInlineMedication('${r.id}', '${c.id}', 'calf')">✕</button>
+                  </div>
+                `).join('') : '<div class="small muted">No medications recorded for this calf.</div>'}
+              </div>
+            `;
+          })() : ''}
+
           <div class="modal-foot" style="margin:0 -20px -20px;">
             <button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button>
             <button type="submit" class="btn btn-amber">${c.id ? 'Save Calf' : 'Add Calf'}</button>
@@ -1562,143 +1663,249 @@
     }
 
     // ============================================================
-    // 4. PASTURES & WEATHER
+    // 4. PASTURES & LIVE WEATHER
     // ============================================================
+    function weatherCodeLabel(code) {
+      if (code === 0) return 'Clear';
+      if (code <= 3) return 'Partly Cloudy';
+      if (code <= 48) return 'Fog';
+      if (code <= 67) return 'Rain';
+      if (code <= 77) return 'Snow';
+      if (code <= 82) return 'Showers';
+      return 'Storm';
+    }
+
+    async function fetchPastureWeather(pastureId) {
+      const p = state.pastures.find(x => x.id === pastureId);
+      if (!p) return;
+      if (!p.lat || !p.lon) {
+        showToast('Add latitude/longitude for ' + p.name + ' first.', 'error');
+        return;
+      }
+      try {
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(p.lat)}&longitude=${encodeURIComponent(p.lon)}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto&forecast_days=3`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('Weather API error');
+        const data = await res.json();
+        weatherCache[p.id] = {
+          updatedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          current: {
+            temp: Math.round(data.current.temperature_2m),
+            humidity: Math.round(data.current.relative_humidity_2m),
+            wind: Math.round(data.current.wind_speed_10m),
+            condition: weatherCodeLabel(data.current.weather_code)
+          },
+          daily: (data.daily.time || []).slice(0, 3).map((d, i) => ({
+            date: d.slice(5),
+            hi: Math.round(data.daily.temperature_2m_max[i]),
+            lo: Math.round(data.daily.temperature_2m_min[i]),
+            precip: data.daily.precipitation_probability_max[i] ?? 0
+          })),
+          offline: false
+        };
+        showToast(`Weather updated for ${p.name}.`);
+      } catch (err) {
+        weatherCache[p.id] = {
+          updatedAt: 'Offline preview',
+          current: { temp: 72, humidity: 35, wind: 6, condition: 'Clear (offline est.)' },
+          daily: [
+            { date: 'Day 1', hi: 74, lo: 48, precip: 0 },
+            { date: 'Day 2', hi: 76, lo: 50, precip: 10 },
+            { date: 'Day 3', hi: 71, lo: 46, precip: 20 }
+          ],
+          offline: true
+        };
+        showToast(`Could not reach weather API for ${p.name}; showing offline estimate.`, 'error');
+      }
+      render();
+    }
+
+    async function fetchAllPastureWeather() {
+      for (const p of state.pastures) {
+        await fetchPastureWeather(p.id);
+      }
+    }
+
     function renderPastures() {
       return `
         <div class="page-header">
           <div>
             <h1 class="page-title">Pastures &amp; Weather</h1>
-            <p class="page-sub">Manage grazing locations and pull live Open-Meteo forecasts.</p>
+            <p class="page-sub">Manage grazing locations, head counts, and live 3-day forecasts.</p>
           </div>
-          <button class="btn btn-primary no-print" onclick="openPastureModal()">+ Add Pasture</button>
+          <div class="flex gap-2 flex-wrap no-print">
+            <button class="btn btn-sky" onclick="fetchAllPastureWeather()">↻ Refresh All Weather</button>
+            <button class="btn btn-primary" onclick="openPastureModal()">+ Add Pasture</button>
+          </div>
         </div>
+
         <div class="grid-3">
-          ${state.pastures.map(p => {
-            const count = state.animals.filter(a => a.pastureId === p.id && !a.sold && !a.salvage && !a.deathLoss).length;
+          ${state.pastures.length ? state.pastures.map(p => {
+            const headCount = state.animals.filter(a => a.pastureId === p.id && !a.sold && !a.salvage && !a.deathLoss).length;
+            const calfCount = state.calves.filter(c => c.pastureId === p.id && !c.sold && !c.salvage && !c.deathLoss && !c.movedToBeefSales).length;
             const w = weatherCache[p.id];
             return `
               <div class="card">
                 <div class="flex items-center justify-between mb-2">
-                  <h3 class="bold">${esc(p.name)}</h3>
-                  <span class="badge b-green">${count} head</span>
+                  <div>
+                    <h3 class="bold" style="color:var(--ranch-dark)">${esc(p.name)}</h3>
+                    <div class="small muted">${esc(p.location || 'No location')} &middot; ${p.acreage || '—'} ac</div>
+                  </div>
+                  <span class="badge b-green">${headCount} hd${calfCount ? ' + ' + calfCount + ' cf' : ''}</span>
                 </div>
-                <div class="small muted">${esc(p.location || 'No location')} &middot; ${p.acreage || '—'} acres</div>
-                <div class="small muted mt-2">${esc(p.notes || '')}</div>
-                <div class="mt-3" style="padding:12px;border-radius:12px;background:#f8fafc;border:1px solid var(--border);">
+                ${p.notes ? `<div class="small muted mb-2">${esc(p.notes)}</div>` : ''}
+
+                <div style="background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:10px;margin:10px 0;">
                   ${w && w.current ? `
                     <div class="flex items-center justify-between">
-                      <span class="bold" style="font-size:20px">${w.current.temp}°F</span>
-                      <span class="small muted">Wind ${w.current.wind} mph &middot; Precip ${w.current.precip}%</span>
+                      <div>
+                        <div class="bold" style="font-size:18px;color:var(--ranch-dark)">${w.current.temp}°F <span class="small muted">${esc(w.current.condition)}</span></div>
+                        <div class="small muted">💧 ${w.current.humidity}% &middot; 💨 ${w.current.wind} mph</div>
+                      </div>
+                      <div class="small muted" style="text-align:right">${esc(w.updatedAt)}</div>
                     </div>
                     <div class="forecast-strip">
-                      ${w.days.map(d => `<div class="forecast-day"><div class="bold">${d.date.slice(5)}</div><div>${d.hi}° / ${d.lo}°</div><div class="muted">${d.rain}% rain</div></div>`).join('')}
+                      ${w.daily.map(d => `
+                        <div class="forecast-day">
+                          <div class="bold">${esc(d.date)}</div>
+                          <div>${d.hi}° / ${d.lo}°</div>
+                          <div class="muted">☔ ${d.precip}%</div>
+                        </div>
+                      `).join('')}
                     </div>
-                  ` : `<div class="small muted">${w && w.error ? 'Offline fallback: Clear ~68°F, Wind 6 mph' : 'Weather not loaded yet.'}</div>`}
+                  ` : `<div class="small muted">No weather loaded yet. Click <strong>Refresh</strong> to fetch live forecast.</div>`}
                 </div>
-                <div class="flex gap-2 mt-3 no-print">
-                  <button class="btn btn-sky btn-sm" onclick="fetchWeather('${p.id}')">↻ Live Weather</button>
+
+                <div class="flex gap-2 flex-wrap no-print">
+                  <button class="btn btn-sky btn-sm" onclick="fetchPastureWeather('${p.id}')">↻ Weather</button>
                   <button class="btn btn-outline btn-sm" onclick="openPastureModal('${p.id}')">Edit</button>
+                  <button class="btn btn-danger btn-sm" onclick="deletePasture('${p.id}')">✕</button>
                 </div>
               </div>
             `;
-          }).join('')}
+          }).join('') : `<div class="card empty"><div class="big">🌾</div>No pastures added yet.</div>`}
         </div>
       `;
     }
-    async function fetchWeather(pastureId) {
-      const p = state.pastures.find(x => x.id === pastureId);
-      if (!p) return;
-      const lat = p.lat || 33.7475, lon = p.lon || -116.9719;
-      try {
-        const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto&forecast_days=3`);
-        const data = await res.json();
-        weatherCache[pastureId] = {
-          current: {
-            temp: Math.round(data.current.temperature_2m),
-            wind: Math.round(data.current.wind_speed_10m),
-            precip: data.daily.precipitation_probability_max[0] || 0
-          },
-          days: data.daily.time.map((t, i) => ({
-            date: t,
-            hi: Math.round(data.daily.temperature_2m_max[i]),
-            lo: Math.round(data.daily.temperature_2m_min[i]),
-            rain: data.daily.precipitation_probability_max[i] || 0
-          }))
-        };
-        showToast(`Weather updated for ${p.name}.`);
-      } catch (err) {
-        weatherCache[pastureId] = { error: true };
-        showToast('Could not reach weather API; showing fallback.', 'error');
-      }
-      render();
-    }
+
     function openPastureModal(id) {
-      const p = id ? state.pastures.find(x => x.id === id) : { id: '', name: '', location: '', lat: 33.7475, lon: -116.9719, acreage: '', notes: '' };
+      const p = id ? state.pastures.find(x => x.id === id) : {
+        id: '', name: '', location: '', lat: 33.7475, lon: -116.9719, acreage: '', notes: ''
+      };
       openModal(`
         <div class="modal-head"><h3>${p.id ? 'Edit Pasture' : 'Add Pasture'}</h3><button class="modal-close" onclick="closeModal()">×</button></div>
         <form class="modal-body" onsubmit="savePasture(event, '${p.id}')">
           <div class="form-grid">
-            <div class="field full"><label>Pasture Name *</label><input class="input" name="name" required value="${esc(p.name)}" /></div>
-            <div class="field"><label>Location / Town</label><input class="input" name="location" value="${esc(p.location)}" placeholder="Hemet, CA" /></div>
-            <div class="field"><label>Acreage</label><input class="input" type="number" name="acreage" value="${esc(p.acreage)}" /></div>
-            <div class="field"><label>Latitude</label><input class="input" type="number" step="0.0001" name="lat" value="${esc(p.lat)}" /></div>
-            <div class="field"><label>Longitude</label><input class="input" type="number" step="0.0001" name="lon" value="${esc(p.lon)}" /></div>
-            <div class="field full"><label>Notes</label><input class="input" name="notes" value="${esc(p.notes)}" /></div>
+            <div class="field full"><label>Pasture Name *</label><input class="input" name="name" required value="${esc(p.name)}" placeholder="e.g. North Meadow" /></div>
+            <div class="field full"><label>Location (City, State)</label><input class="input" name="location" value="${esc(p.location)}" placeholder="e.g. Hemet, CA" /></div>
+            <div class="field"><label>Acreage</label><input class="input" type="number" name="acreage" value="${esc(p.acreage)}" placeholder="e.g. 320" /></div>
+            <div class="field"><label>Latitude</label><input class="input" type="number" step="0.0001" name="lat" value="${esc(p.lat)}" placeholder="33.7475" /></div>
+            <div class="field"><label>Longitude</label><input class="input" type="number" step="0.0001" name="lon" value="${esc(p.lon)}" placeholder="-116.9719" /></div>
+            <div class="field full"><label>Notes</label><input class="input" name="notes" value="${esc(p.notes)}" placeholder="Water source, forage type, fencing..." /></div>
           </div>
           <div class="modal-foot" style="margin:16px -20px -20px;">
             <button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button>
-            <button type="submit" class="btn btn-primary">Save Pasture</button>
+            <button type="submit" class="btn btn-primary">${p.id ? 'Save Pasture' : 'Add Pasture'}</button>
           </div>
         </form>
       `, true);
     }
+
     function savePasture(e, id) {
       e.preventDefault();
       const fd = new FormData(e.target);
       const data = {
-        id: id || uid('pas'), name: fd.get('name'), location: fd.get('location'),
-        acreage: Number(fd.get('acreage')) || 0, lat: Number(fd.get('lat')) || 33.7475,
-        lon: Number(fd.get('lon')) || -116.9719, notes: fd.get('notes') || ''
+        id: id || uid('pas'),
+        name: (fd.get('name') || '').trim(),
+        location: (fd.get('location') || '').trim(),
+        acreage: Number(fd.get('acreage')) || 0,
+        lat: parseFloat(fd.get('lat')) || 33.7475,
+        lon: parseFloat(fd.get('lon')) || -116.9719,
+        notes: (fd.get('notes') || '').trim()
       };
       if (id) {
         const idx = state.pastures.findIndex(x => x.id === id);
         if (idx >= 0) state.pastures[idx] = data;
-      } else state.pastures.push(data);
-      saveState(); closeModal(); render(); showToast('Pasture saved.');
+        showToast('Pasture updated.');
+      } else {
+        state.pastures.push(data);
+        showToast('Pasture added.');
+      }
+      saveState(); closeModal(); render();
+    }
+
+    function deletePasture(id) {
+      state.pastures = state.pastures.filter(p => p.id !== id);
+      delete weatherCache[id];
+      saveState(); render(); showToast('Pasture removed.');
     }
 
     // ============================================================
-    // 5. HEALTH RECORDS (WORMER & VACCINATIONS)
+    // 5. HEALTH RECORDS (WORMER, VACCINATIONS & MEDICATIONS)
     // ============================================================
+    function toggleInlineMedForm(ctx) {
+      const el = document.getElementById('inlineMedForm_' + ctx);
+      if (el) el.classList.toggle('hidden');
+    }
+    function saveInlineMedication(animalId, ctx) {
+      const type = (document.getElementById('im_type_' + ctx).value || '').trim();
+      const date = document.getElementById('im_date_' + ctx).value || todayStr();
+      const time = document.getElementById('im_time_' + ctx).value || '';
+      const price = Number(document.getElementById('im_price_' + ctx).value) || 0;
+      const cause = (document.getElementById('im_cause_' + ctx).value || '').trim();
+      const notes = (document.getElementById('im_notes_' + ctx).value || '').trim();
+      if (!type && !cause) { showToast('Enter a medication name or cause.', 'error'); return; }
+      state.healthRecords.unshift({
+        id: uid('hr'), recordType: 'Medication', animalIds: [animalId],
+        date, time, treatmentType: type || 'Medication', cause, price,
+        boosterNeeded: false, boosterDate: '', notes
+      });
+      saveState();
+      showToast('Medication saved.');
+      if (ctx === 'animal') openAnimalModal(animalId); else openCalfModal(animalId);
+    }
+    function deleteInlineMedication(recId, animalId, ctx) {
+      const rec = state.healthRecords.find(r => r.id === recId);
+      if (rec) {
+        rec.animalIds = (rec.animalIds || []).filter(id => id !== animalId);
+        if (!rec.animalIds.length) state.healthRecords = state.healthRecords.filter(r => r.id !== recId);
+      }
+      saveState();
+      showToast('Medication removed.');
+      if (ctx === 'animal') openAnimalModal(animalId); else openCalfModal(animalId);
+    }
+
     function renderHealth() {
       const filtered = state.healthRecords.filter(r => healthFilter === 'All' || r.recordType === healthFilter);
       return `
         <div class="page-header">
           <div>
             <h1 class="page-title">Health Records</h1>
-            <p class="page-sub">Unified vaccination and wormer logs with booster tracking.</p>
+            <p class="page-sub">Unified vaccination, wormer, and medication logs with booster tracking.</p>
           </div>
-          <button class="btn btn-primary no-print" onclick="openHealthModal()">+ Log Treatment</button>
+          <div class="flex gap-2 flex-wrap no-print">
+            <button class="btn btn-outline" onclick="openHealthModal('Medication')">💊 + Log Medication</button>
+            <button class="btn btn-primary" onclick="openHealthModal('Vaccination')">+ Log Treatment</button>
+          </div>
         </div>
         <div class="pill-row no-print">
-          ${['All','Vaccination','Wormer'].map(f => `<button class="pill ${healthFilter===f?'active':''}" onclick="healthFilter='${f}';render()">${f}</button>`).join('')}
+          ${['All','Vaccination','Wormer','Medication'].map(f => `<button class="pill ${healthFilter===f?'active':''}" onclick="healthFilter='${f}';render()">${f === 'All' ? 'All' : f + 's'}</button>`).join('')}
         </div>
         <div class="table-wrap">
           <table>
             <thead>
-              <tr><th>Date</th><th>Type</th><th>Product</th><th>Animals</th><th>Price/hd</th><th>Booster</th><th>Notes</th></tr>
+              <tr><th>Date / Time</th><th>Type</th><th>Product / Medication</th><th>Animals</th><th>Cause / Reason</th><th>Price/hd</th><th>Booster / Notes</th></tr>
             </thead>
             <tbody>
               ${filtered.length ? filtered.map(r => `
                 <tr>
-                  <td>${esc(r.date)}</td>
-                  <td><span class="badge ${r.recordType==='Vaccination'?'b-sky':'b-teal'}">${esc(r.recordType)}</span></td>
+                  <td><div>${esc(r.date)}</div><div class="small muted">${esc(r.time || '')}</div></td>
+                  <td><span class="badge ${r.recordType==='Vaccination'?'b-sky':r.recordType==='Medication'?'b-amber':'b-teal'}">${esc(r.recordType)}</span></td>
                   <td class="bold">${esc(r.treatmentType)}</td>
                   <td class="small">${r.animalIds.length} animal(s)</td>
+                  <td class="small">${esc(r.cause || '—')}</td>
                   <td>${fmtMoney(r.price)}</td>
-                  <td class="small">${r.boosterNeeded && r.boosterDate ? `<span class="badge b-amber">${esc(r.boosterDate)}</span>` : '—'}</td>
-                  <td class="small muted">${esc(r.notes || '')}</td>
+                  <td class="small">${r.boosterNeeded && r.boosterDate ? `<span class="badge b-amber">${esc(r.boosterDate)}</span> ` : ''}<span class="muted">${esc(r.notes || '')}</span></td>
                 </tr>
               `).join('') : `<tr><td colspan="7"><div class="empty">No health records yet.</div></td></tr>`}
             </tbody>
@@ -1706,21 +1913,31 @@
         </div>
       `;
     }
-    function openHealthModal() {
+    function openHealthModal(defaultType = 'Vaccination') {
       const all = [...state.animals, ...state.calves];
       openModal(`
-        <div class="modal-head"><h3>Log Vaccination or Wormer</h3><button class="modal-close" onclick="closeModal()">×</button></div>
+        <div class="modal-head"><h3>Log ${esc(defaultType)} / Treatment</h3><button class="modal-close" onclick="closeModal()">×</button></div>
         <form class="modal-body" onsubmit="saveHealth(event)">
           <div class="form-grid mb-3">
-            <div class="field"><label>Record Type</label><select class="select" name="recordType"><option>Vaccination</option><option>Wormer</option></select></div>
+            <div class="field">
+              <label>Record Type</label>
+              <select class="select" name="recordType" onchange="document.getElementById('healthCauseWrap').classList.toggle('hidden', this.value!=='Medication')">
+                <option ${defaultType==='Vaccination'?'selected':''}>Vaccination</option>
+                <option ${defaultType==='Wormer'?'selected':''}>Wormer</option>
+                <option ${defaultType==='Medication'?'selected':''}>Medication</option>
+              </select>
+            </div>
             <div class="field"><label>Date</label><input class="input" type="date" name="date" value="${todayStr()}" required /></div>
-            <div class="field"><label>Product / Type *</label><input class="input" name="treatmentType" required placeholder="e.g. Ivermectin / Vision 7" /></div>
+            <div class="field"><label>Time</label><input class="input" type="time" name="time" value="08:00" /></div>
+            <div class="field"><label>Product / Medication *</label><input class="input" list="medList" name="treatmentType" required placeholder="e.g. Penicillin / Ivermectin / Vision 7" /></div>
             <div class="field"><label>Price per Head ($)</label><input class="input" type="number" step="0.01" name="price" placeholder="0.00" /></div>
+            <div class="field ${defaultType==='Medication'?'':'hidden'}" id="healthCauseWrap"><label>Cause / Reason</label><input class="input" name="cause" placeholder="e.g. Foot rot, Pinkeye, Pneumonia, Scours" /></div>
             <div class="field"><label class="check-row"><input type="checkbox" name="boosterNeeded" /> Booster Needed</label></div>
             <div class="field"><label>Booster Date</label><input class="input" type="date" name="boosterDate" /></div>
             <div class="field full"><label>Notes</label><input class="input" name="notes" /></div>
           </div>
-          <div class="small bold mb-2">Select Animals:</div>
+          <datalist id="medList">${MED_SUGGESTIONS.map(m => `<option value="${m}"></option>`).join('')}</datalist>
+          <div class="small bold mb-2">Select Animals (Breeding Herd &amp; Calves):</div>
           <div style="max-height:160px;overflow-y:auto;border:1px solid var(--border);border-radius:10px;padding:10px;display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px;">
             ${all.map(a => `<label class="check-row small"><input type="checkbox" name="animalIds" value="${a.id}" /> #${esc(a.earTagNumber)} (${esc(a.sex)})</label>`).join('')}
           </div>
@@ -1738,7 +1955,8 @@
       if (!ids.length) { showToast('Select at least one animal.', 'error'); return; }
       state.healthRecords.unshift({
         id: uid('hr'), recordType: fd.get('recordType'), animalIds: ids,
-        date: fd.get('date'), treatmentType: fd.get('treatmentType'),
+        date: fd.get('date'), time: fd.get('time') || '',
+        treatmentType: fd.get('treatmentType'), cause: (fd.get('cause') || '').trim(),
         price: Number(fd.get('price')) || 0, boosterNeeded: fd.get('boosterNeeded') === 'on',
         boosterDate: fd.get('boosterDate') || '', notes: fd.get('notes') || ''
       });
@@ -1760,6 +1978,7 @@
         { id: 'pasture', label: '📍 Pasture Movement' },
         { id: 'vaccination', label: '💉 Vaccinations' },
         { id: 'wormer', label: '🛡 Worming' },
+        { id: 'medication', label: '💊 Medication' },
         { id: 'sales', label: '💲 Sales / Disposition' },
         { id: 'more', label: '⚙ More Edits' }
       ];
@@ -1832,6 +2051,26 @@
             </div>
           </div>
 
+          <div id="bp-medication" class="${currentBatchTab==='medication'?'':'hidden'}">
+            <div class="form-section teal">
+              <div class="form-section-title">Log Batch Medication</div>
+              <div class="form-grid">
+                <div class="field"><label>Date</label><input class="input" type="date" name="medDate" value="${todayStr()}" /></div>
+                <div class="field"><label>Time</label><input class="input" type="time" name="medTime" value="08:00" /></div>
+                <div class="field"><label>Medication Name / Type</label><input class="input" list="batchMedList" name="medType" placeholder="e.g. Penicillin, Draxxin" /></div>
+                <div class="field"><label>Cause / Reason</label><input class="input" name="medCause" placeholder="e.g. Foot rot, Pinkeye, Scours" /></div>
+                <div class="field"><label>Price ($)</label><input class="input" type="number" step="0.01" name="medPrice" placeholder="0.00" /></div>
+                <div class="field">
+                  <label>Price Mode</label>
+                  <label class="check-row small"><input type="radio" name="medMode" value="perHead" checked /> Per head</label>
+                  <label class="check-row small"><input type="radio" name="medMode" value="split" /> Total split evenly (${count} hd)</label>
+                </div>
+                <div class="field full"><label>Notes</label><input class="input" name="medNotes" /></div>
+              </div>
+              <datalist id="batchMedList">${MED_SUGGESTIONS.map(m => `<option value="${m}"></option>`).join('')}</datalist>
+            </div>
+          </div>
+
           <div id="bp-sales" class="${currentBatchTab==='sales'?'':'hidden'}">
             <div class="form-section amber">
               <div class="form-section-title">Batch Sale / Disposition</div>
@@ -1866,6 +2105,8 @@
                 ${target === 'herd' ? `
                   <div class="field"><label>Bull Exposure Date (+283d Due)</label><input class="input" type="date" name="dateBullExposed" /></div>
                   <div class="field"><label>Bull Exposed Name</label><input class="input" name="bullExposedName" /></div>
+                  <div class="field"><label>BCS at Breeding</label><select class="select" name="bcsBreeding"><option value="">— No Change —</option>${BCS_OPTIONS.filter(o=>o.value!=='').map(o=>`<option value="${o.value}">${o.label}</option>`).join('')}</select></div>
+                  <div class="field"><label>BCS at Calving</label><select class="select" name="bcsCalving"><option value="">— No Change —</option>${BCS_OPTIONS.filter(o=>o.value!=='').map(o=>`<option value="${o.value}">${o.label}</option>`).join('')}</select></div>
                 ` : ''}
                 <div class="field full"><label>Appearance Notes</label><input class="input" name="appearanceNotes" /></div>
               </div>
@@ -1883,7 +2124,7 @@
     function switchBatchTab(tabId) {
       currentBatchTab = tabId;
       document.getElementById('batchTabInput').value = tabId;
-      ['pasture','vaccination','wormer','sales','more'].forEach(t => {
+      ['pasture','vaccination','wormer','medication','sales','more'].forEach(t => {
         document.getElementById('bp-' + t).classList.toggle('hidden', t !== tabId);
       });
       document.querySelectorAll('.batch-tab').forEach(btn => {
@@ -1935,6 +2176,19 @@
           boosterNeeded: false, boosterDate: '', notes: fd.get('wormNotes') || 'Batch worming'
         });
         msg = `Logged wormer (${type}) for ${count} animal(s).`;
+      } else if (tab === 'medication') {
+        const type = (fd.get('medType') || '').trim();
+        const cause = (fd.get('medCause') || '').trim();
+        if (!type && !cause) { showToast('Enter a medication name or cause.', 'error'); return; }
+        const raw = Number(fd.get('medPrice')) || 0;
+        const unit = fd.get('medMode') === 'split' ? +(raw / count).toFixed(2) : raw;
+        state.healthRecords.unshift({
+          id: uid('hr'), recordType: 'Medication', animalIds: ids,
+          date: fd.get('medDate') || todayStr(), time: fd.get('medTime') || '',
+          treatmentType: type || 'Medication', cause, price: unit,
+          boosterNeeded: false, boosterDate: '', notes: fd.get('medNotes') || 'Batch medication'
+        });
+        msg = `Logged medication (${type || cause}) for ${count} animal(s).`;
       } else if (tab === 'sales') {
         const status = fd.get('saleStatus');
         const date = fd.get('saleDate') || todayStr();
@@ -1960,6 +2214,8 @@
           if (target === 'herd') {
             if (fd.get('dateBullExposed')) { item.dateBullExposed = fd.get('dateBullExposed'); item.predictedDueDate = addDays(fd.get('dateBullExposed'), 283); }
             if (fd.get('bullExposedName')) item.bullExposedName = fd.get('bullExposedName');
+            if (fd.get('bcsBreeding')) item.bcsBreeding = fd.get('bcsBreeding');
+            if (fd.get('bcsCalving')) item.bcsCalving = fd.get('bcsCalving');
           }
         });
       }
@@ -1990,11 +2246,12 @@
         <div class="table-wrap">
           <table>
             <thead>
-              <tr><th>Star</th><th>Cow</th><th>Live Calves</th><th>Avg Wean Wt</th><th>Offspring Revenue</th><th>Calving / Nursing</th><th>Offspring</th></tr>
+              <tr><th>Star</th><th>Cow</th><th>Live Calves</th><th>Avg Wean Wt</th><th>Offspring Revenue</th><th>BCS (B / C)</th><th>Calving / Nursing</th><th>Offspring</th></tr>
             </thead>
             <tbody>
               ${cows.map(row => {
                 const open = expandedPerformerIds.has(row.cow.id);
+                const lowBcs = (row.cow.bcsBreeding && Number(row.cow.bcsBreeding) <= 4) || (row.cow.bcsCalving && Number(row.cow.bcsCalving) <= 4);
                 return `
                   <tr>
                     <td><button style="font-size:18px" onclick="toggleStar('${row.cow.id}')">${row.cow.favorite ? '⭐' : '☆'}</button></td>
@@ -2002,10 +2259,11 @@
                     <td class="bold">${row.liveCount} / ${row.kids.length}</td>
                     <td class="bold">${row.avgWean ? row.avgWean + ' lb' : '—'}</td>
                     <td class="bold">${fmtMoney(row.revenue)}</td>
+                    <td>${row.cow.bcsBreeding || row.cow.bcsCalving ? `<span class="badge ${lowBcs ? 'b-red' : 'b-teal'}">B:${esc(row.cow.bcsBreeding || '—')} / C:${esc(row.cow.bcsCalving || '—')}</span>` : '<span class="small muted">—</span>'}</td>
                     <td class="small muted">${esc(row.cow.calvingDifficulties || 'None')} / ${esc(row.cow.nursingDifficulties || 'None')}</td>
                     <td><button class="btn btn-outline btn-sm" onclick="toggleExpand('${row.cow.id}')">${open ? 'Hide' : 'Show'} (${row.kids.length})</button></td>
                   </tr>
-                  ${open ? `<tr><td colspan="7" style="background:#f8fafc">
+                  ${open ? `<tr><td colspan="8" style="background:#f8fafc">
                     ${row.kids.length ? row.kids.map(k => `<span style="display:inline-block;margin:4px 10px 4px 0" class="small"><span class="tag-chip tag-${esc(k.earTagColor)}">#${esc(k.earTagNumber)}</span> ${esc(k.sex)} &middot; Wean: ${k.weanWeight||'—'} lb &middot; ${k.movedToBeefSales?'Beef Sale '+fmtMoney(k.beefSalePrice):k.sold?'Sold '+fmtMoney(k.soldPrice):k.retained?'Retained':'Active'}</span>`).join('') : '<span class="small muted">No calves recorded.</span>'}
                   </td></tr>` : ''}
                 `;
@@ -2030,20 +2288,32 @@
     function renderExpenses() {
       const filtered = state.expenses.filter(e => expenseFilter === 'All' || e.category === expenseFilter);
       const total = filtered.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+      const catTotals = EXPENSE_CATS.map(c => ({
+        cat: c,
+        sum: state.expenses.filter(e => e.category === c).reduce((s, e) => s + (Number(e.amount) || 0), 0)
+      }));
       return `
         <div class="page-header">
           <div>
             <h1 class="page-title">Ranch Expenses</h1>
-            <p class="page-sub">Day work, pasture lease per AUM, and miscellaneous ranch costs.</p>
+            <p class="page-sub">Day work, pasture lease per AUM, supplement, feed, and miscellaneous ranch costs.</p>
           </div>
           <button class="btn btn-primary no-print" onclick="openExpenseModal()">+ Add Expense</button>
         </div>
         <div class="pill-row no-print">
           ${['All', ...EXPENSE_CATS].map(c => `<button class="pill ${expenseFilter===c?'active':''}" onclick="expenseFilter='${c}';render()">${c}</button>`).join('')}
         </div>
-        <div class="card mb-3">
-          <div class="kpi-label">Filtered Total</div>
-          <div class="kpi-val">${fmtMoney(total)}</div>
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Filtered Total</div>
+            <div class="kpi-val">${fmtMoney(total)}</div>
+          </div>
+          ${catTotals.map(ct => `
+            <div class="kpi-card ${ct.cat==='Supplement'||ct.cat==='Feed'?'amber':'sky'}">
+              <div class="kpi-label">${esc(ct.cat)}</div>
+              <div class="kpi-val" style="font-size:20px">${fmtMoney(ct.sum)}</div>
+            </div>
+          `).join('')}
         </div>
         <div class="table-wrap">
           <table>
@@ -2169,6 +2439,7 @@
           'Pasture', 'Date Turned Out', 'Date Removed',
           'Use AI', 'Date Inseminated', 'AI Bull Name', 'Clean Up Bull Date',
           'Date Bull Exposed', 'Bull Exposed Name', 'Predicted Due Date',
+          'BCS at Breeding', 'BCS at Calving',
           'Calving Difficulties', 'Nursing Difficulties', 'Favorite'
         ],
         rows: () => state.animals.map(a => [
@@ -2179,6 +2450,7 @@
           getPastureName(a.pastureId), a.dateTurnedOut, a.dateRemoved,
           a.useAI ? 'Yes' : 'No', a.dateInseminated, a.aiBullName, a.cleanUpBullDate,
           a.dateBullExposed, a.bullExposedName, a.predictedDueDate,
+          a.bcsBreeding || '', a.bcsCalving || '',
           a.calvingDifficulties, a.nursingDifficulties, a.favorite ? 'Yes' : 'No'
         ])
       },
@@ -2210,9 +2482,9 @@
       health: {
         label: 'Health Records',
         sheetName: 'Health Records',
-        headers: ['ID', 'Record Type', 'Date', 'Product / Type', 'Animal Tags', 'Price Per Head', 'Booster Needed', 'Booster Date', 'Notes'],
+        headers: ['ID', 'Record Type', 'Date', 'Time', 'Product / Type', 'Cause', 'Animal Tags', 'Price Per Head', 'Booster Needed', 'Booster Date', 'Notes'],
         rows: () => state.healthRecords.map(r => [
-          r.id, r.recordType, r.date, r.treatmentType,
+          r.id, r.recordType, r.date, r.time || '', r.treatmentType, r.cause || '',
           (r.animalIds || []).map(id => {
             const a = getAnimalById(id);
             return a ? a.earTagNumber : id;
@@ -2659,6 +2931,8 @@
             dateBullExposed: dateExp,
             bullExposedName: pickVal(r, ['Bull Exposed Name'], ''),
             predictedDueDate: predDue,
+            bcsBreeding: String(pickVal(r, ['BCS at Breeding', 'bcsBreeding', 'Body Score Breeding', 'Breeding BCS'], '')).trim(),
+            bcsCalving: String(pickVal(r, ['BCS at Calving', 'bcsCalving', 'Body Score Calving', 'Calving BCS'], '')).trim(),
             calvingDifficulties: pickVal(r, ['Calving Difficulties'], ''),
             nursingDifficulties: pickVal(r, ['Nursing Difficulties'], ''),
             favorite: toBool(pickVal(r, ['Favorite', 'Star'], false))
@@ -2751,7 +3025,9 @@
             id: String(pickVal(r, ['ID'], '')).trim() || uid('hr'),
             recordType: pickVal(r, ['Record Type', 'Category'], 'Vaccination'),
             date: pickVal(r, ['Date'], todayStr()),
+            time: pickVal(r, ['Time'], ''),
             treatmentType: product,
+            cause: pickVal(r, ['Cause', 'Reason'], ''),
             animalIds,
             price: toNum(pickVal(r, ['Price Per Head', 'Price'], 0)),
             boosterNeeded: toBool(pickVal(r, ['Booster Needed', 'Booster'], false)),
