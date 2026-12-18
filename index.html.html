@@ -659,9 +659,10 @@
           <button type="button" onclick="copyAppsScript()" class="px-3 py-1 rounded-lg bg-forest-800 hover:bg-forest-700 text-white font-semibold">Copy Apps Script Code</button>
         </div>
         <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-cream-200">
-          <div class="flex gap-2">
+          <div class="flex flex-wrap gap-2">
             <button type="button" onclick="resetSheetsConnection()" class="px-3 py-2 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-semibold">Reset Connection</button>
             <button type="button" onclick="testSheetsConnection()" class="px-3 py-2 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-xs font-semibold">Test URL</button>
+            <button type="button" onclick="pullFromGoogleSheets()" class="px-3 py-2 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-xs font-semibold">Pull from Sheets</button>
           </div>
           <div class="flex gap-2">
             <button type="button" onclick="saveSheetsSettings(false)" class="px-3 py-2 rounded-lg bg-cream-200 hover:bg-cream-300 text-xs font-medium">Save Settings</button>
@@ -2006,6 +2007,30 @@
       const url = document.getElementById('sheets-url-input').value.trim();
       if (!url) return showToast('Paste your Web App /exec URL first.', 'error');
       window.open(url, '_blank', 'noopener');
+    }
+    async function pullFromGoogleSheets() {
+      const url = (document.getElementById('sheets-url-input').value || sheetsSettings.url || '').trim();
+      if (!url) return showToast('Paste your Google Apps Script /exec URL first.', 'error');
+      updateSheetsStatusUI('Pulling...');
+      try {
+        const sep = url.includes('?') ? '&' : '?';
+        const res = await fetch(`${url}${sep}action=pull`);
+        const json = await res.json();
+        if (json.status !== 'ok' || !json.data) {
+          throw new Error(json.message || 'Invalid response from Google Sheets.');
+        }
+        state = { ...structuredClone(DEFAULT_STATE), ...json.data };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        sheetsSettings.lastSaved = new Date().toLocaleTimeString();
+        localStorage.setItem(SHEETS_SETTINGS_KEY, JSON.stringify(sheetsSettings));
+        updateSheetsStatusUI(`Pulled ${sheetsSettings.lastSaved}`);
+        renderAll();
+        closeModal('sheets-modal');
+        showToast('Synced data from Google Sheets!');
+      } catch (err) {
+        updateSheetsStatusUI('Pull Error');
+        showToast('Could not pull from Sheets: ' + err.message, 'error');
+      }
     }
     async function syncToGoogleSheetsNow() {
       if (!sheetsSettings.url) return;
