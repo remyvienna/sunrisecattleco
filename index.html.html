@@ -1165,6 +1165,7 @@
                   <div class="flex flex-col gap-1.5 items-end">
                     <button onclick="fetchWeather('${p.name}', ${p.lat}, ${p.lon})" class="px-3 py-1.5 rounded-lg bg-forest-50 border border-forest-100 text-forest-800 text-xs font-semibold">Check Weather</button>
                     <button onclick="openMovementModal('${p.name.replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-lg bg-cream-100 hover:bg-cream-200 text-gray-700 text-[11px] font-medium">Move Herd Out</button>
+                    <button onclick="deletePasture('${p.name.replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 text-[11px] font-medium">Delete</button>
                   </div>
                 </div>`;
             }).join('')}
@@ -1928,6 +1929,11 @@
       state.pastures.push({ name: trimmed, location, lat: 33.7475, lon: -116.9719 });
       saveState(); renderAll(); showToast(`Added pasture "${trimmed}"`);
     }
+    function deletePasture(name) {
+      state.pastures = state.pastures.filter(p => p.name !== name);
+      state.animals.forEach(a => { if (a.pasture === name) a.pasture = ''; });
+      saveState(); renderAll(); showToast(`Deleted pasture "${name}"`);
+    }
     function toggleMovementMode() {
       const mode = document.getElementById('mv-mode').value;
       document.getElementById('mv-animals-wrap').classList.toggle('hidden', mode !== 'selected');
@@ -2001,7 +2007,17 @@
       clearTimeout(sheetsAutosaveTimer); updateSheetsStatusUI('Syncing...');
       sheetsAutosaveTimer = setTimeout(async () => {
         try {
-          await fetch(sheetsSettings.url, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(state) });
+          const payload = {
+            ...state,
+            animals: (state.animals || []).map(({ photo, regPhoto, ...rest }) => rest),
+            calves: (state.calves || []).map(({ photo, ...rest }) => rest)
+          };
+          await fetch(sheetsSettings.url, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(payload)
+          });
           sheetsSettings.lastSaved = new Date().toLocaleTimeString();
           localStorage.setItem(SHEETS_SETTINGS_KEY, JSON.stringify(sheetsSettings));
           updateSheetsStatusUI(`Saved ${sheetsSettings.lastSaved}`);
@@ -2009,9 +2025,105 @@
       }, 1500);
     }
     function copyAppsScript() {
-      const code = `function doPost(e){const s=SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Data')||SpreadsheetApp.getActiveSpreadsheet().insertSheet('Data');s.getRange('A1').setValue(e.postData.contents);return ContentService.createTextOutput('OK');}`;
-      const ta = document.createElement('textarea'); ta.value = code; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
-      showToast('Apps Script copied!');
+      const code = `/**
+ * Sunrise Cattle Co — Google Sheets Autosave Backend (Code.gs)
+ * SETUP: Extensions > Apps Script > Paste > Deploy > Web app (Execute as: Me, Access: Anyone)
+ */
+function doGet() {
+  return ContentService
+    .createTextOutput(JSON.stringify({ status: 'ok', message: 'Sunrise Cattle Co Google Sheets sync is live.' }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  try {
+    if (!e || !e.postData || !e.postData.contents) throw new Error('No POST payload received.');
+    const data = JSON.parse(e.postData.contents);
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+
+    // Strip base64 photos & cap at 49,000 chars for Google Sheets cell limit
+    const rawSheet = getOrCreateSheet(ss, 'Raw_Backup');
+    rawSheet.clear();
+    rawSheet.getRange('A1:B1').setValues([['Last Synced', 'JSON Payload']]).setFontWeight('bold');
+    const cleanBackup = {
+      ...data,
+      animals: (data.animals || []).map(({ photo, regPhoto, ...rest }) => rest),
+      calves: (data.calves || []).map(({ photo, ...rest }) => rest)
+    };
+    const backupStr = JSON.stringify(cleanBackup).slice(0, 49000);
+    rawSheet.getRange('A2:B2').setValues([[new Date().toISOString(), backupStr]]);
+
+    const herdRows = (data.animals || []).map(a => ({
+      id: a.id || '', tagColor: a.tagColor || '', tagNum: a.tagNum || '', tagType: a.tagType || 'Large',
+      sex: a.sex || '', color: a.color || '', desc: a.desc || '', notes: a.notes || '',
+      pasture: a.pasture || '', dateIn: a.dateIn || '', dateOut: a.dateOut || '',
+      purchDate: a.purchDate || '', purchSeller: a.purchSeller || '', purchPrice: a.purchPrice || 0,
+      salvage: a.salvage ? 'Yes' : 'No', salvagePrice: a.salvagePrice || 0, salvageNotes: a.salvageNotes || '',
+      death: a.death ? 'Yes' : 'No', deathPrice: a.deathPrice || 0,
+      sold: a.sold ? 'Yes' : 'No', soldPrice: a.soldPrice || 0, soldNotes: a.soldNotes || '',
+      bullName: a.bullName || '', birthDate: a.birthDate || '', regNum: a.regNum || '',
+      bcsCalving: a.bcsCalving || '', bcsCalvingDate: a.bcsCalvingDate || '',
+      bcsBreeding: a.bcsBreeding || '', bcsBreedingDate: a.bcsBreedingDate || '',
+      isAI: a.isAI ? 'Yes' : 'No', aiDate: a.aiDate || '', aiBull: a.aiBull || '',
+      cleanupDate: a.cleanupDate || '', exposedDate: a.exposedDate || '', dueDate: a.dueDate || '',
+      calvingDiff: a.calvingDiff || '', nursingDiff: a.nursingDiff || '', nursingNotes: a.nursingNotes || '',
+      wormerCount: (a.wormers || []).length, vaxCount: (a.vax || []).length,
+      medCount: (a.meds || []).length, calfRecordCount: (a.calfRecords || []).length
+    }));
+    writeObjectsToSheet(ss, 'Herd', herdRows);
+
+    const calfRows = (data.calves || []).map(({ photo, ...rest }) => rest);
+    writeObjectsToSheet(ss, 'Calves', calfRows);
+
+    writeObjectsToSheet(ss, 'Pastures', data.pastures || []);
+    writeObjectsToSheet(ss, 'PastureMovements', data.pastureMovements || []);
+    writeObjectsToSheet(ss, 'Supplements', data.supplements || []);
+    writeObjectsToSheet(ss, 'Feeds', data.feeds || []);
+    writeObjectsToSheet(ss, 'Pasture_Leases', data.leases || []);
+    writeObjectsToSheet(ss, 'Day_Work', data.dayWork || []);
+    writeObjectsToSheet(ss, 'Misc_Expenses', data.miscExpenses || []);
+    writeObjectsToSheet(ss, 'Beef_Sales', data.beefSales || []);
+
+    return ContentService
+      .createTextOutput(JSON.stringify({ status: 'ok', syncedAt: new Date().toISOString() }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService
+      .createTextOutput(JSON.stringify({ status: 'error', message: err.message }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+function getOrCreateSheet(ss, name) {
+  return ss.getSheetByName(name) || ss.insertSheet(name);
+}
+
+function writeObjectsToSheet(ss, sheetName, rows) {
+  const sheet = getOrCreateSheet(ss, sheetName);
+  sheet.clear();
+  if (!rows || rows.length === 0) {
+    sheet.getRange(1, 1).setValue('No records');
+    return;
+  }
+  const headerSet = new Set();
+  rows.forEach(row => Object.keys(row || {}).forEach(k => headerSet.add(k)));
+  const headers = Array.from(headerSet);
+  const values = [headers, ...rows.map(row => headers.map(h => {
+    const val = row[h];
+    if (val === null || val === undefined) return '';
+    return typeof val === 'object' ? JSON.stringify(val) : val;
+  }))];
+  sheet.getRange(1, 1, values.length, headers.length).setValues(values);
+  sheet.getRange(1, 1, 1, headers.length).setFontWeight('bold').setBackground('#1f2b3a').setFontColor('#ffffff');
+  sheet.setFrozenRows(1);
+}`;
+      const ta = document.createElement('textarea');
+      ta.value = code;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      showToast('Full Google Apps Script copied!');
     }
     function exportExcelWorkbook() {
       if (typeof XLSX === 'undefined') return showToast('Excel library not loaded', 'error');
