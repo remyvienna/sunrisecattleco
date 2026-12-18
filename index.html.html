@@ -23,9 +23,10 @@
           extend: {
             fontFamily: { sans: ['Inter', 'sans-serif'] },
             colors: {
-              forest: { 50: '#f2f7f4', 100: '#e1ece6', 200: '#c3d9cd', 600: '#2d5a42', 700: '#224733', 800: '#1a3828', 900: '#12261b' },
-              saddle: { 50: '#faf4ef', 100: '#f2e4d7', 500: '#9c5a2c', 600: '#7f4620', 700: '#633517' },
-              cream: { 50: '#fcfaf6', 100: '#f6f1e7', 200: '#ebe2d1', 300: '#dccdb2' }
+              // Modern Sunrise Palette: Slate Charcoal, Coral/Terracotta & Warm Sand
+              forest: { 50: '#f4f6f8', 100: '#e6eaef', 200: '#cbd5df', 600: '#3b4f66', 700: '#2b3a4d', 800: '#1f2b3a', 900: '#131b26' },
+              saddle: { 50: '#fff5f2', 100: '#ffe4dc', 500: '#e85d4a', 600: '#cf4635', 700: '#a83326' },
+              cream: { 50: '#fdfcfb', 100: '#f5f2ee', 200: '#e9e2da', 300: '#d7ccc0' }
             }
           }
         }
@@ -33,11 +34,11 @@
     }
   </script>
   <style>
-    body { background-color: #f6f1e7; color: #1f2937; font-family: 'Inter', sans-serif; }
+    body { background-color: #f5f2ee; color: #1f2b3a; font-family: 'Inter', sans-serif; }
     .tabular { font-variant-numeric: tabular-nums; }
-    .tab-active { background-color: #1a3828; color: #ffffff; }
+    .tab-active { background: linear-gradient(135deg, #1f2b3a 0%, #2b3a4d 100%); color: #ffffff; border-bottom: 2px solid #e85d4a; }
     .scrollbar-thin::-webkit-scrollbar { height: 6px; width: 6px; }
-    .scrollbar-thin::-webkit-scrollbar-thumb { background: #cbb99a; border-radius: 999px; }
+    .scrollbar-thin::-webkit-scrollbar-thumb { background: #c5b6a6; border-radius: 999px; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -626,6 +627,48 @@
         </div>
         <div>
           <label class="block text-xs font-semibold text-gray-600 mb-1">Notes</label>
+          <input id="mv-notes" type="text" placeholder="e.g. Spring rotation, weaning" class="w-full rounded-lg border border-cream-300 px-2.5 py-1.5 bg-white" />
+        </div>
+        <div class="flex justify-end gap-2">
+          <button type="button" onclick="closeModal('movement-modal')" class="px-4 py-2 rounded-lg bg-cream-200 text-xs font-medium">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-lg bg-forest-800 text-white text-xs font-semibold">Save Movement</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Google Sheets & Excel Sync Modal -->
+  <div id="sheets-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-cream-50 w-full max-w-lg rounded-2xl shadow-2xl border border-cream-300 overflow-hidden">
+      <div class="bg-forest-800 text-cream-50 px-5 py-3.5 flex items-center justify-between">
+        <h2 class="text-base font-bold flex items-center gap-2"><i data-lucide="sheet" class="w-4 h-4 text-emerald-400"></i> Google Sheets &amp; Excel Sync</h2>
+        <button type="button" onclick="closeModal('sheets-modal')" class="p-1 hover:bg-forest-700 rounded-lg"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="p-5 space-y-4 text-sm">
+        <div>
+          <label class="block text-xs font-semibold text-gray-600 mb-1">Google Apps Script Web App URL</label>
+          <input id="sheets-url-input" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full rounded-lg border border-cream-300 px-2.5 py-1.5 bg-white text-xs" />
+        </div>
+        <label class="flex items-center gap-2 text-xs font-semibold text-forest-800 cursor-pointer">
+          <input id="sheets-autosave-toggle" type="checkbox" class="rounded" />
+          Enable Autosave to Google Sheets (1.5s debounce)
+        </label>
+        <div class="bg-forest-50 border border-forest-100 rounded-xl p-3 text-xs space-y-2">
+          <div class="font-bold text-forest-800">Quick Setup</div>
+          <p class="text-gray-600">Deploy the Apps Script below as a Web App (Execute as: <b>Me</b>, Access: <b>Anyone</b>), then paste the URL above.</p>
+          <button type="button" onclick="copyAppsScript()" class="px-3 py-1 rounded-lg bg-forest-800 hover:bg-forest-700 text-white font-semibold">Copy Apps Script Code</button>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-cream-200">
+          <button type="button" onclick="resetSheetsConnection()" class="px-3 py-2 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-semibold">Reset Connection</button>
+          <div class="flex gap-2">
+            <button type="button" onclick="saveSheetsSettings(false)" class="px-3 py-2 rounded-lg bg-cream-200 hover:bg-cream-300 text-xs font-medium">Save Settings</button>
+            <button type="button" onclick="saveSheetsSettings(true)" class="px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-semibold">Save &amp; Sync Now</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Full Animal Profile Detail Modal (Read-Only) -->
   <div id="animal-detail-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3">
     <div class="bg-cream-50 w-full max-w-4xl max-h-[92vh] rounded-2xl shadow-2xl border border-cream-300 flex flex-col overflow-hidden">
@@ -1935,7 +1978,7 @@
 
     // ---- Google Sheets & Excel ----
     function updateSheetsStatusUI(text) { const p = document.getElementById('sheets-status-pill'); if (p) p.textContent = text; }
-    function openSheetsModal() { document.getElementById('sheets-url-input').value = sheetsSettings.url||''; document.getElementById('sheets-autosave-toggle').checked = !!sheetsSettings.autosave; document.getElementById('sheets-modal').classList.remove('hidden'); }
+    function openSheetsModal() { document.getElementById('sheets-url-input').value = sheetsSettings.url||''; document.getElementById('sheets-autosave-toggle').checked = !!sheetsSettings.autosave; document.getElementById('sheets-modal').classList.remove('hidden'); if (window.lucide && lucide.createIcons) lucide.createIcons(); }
     function saveSheetsSettings(syncNow) {
       sheetsSettings.url = document.getElementById('sheets-url-input').value.trim();
       sheetsSettings.autosave = document.getElementById('sheets-autosave-toggle').checked;
@@ -1943,6 +1986,15 @@
       updateSheetsStatusUI(sheetsSettings.autosave && sheetsSettings.url ? 'Ready' : 'Off');
       if (syncNow) scheduleGoogleSheetsAutosave();
       closeModal('sheets-modal');
+    }
+    function resetSheetsConnection() {
+      clearTimeout(sheetsAutosaveTimer);
+      sheetsSettings = { url: '', autosave: false, lastSaved: '' };
+      localStorage.removeItem(SHEETS_SETTINGS_KEY);
+      document.getElementById('sheets-url-input').value = '';
+      document.getElementById('sheets-autosave-toggle').checked = false;
+      updateSheetsStatusUI('Off');
+      showToast('Google Sheets connection reset');
     }
     function scheduleGoogleSheetsAutosave() {
       if (!sheetsSettings.autosave || !sheetsSettings.url) return;
