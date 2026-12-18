@@ -98,6 +98,7 @@
       <button onclick="switchTab('pastures')" id="nav-pastures" class="nav-btn tab-inactive px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition">Pastures & Movements</button>
       <button onclick="switchTab('breeding')" id="nav-breeding" class="nav-btn tab-inactive px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition">Breeding & AI</button>
       <button onclick="switchTab('calves')" id="nav-calves" class="nav-btn tab-inactive px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition">Calves</button>
+      <button onclick="switchTab('topcows')" id="nav-topcows" class="nav-btn tab-inactive px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition">Top Cows</button>
       <button onclick="switchTab('health')" id="nav-health" class="nav-btn tab-inactive px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition">Health & Meds</button>
       <button onclick="switchTab('feed')" id="nav-feed" class="nav-btn tab-inactive px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition">Feed & Supplements</button>
       <button onclick="switchTab('financials')" id="nav-financials" class="nav-btn tab-inactive px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition">Financials & Expenses</button>
@@ -313,6 +314,8 @@
               <option value="Retained Heifer">Retained Heifer</option>
               <option value="Sold">Sold</option>
               <option value="Beef Sales">Beef Sales</option>
+              <option value="Salvage">Salvage</option>
+              <option value="Death Loss">Death Loss</option>
             </select>
           </div>
         </div>
@@ -530,12 +533,21 @@
       return `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${cls}">${label}: ${n}</span>`;
     }
 
+    function calfOutcomeBadge(outcome) {
+      const o = outcome || 'Active';
+      if (o === 'Death Loss') return `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-100 text-red-700 border border-red-200">Death Loss</span>`;
+      if (o === 'Salvage') return `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-orange-100 text-orange-800 border border-orange-200">Salvage</span>`;
+      if (o === 'Retained Heifer') return `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">Retained</span>`;
+      if (o === 'Sold' || o === 'Beef Sales') return `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sky-100 text-sky-800">${o}</span>`;
+      return `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-700">${o}</span>`;
+    }
+
     function calcADG(birthDate, birthWt, weanDate, weanWt) {
       if (!birthDate || !weanDate || !weanWt) return '';
       const days = Math.round((new Date(weanDate) - new Date(birthDate)) / 86400000);
       if (days <= 0) return '';
-      const gain = Number(weanWt) - (Number(birthWt) || 0);
-      return `${(gain / days).toFixed(2)} lb/d (${days}d)`;
+      const adg = (Number(weanWt) - (Number(birthWt) || 0)) / days;
+      return adg > 0 ? `${adg.toFixed(2)} lb/d` : '';
     }
 
     function renderKPIs() {
@@ -591,6 +603,7 @@
       else if (currentTab === 'pastures') box.innerHTML = renderPasturesTab();
       else if (currentTab === 'breeding') box.innerHTML = renderBreedingTab();
       else if (currentTab === 'calves') box.innerHTML = renderCalvesTab();
+      else if (currentTab === 'topcows') box.innerHTML = renderTopCowsTab();
       else if (currentTab === 'health') box.innerHTML = `<p class="text-sm text-slate-600">Health, wormer, vaccination, and medication logs are stored on each animal record. Click any animal in <strong>Herd Directory</strong> to view its profile.</p>`;
       else if (currentTab === 'feed') box.innerHTML = `<p class="text-sm text-slate-600">Feed records: <strong>${state.feeds.length}</strong> • Supplement records: <strong>${state.supplements.length}</strong>. Import or export via Excel for bulk editing.</p>`;
       else if (currentTab === 'financials') box.innerHTML = `<p class="text-sm text-slate-600">Beef Sales: <strong>${state.beefSales.length}</strong> • Pasture Leases: <strong>${state.leases.length}</strong> • Day Work: <strong>${state.dayWork.length}</strong> • Misc Expenses: <strong>${state.miscExpenses.length}</strong>.</p>`;
@@ -605,20 +618,30 @@
         return matchQ && matchTag;
       });
 
-      const rows = filtered.map(a => `
+      const rows = filtered.map(a => {
+        const linkedCalves = state.calves.filter(c => c.damTag === a.tagNum);
+        const weaned = linkedCalves.filter(c => Number(c.weanWt) > 0);
+        const avgWean = weaned.length ? Math.round(weaned.reduce((s, c) => s + Number(c.weanWt), 0) / weaned.length) : 0;
+        const calfSummary = (a.sex === 'Cow' || a.sex === 'Heifer')
+          ? (linkedCalves.length ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">${linkedCalves.length} calf${linkedCalves.length > 1 ? 'ves' : ''}${avgWean ? ` • Avg ${avgWean} lb` : ''}</span>` : `<span class="text-slate-400">0</span>`)
+          : '—';
+
+        return `
         <tr onclick="openAnimalDetail('${a.id}')" class="border-b border-slate-100 hover:bg-[#faf7f2] cursor-pointer transition">
           <td class="py-2.5 px-3 font-bold text-[#1f2b3a]">${a.tagColor ? a.tagColor + ' ' : ''}#${a.tagNum}</td>
           <td class="py-2.5 px-3">${tagTypeBadge(a.tagType)}</td>
           <td class="py-2.5 px-3">${a.sex}</td>
           <td class="py-2.5 px-3">${a.color || ''} ${a.desc || ''}</td>
           <td class="py-2.5 px-3">${a.pasture || '-'}</td>
+          <td class="py-2.5 px-3">${calfSummary}</td>
           <td class="py-2.5 px-3 space-x-1">${bcsBadge('Calv', a.bcsCalving)} ${bcsBadge('Brd', a.bcsBreeding)}</td>
           <td class="py-2.5 px-3 text-right" onclick="event.stopPropagation()">
             <button onclick="openEditAnimal('${a.id}')" class="px-2.5 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-xs font-semibold mr-1">Edit</button>
             <button onclick="deleteAnimal('${a.id}')" class="px-2.5 py-1 rounded-md bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold">Del</button>
           </td>
         </tr>
-      `).join('');
+      `;
+      }).join('');
 
       return `
         <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
@@ -642,11 +665,12 @@
                 <th class="py-2.5 px-3">Sex</th>
                 <th class="py-2.5 px-3">Description</th>
                 <th class="py-2.5 px-3">Pasture</th>
+                <th class="py-2.5 px-3">Calves / Avg Wean</th>
                 <th class="py-2.5 px-3">BCS Scores</th>
                 <th class="py-2.5 px-3 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody>${rows || `<tr><td colspan="7" class="py-6 text-center text-slate-400">No animals found.</td></tr>`}</tbody>
+            <tbody>${rows || `<tr><td colspan="8" class="py-6 text-center text-slate-400">No animals found.</td></tr>`}</tbody>
           </table>
         </div>
       `;
@@ -744,7 +768,7 @@
           <td class="py-2.5 px-3">${c.birthDate || '—'} (${c.birthWt || '—'} lb)</td>
           <td class="py-2.5 px-3">${c.weanDate || '—'} (${c.weanWt || '—'} lb)</td>
           <td class="py-2.5 px-3 text-emerald-700 font-semibold">${calcADG(c.birthDate, c.birthWt, c.weanDate, c.weanWt) || '—'}</td>
-          <td class="py-2.5 px-3">${c.outcome || 'Active'}</td>
+          <td class="py-2.5 px-3">${calfOutcomeBadge(c.outcome)}</td>
           <td class="py-2.5 px-3 text-right">
             <button onclick="openEditCalf('${c.id}')" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 font-semibold mr-1">Edit</button>
             <button onclick="deleteCalf('${c.id}')" class="px-2 py-1 rounded bg-red-50 hover:bg-red-100 text-red-700 font-semibold">Del</button>
@@ -777,11 +801,127 @@
       `;
     }
 
-    // Animal CRUD
-    function populatePastureSelect(selectId, selected) {
+    function renderTopCowsTab() {
+      const dams = state.animals
+        .filter(a => a.sex === 'Cow' || a.sex === 'Heifer')
+        .map(a => {
+          const calves = state.calves.filter(c => c.damTag === a.tagNum);
+          const birthWts = calves.map(c => Number(c.birthWt) || 0).filter(w => w > 0);
+          const weanWts = calves.map(c => Number(c.weanWt) || 0).filter(w => w > 0);
+          const adgs = calves.map(c => {
+            if (!c.birthDate || !c.weanDate || !c.weanWt) return 0;
+            const days = Math.round((new Date(c.weanDate) - new Date(c.birthDate)) / 86400000);
+            if (days <= 0) return 0;
+            return (Number(c.weanWt) - (Number(c.birthWt) || 0)) / days;
+          }).filter(v => v > 0);
+
+          const retained = calves.filter(c => c.outcome === 'Retained Heifer').length;
+          const deaths = calves.filter(c => c.outcome === 'Death Loss').length;
+          const salvages = calves.filter(c => c.outcome === 'Salvage').length;
+
+          const avgBirth = birthWts.length ? Math.round(birthWts.reduce((s, v) => s + v, 0) / birthWts.length) : 0;
+          const avgWean = weanWts.length ? Math.round(weanWts.reduce((s, v) => s + v, 0) / weanWts.length) : 0;
+          const avgADG = adgs.length ? (adgs.reduce((s, v) => s + v, 0) / adgs.length).toFixed(2) : '';
+          return { animal: a, calves, avgBirth, avgWean, avgADG, retained, deaths, salvages };
+        })
+        .sort((x, y) => (y.avgWean - x.avgWean) || (y.calves.length - x.calves.length));
+
+      const rows = dams.map((d, i) => {
+        const calfSubRows = d.calves.length ? d.calves.map(c => {
+          const adg = calcADG(c.birthDate, c.birthWt, c.weanDate, c.weanWt);
+          return `
+            <div class="flex flex-wrap items-center justify-between gap-2 py-1.5 px-3 bg-[#faf7f2] rounded-lg border border-[#e6dfd5]">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-bold text-[#1f2b3a]">↳ Calf #${c.tagNum}</span>
+                ${tagTypeBadge(c.tagType)}
+                <span class="text-slate-600">${c.sex}</span>
+                <span class="text-slate-500">Born: <strong>${c.birthDate || '—'}</strong> (${c.birthWt || '—'} lb)</span>
+                <span class="text-slate-500">Wean: <strong>${c.weanDate || '—'}</strong> (${c.weanWt || '—'} lb)</span>
+                ${adg ? `<span class="text-emerald-700 font-semibold">${adg}</span>` : ''}
+              </div>
+              <div class="flex items-center gap-2">
+                ${calfOutcomeBadge(c.outcome)}
+                <button onclick="event.stopPropagation(); openEditCalf('${c.id}')" class="px-2 py-0.5 rounded bg-white border border-slate-200 hover:bg-slate-100 text-[10px] font-semibold">Edit</button>
+              </div>
+            </div>
+          `;
+        }).join('') : `<p class="text-[11px] text-slate-400 italic px-2">No calves recorded for this cow yet.</p>`;
+
+        const statusSummary = [
+          d.retained ? `<span class="text-emerald-700 font-semibold">${d.retained} Retained</span>` : '',
+          d.salvages ? `<span class="text-orange-700 font-semibold">${d.salvages} Salvage</span>` : '',
+          d.deaths ? `<span class="text-red-700 font-semibold">${d.deaths} Death</span>` : ''
+        ].filter(Boolean).join(' • ') || '—';
+
+        return `
+        <tr onclick="openAnimalDetail('${d.animal.id}')" class="border-t border-slate-200 bg-white hover:bg-[#faf7f2] cursor-pointer">
+          <td class="py-2.5 px-3 font-extrabold text-[#e86f51]">#${i + 1}</td>
+          <td class="py-2.5 px-3 font-bold text-[#1f2b3a]">${d.animal.tagColor ? d.animal.tagColor + ' ' : ''}#${d.animal.tagNum} ${tagTypeBadge(d.animal.tagType)}</td>
+          <td class="py-2.5 px-3">${d.animal.sex} • ${d.animal.pasture || '—'}</td>
+          <td class="py-2.5 px-3 font-semibold">${d.calves.length}</td>
+          <td class="py-2.5 px-3">${d.avgBirth ? d.avgBirth + ' lb' : '—'}</td>
+          <td class="py-2.5 px-3 font-bold text-emerald-700">${d.avgWean ? d.avgWean + ' lb' : '—'}</td>
+          <td class="py-2.5 px-3 font-semibold">${d.avgADG ? d.avgADG + ' lb/d' : '—'}</td>
+          <td class="py-2.5 px-3 text-[11px]">${statusSummary}</td>
+          <td class="py-2.5 px-3 text-right" onclick="event.stopPropagation()">
+            <button onclick="openAddCalfForDam('${d.animal.tagNum.replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-lg bg-[#e86f51] hover:bg-[#d65b3d] text-white text-[10px] font-semibold">+ Calf</button>
+          </td>
+        </tr>
+        <tr class="border-b border-slate-200 bg-slate-50/60">
+          <td colspan="9" class="py-2 px-4 space-y-1.5">${calfSubRows}</td>
+        </tr>
+      `;
+      }).join('');
+
+      return `
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-sm font-bold text-[#1f2b3a]">Top Producing Cows & Calf Breakdown</h2>
+            <p class="text-xs text-slate-500">Every cow lists her calves directly underneath with performance, retention, salvage, and death loss status.</p>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead>
+              <tr class="bg-slate-50 text-slate-600 uppercase text-[10px] border-b border-slate-200">
+                <th class="py-2 px-3">Rank</th>
+                <th class="py-2 px-3">Cow / Heifer</th>
+                <th class="py-2 px-3">Sex / Pasture</th>
+                <th class="py-2 px-3">Calves</th>
+                <th class="py-2 px-3">Avg Birth Wt</th>
+                <th class="py-2 px-3">Avg Wean Wt</th>
+                <th class="py-2 px-3">Avg ADG</th>
+                <th class="py-2 px-3">Outcomes</th>
+                <th class="py-2 px-3 text-right">Add</th>
+              </tr>
+            </thead>
+            <tbody>${rows || `<tr><td colspan="9" class="py-5 text-center text-slate-400">No cows or heifers found.</td></tr>`}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function openAddCalfForDam(damTag) {
+      closeModal('animal-detail-modal');
+      openAddCalf();
+      document.getElementById('c-damTag').value = damTag || '';
+    }
+
+    // Animal CRUD & Pasture Select Helpers
+    function populatePastureSelect(selectId, selectedVal) {
       const sel = document.getElementById(selectId);
       if (!sel) return;
-      sel.innerHTML = `<option value="">-- Select --</option>` + state.pastures.map(p => `<option value="${p.name}" ${p.name===selected?'selected':''}>${p.name}</option>`).join('');
+      const opts = `<option value="">-- Select Pasture --</option>` +
+        state.pastures.map(p => `<option value="${p.name}" ${p.name === selectedVal ? 'selected' : ''}>${p.name}</option>`).join('');
+      sel.innerHTML = opts;
+    }
+
+    function autoDueDate() {
+      const aiVal = document.getElementById('a-aiDate').value;
+      if (!aiVal) return;
+      const d = new Date(aiVal + 'T12:00:00');
+      d.setDate(d.getDate() + 283);
+      document.getElementById('a-dueDate').value = d.toISOString().split('T')[0];
     }
 
     function openAddAnimal() {
@@ -819,19 +959,11 @@
       openModal('animal-modal');
     }
 
-    function autoDueDate() {
-      const val = document.getElementById('a-aiDate').value;
-      if (!val) return;
-      const d = new Date(val);
-      d.setDate(d.getDate() + 283);
-      document.getElementById('a-dueDate').value = d.toISOString().split('T')[0];
-    }
-
     function saveAnimal(e) {
       e.preventDefault();
       const id = document.getElementById('a-id').value || ('a_' + Date.now());
       const existing = state.animals.find(x => x.id === id) || {};
-      const updated = {
+      const obj = {
         ...existing,
         id,
         tagNum: document.getElementById('a-tagNum').value.trim(),
@@ -852,15 +984,19 @@
         notes: document.getElementById('a-notes').value.trim(),
         sold: document.getElementById('a-sold').checked,
         salvage: document.getElementById('a-salvage').checked,
-        death: document.getElementById('a-death').checked
+        death: document.getElementById('a-death').checked,
+        wormers: existing.wormers || [],
+        vax: existing.vax || [],
+        meds: existing.meds || [],
+        calfRecords: existing.calfRecords || []
       };
       const idx = state.animals.findIndex(x => x.id === id);
-      if (idx >= 0) state.animals[idx] = updated;
-      else state.animals.push(updated);
+      if (idx >= 0) state.animals[idx] = obj;
+      else state.animals.push(obj);
       saveState();
       closeModal('animal-modal');
       renderAll();
-      showToast(`Saved animal #${updated.tagNum}`, 'success');
+      showToast(`Saved animal #${obj.tagNum}`, 'success');
     }
 
     function deleteAnimal(id) {
@@ -875,6 +1011,11 @@
       if (!a) return;
       document.getElementById('detail-modal-title').textContent = `${a.tagColor ? a.tagColor + ' ' : ''}#${a.tagNum} — ${a.sex}`;
       const linkedCalves = state.calves.filter(c => c.damTag === a.tagNum);
+      const birthWts = linkedCalves.map(c => Number(c.birthWt) || 0).filter(w => w > 0);
+      const weanWts = linkedCalves.map(c => Number(c.weanWt) || 0).filter(w => w > 0);
+      const avgBirth = birthWts.length ? Math.round(birthWts.reduce((s, v) => s + v, 0) / birthWts.length) : 0;
+      const avgWean = weanWts.length ? Math.round(weanWts.reduce((s, v) => s + v, 0) / weanWts.length) : 0;
+
       document.getElementById('animal-detail-body').innerHTML = `
         <div class="flex flex-wrap gap-2 items-center">
           ${tagTypeBadge(a.tagType)}
@@ -889,9 +1030,33 @@
           <div><span class="text-slate-500">Due Date:</span> <strong>${a.dueDate || '—'}</strong></div>
           <div class="col-span-2"><span class="text-slate-500">Notes:</span> ${a.notes || '—'}</div>
         </div>
+        ${(a.sex === 'Cow' || a.sex === 'Heifer') ? `
+        <div class="grid grid-cols-3 gap-2">
+          <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-center">
+            <div class="text-[10px] font-semibold text-emerald-700">Total Calves</div>
+            <div class="text-base font-extrabold text-emerald-900">${linkedCalves.length}</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-center">
+            <div class="text-[10px] font-semibold text-slate-600">Avg Birth Wt</div>
+            <div class="text-base font-extrabold text-[#1f2b3a]">${avgBirth ? avgBirth + ' lb' : '—'}</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-center">
+            <div class="text-[10px] font-semibold text-amber-800">Avg Wean Wt</div>
+            <div class="text-base font-extrabold text-amber-900">${avgWean ? avgWean + ' lb' : '—'}</div>
+          </div>
+        </div>` : ''}
         <div>
-          <h4 class="font-bold text-slate-800 mb-1">Linked Calves (${linkedCalves.length})</h4>
-          ${linkedCalves.length ? linkedCalves.map(c => `<div class="p-2 rounded-lg bg-[#faf7f2] border border-[#e6dfd5] mb-1">Calf <strong>#${c.tagNum}</strong> (${c.sex}) • Born ${c.birthDate || '—'} • Weaned ${c.weanDate || '—'} (${c.weanWt || '—'} lb)</div>`).join('') : '<p class="text-slate-400">No calves linked to this dam.</p>'}
+          <div class="flex items-center justify-between mb-1.5">
+            <h4 class="font-bold text-slate-800">Linked Calves (${linkedCalves.length})</h4>
+            ${(a.sex === 'Cow' || a.sex === 'Heifer') ? `<button onclick="openAddCalfForDam('${a.tagNum.replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-lg bg-[#e86f51] hover:bg-[#d65b3d] text-white text-[11px] font-semibold">+ Add Calf for #${a.tagNum}</button>` : ''}
+          </div>
+          ${linkedCalves.length ? linkedCalves.map(c => {
+            const adg = calcADG(c.birthDate, c.birthWt, c.weanDate, c.weanWt);
+            return `<div class="p-2.5 rounded-lg bg-[#faf7f2] border border-[#e6dfd5] mb-1.5 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1.5">Calf <strong>#${c.tagNum}</strong> (${c.sex}) • Born ${c.birthDate || '—'} (${c.birthWt || '—'} lb) • Weaned ${c.weanDate || '—'} (${c.weanWt || '—'} lb) ${adg ? `• <span class="text-emerald-700 font-semibold">${adg}</span>` : ''} ${calfOutcomeBadge(c.outcome)}</div>
+              <button onclick="closeModal('animal-detail-modal'); openEditCalf('${c.id}');" class="px-2 py-0.5 rounded bg-slate-200 hover:bg-slate-300 text-[10px] font-semibold">Edit</button>
+            </div>`;
+          }).join('') : '<p class="text-slate-400">No calves linked to this dam.</p>'}
         </div>
         <div class="flex justify-end gap-2 pt-2 border-t border-slate-200">
           <button onclick="closeModal('animal-detail-modal'); openEditAnimal('${a.id}');" class="px-4 py-2 rounded-lg bg-[#e86f51] text-white font-semibold">Edit Animal</button>
