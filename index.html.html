@@ -1,0 +1,2493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sunrise Cattle Co — Breeding Herd Manager</title>
+  <link rel="icon" type="image/jpeg" href="8d90763d.jpeg" />
+  <link rel="apple-touch-icon" href="8d90763d.jpeg" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Merriweather -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Merriweather:wght@700&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            forest: {
+              50: '#EEF3F0',
+              100: '#D6E2DC',
+              600: '#2A4E3E',
+              700: '#1F3A2E',
+              800: '#182D24',
+              900: '#112019',
+            },
+            saddle: {
+              50: '#F9F3EC',
+              100: '#EFE0CE',
+              500: '#9F6B3A',
+              600: '#8B5A2B',
+              700: '#6E4620',
+            },
+            cream: {
+              50: '#FCFAF7',
+              100: '#F8F5F0',
+              200: '#EDE7DD',
+              300: '#DDD4C6',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Merriweather', 'serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #F8F5F0;
+      color: #1E293B;
+      font-family: 'Inter', sans-serif;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #EDE7DD; }
+    ::-webkit-scrollbar-thumb { background: #B8AD99; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #8B5A2B; }
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .modal-animate { animation: modalIn 0.18s ease-out forwards; }
+    .ear-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 6px 6px 10px 10px;
+      font-weight: 700;
+      font-size: 0.78rem;
+      letter-spacing: 0.02em;
+      border: 1.5px solid rgba(0,0,0,0.18);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-[100] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Top Branded Header -->
+  <header class="bg-forest-700 text-cream-50 shadow-md sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between py-3 gap-3">
+        <!-- Brand -->
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl overflow-hidden shadow-md border border-saddle-500/60 bg-forest-800 shrink-0 relative flex items-center justify-center">
+            <img src="8d90763d.jpeg" alt="Sunrise Cattle Co Logo" class="w-full h-full object-cover" onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');" />
+            <svg class="hidden w-full h-full" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <defs>
+                <linearGradient id="sccSky" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#E8846B"/>
+                  <stop offset="55%" stop-color="#F6B86C"/>
+                  <stop offset="100%" stop-color="#FDE3A7"/>
+                </linearGradient>
+              </defs>
+              <rect width="64" height="64" rx="14" fill="url(#sccSky)"/>
+              <circle cx="38" cy="26" r="7" fill="#FFF3C4"/>
+              <path d="M0 36 Q18 28 36 35 T64 33 V64 H0 Z" fill="#8C5E3C"/>
+              <path d="M0 44 Q20 36 42 43 T64 40 V64 H0 Z" fill="#2A4E3E"/>
+              <path d="M0 51 Q24 45 48 52 T64 49 V64 H0 Z" fill="#182D24"/>
+              <circle cx="32" cy="32" r="24" stroke="#B68B55" stroke-width="2.5"/>
+              <rect x="2" y="2" width="60" height="60" rx="12" stroke="#8B5A2B" stroke-width="3"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="font-serif text-lg sm:text-xl font-bold tracking-tight leading-tight text-white">
+              Sunrise Cattle Co
+            </h1>
+            <p class="text-xs text-forest-100/90 font-medium tracking-wide uppercase">
+              Breeding Herd Manager
+            </p>
+          </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="exportDataJSON()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-forest-800 hover:bg-forest-900 text-cream-100 border border-forest-600 transition">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">Export JSON</span>
+          </button>
+          <button onclick="exportDataCSV()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-forest-800 hover:bg-forest-900 text-cream-100 border border-forest-600 transition">
+            <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">CSV</span>
+          </button>
+          <button onclick="openBatchModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-cream-100 hover:bg-white text-forest-800 shadow-sm transition">
+            <i data-lucide="layers" class="w-3.5 h-3.5"></i>
+            Batch Actions
+            <span id="batch-count-badge" class="hidden ml-0.5 px-1.5 py-0.2 rounded-full bg-saddle-600 text-white text-[10px]">0</span>
+          </button>
+          <button onclick="openAnimalModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-saddle-600 hover:bg-saddle-500 text-white shadow-sm transition">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            Add Animal
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="flex overflow-x-auto gap-1 pb-0 -mx-4 px-4 sm:mx-0 sm:px-0 border-t border-forest-600/60" id="main-tabs"></nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <!-- Dashboard KPI Strip -->
+    <section id="kpi-strip" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4"></section>
+
+    <!-- Dynamic View Container -->
+    <section id="view-container" class="space-y-4"></section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-cream-200/70 border-t border-cream-300 py-4 mt-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-600">
+      <span>&copy; 2026 Sunrise Cattle Co. All records saved locally in your browser.</span>
+      <button onclick="resetDemoData()" class="underline hover:text-saddle-600 transition">Reset Sample Data</button>
+    </div>
+  </footer>
+
+  <!-- ================= MODALS ================= -->
+
+  <!-- Add / Edit Animal Modal -->
+  <div id="animal-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs overflow-y-auto">
+    <div class="min-h-full flex items-start justify-center p-4 sm:p-6">
+      <div class="bg-cream-50 w-full max-w-4xl rounded-2xl shadow-2xl border border-cream-300 modal-animate overflow-hidden">
+        <div class="bg-forest-700 text-white px-5 py-4 flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <i data-lucide="clipboard-list" class="w-5 h-5 text-amber-300"></i>
+            <h2 id="animal-modal-title" class="font-serif text-lg font-bold">Add Animal</h2>
+          </div>
+          <button onclick="closeModal('animal-modal')" class="p-1.5 rounded-lg hover:bg-forest-600 transition">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <form id="animal-form" onsubmit="saveAnimal(event)" class="p-5 sm:p-6 space-y-6 max-h-[82vh] overflow-y-auto">
+          <input type="hidden" id="a-id" />
+
+          <!-- Section 1: Photo & Core Identification -->
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-5 bg-white p-4 rounded-xl border border-cream-200 shadow-sm">
+            <div class="md:col-span-3 flex flex-col items-center gap-2">
+              <div class="w-full aspect-square max-w-[180px] rounded-xl bg-cream-100 border-2 border-dashed border-cream-300 overflow-hidden flex items-center justify-center relative group">
+                <img id="a-photo-preview" src="" alt="Animal preview" class="w-full h-full object-cover hidden" />
+                <div id="a-photo-placeholder" class="text-center p-3 text-slate-400">
+                  <i data-lucide="camera" class="w-8 h-8 mx-auto mb-1 opacity-70"></i>
+                  <span class="text-xs font-medium block">Upload Photo</span>
+                </div>
+                <input type="file" id="a-photo-input" accept="image/*" class="absolute inset-0 opacity-0 cursor-pointer" onchange="handleImageUpload(event, 'a-photo-preview', 'a-photo-placeholder', 'a-photo-data')" />
+                <input type="hidden" id="a-photo-data" />
+              </div>
+              <button type="button" onclick="clearPhoto('a-photo-preview', 'a-photo-placeholder', 'a-photo-data')" class="text-[11px] text-slate-500 hover:text-red-600 transition">Remove photo</button>
+            </div>
+
+            <div class="md:col-span-9 grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Ear Tag Color *</label>
+                <select id="a-tag-color" required class="w-full rounded-lg border border-cream-300 bg-cream-50 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-forest-600">
+                  <option value="Yellow">Yellow</option><option value="Orange">Orange</option><option value="Green">Green</option>
+                  <option value="Blue">Blue</option><option value="Red">Red</option><option value="White">White</option>
+                  <option value="Black">Black</option><option value="Purple">Purple</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Ear Tag Number *</label>
+                <input type="text" id="a-tag-number" required placeholder="e.g. 402" class="w-full rounded-lg border border-cream-300 bg-cream-50 px-3 py-2 text-sm font-semibold tabular-nums outline-none focus:ring-2 focus:ring-forest-600" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Sex *</label>
+                <select id="a-sex" required onchange="toggleAnimalConditionalSections()" class="w-full rounded-lg border border-cream-300 bg-cream-50 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-forest-600">
+                  <option value="Cow">Cow</option><option value="Heifer">Heifer</option><option value="Bull">Bull</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Color *</label>
+                <select id="a-color" required class="w-full rounded-lg border border-cream-300 bg-cream-50 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-forest-600">
+                  <option value="Black">Black</option><option value="Red">Red</option><option value="White">White</option>
+                  <option value="Gray">Gray</option><option value="Yellow">Yellow</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Description *</label>
+                <select id="a-description" required class="w-full rounded-lg border border-cream-300 bg-cream-50 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-forest-600">
+                  <option value="White Face">White Face</option><option value="Mot">Mot</option>
+                  <option value="Star">Star</option><option value="White Belly">White Belly</option>
+                </select>
+              </div>
+              <div class="flex items-end">
+                <label class="flex items-center gap-2 cursor-pointer bg-amber-50 border border-amber-200 px-3 py-2 rounded-lg w-full">
+                  <input type="checkbox" id="a-high-performer" class="w-4 h-4 accent-amber-600 rounded" />
+                  <span class="text-xs font-bold text-amber-800 flex items-center gap-1">
+                    <i data-lucide="star" class="w-3.5 h-3.5 fill-amber-500 text-amber-500"></i>
+                    High Performer
+                  </span>
+                </label>
+              </div>
+              <div class="sm:col-span-3">
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Appearance Notes</label>
+                <input type="text" id="a-appearance-notes" placeholder="e.g. Slight blaze on nose, dark hooves, wide frame" class="w-full rounded-lg border border-cream-300 bg-cream-50 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-forest-600" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 2: Conditional Bull Registration Section -->
+          <div id="a-bull-section" class="hidden bg-saddle-50 p-4 rounded-xl border border-saddle-100 space-y-3">
+            <h3 class="text-sm font-bold text-saddle-700 flex items-center gap-1.5">
+              <i data-lucide="award" class="w-4 h-4"></i>
+              Bull Registration & Details
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Bull Name</label>
+                <input type="text" id="a-bull-name" placeholder="e.g. Sunrise Kodiak 24B" class="w-full rounded-lg border border-cream-300 bg-white px-3 py-2 text-sm outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Birth Date</label>
+                <input type="date" id="a-bull-dob" class="w-full rounded-lg border border-cream-300 bg-white px-3 py-2 text-sm outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Registration Number</label>
+                <input type="text" id="a-bull-reg-num" placeholder="e.g. AAA-20481932" class="w-full rounded-lg border border-cream-300 bg-white px-3 py-2 text-sm tabular-nums outline-none" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Registration Papers Photo</label>
+              <div class="flex flex-wrap items-center gap-3">
+                <label class="inline-flex items-center gap-2 px-3 py-2 bg-white border border-cream-300 rounded-lg text-xs font-semibold cursor-pointer hover:bg-cream-100 transition">
+                  <i data-lucide="upload" class="w-3.5 h-3.5 text-saddle-600"></i>
+                  Upload Registration Papers
+                  <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event, 'a-reg-preview', 'a-reg-placeholder', 'a-reg-data')" />
+                </label>
+                <input type="hidden" id="a-reg-data" />
+                <img id="a-reg-preview" src="" alt="Reg papers" class="h-16 rounded border border-cream-300 hidden object-cover" />
+                <span id="a-reg-placeholder" class="text-xs text-slate-500">No registration paper image uploaded.</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 3: Purchase & Status / Outcomes -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-white p-4 rounded-xl border border-cream-200 space-y-3">
+              <h3 class="text-sm font-bold text-forest-800 flex items-center gap-1.5">
+                <i data-lucide="receipt" class="w-4 h-4 text-forest-600"></i>
+                Purchase Information
+              </h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Purchase Date</label>
+                  <input type="date" id="a-purchase-date" class="w-full rounded-lg border border-cream-300 bg-cream-50 px-3 py-2 text-sm outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Purchase Price / Value ($)</label>
+                  <input type="number" step="0.01" id="a-purchase-price" placeholder="0.00" class="w-full rounded-lg border border-cream-300 bg-cream-50 px-3 py-2 text-sm tabular-nums outline-none" />
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Purchase Sale / Seller</label>
+                  <input type="text" id="a-purchase-seller" placeholder="e.g. Valley Livestock Auction" class="w-full rounded-lg border border-cream-300 bg-cream-50 px-3 py-2 text-sm outline-none" />
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-white p-4 rounded-xl border border-cream-200 space-y-3">
+              <h3 class="text-sm font-bold text-forest-800 flex items-center gap-1.5">
+                <i data-lucide="tag" class="w-4 h-4 text-saddle-600"></i>
+                Status & Disposition
+              </h3>
+              <div class="space-y-2.5">
+                <div class="space-y-1.5">
+                  <div class="flex items-center justify-between gap-3">
+                    <label class="flex items-center gap-2 text-sm font-medium cursor-pointer">
+                      <input type="checkbox" id="a-salvage" onchange="togglePriceBox('a-salvage', 'a-salvage-price-wrap'); togglePriceBox('a-salvage', 'a-salvage-notes-wrap')" class="w-4 h-4 accent-amber-600" />
+                      Salvage
+                    </label>
+                    <div id="a-salvage-price-wrap" class="hidden flex items-center gap-1">
+                      <span class="text-xs font-semibold text-slate-500">$</span>
+                      <input type="number" step="0.01" id="a-salvage-price" placeholder="Salvage Price" class="w-32 rounded-lg border border-cream-300 bg-cream-50 px-2.5 py-1.5 text-sm tabular-nums outline-none" />
+                    </div>
+                  </div>
+                  <div id="a-salvage-notes-wrap" class="hidden pl-6">
+                    <input type="text" id="a-salvage-notes" placeholder="Salvage Reason / Notes (e.g., injury, open cow, bad udder, age)" class="w-full rounded-lg border border-amber-200 bg-amber-50/50 px-2.5 py-1.5 text-xs outline-none focus:ring-1 focus:ring-amber-500" />
+                  </div>
+                </div>
+                <div class="flex items-center justify-between gap-3">
+                  <label class="flex items-center gap-2 text-sm font-medium cursor-pointer">
+                    <input type="checkbox" id="a-death-loss" onchange="togglePriceBox('a-death-loss', 'a-death-price-wrap')" class="w-4 h-4 accent-red-600" />
+                    Death Loss
+                  </label>
+                  <div id="a-death-price-wrap" class="hidden flex items-center gap-1">
+                    <span class="text-xs font-semibold text-slate-500">$</span>
+                    <input type="number" step="0.01" id="a-death-price" placeholder="Loss Value" class="w-32 rounded-lg border border-cream-300 bg-cream-50 px-2.5 py-1.5 text-sm tabular-nums outline-none" />
+                  </div>
+                </div>
+                <div class="space-y-1.5">
+                  <div class="flex items-center justify-between gap-3">
+                    <label class="flex items-center gap-2 text-sm font-medium cursor-pointer">
+                      <input type="checkbox" id="a-sold" onchange="togglePriceBox('a-sold', 'a-sold-price-wrap'); togglePriceBox('a-sold', 'a-sold-notes-wrap')" class="w-4 h-4 accent-forest-600" />
+                      Sold
+                    </label>
+                    <div id="a-sold-price-wrap" class="hidden flex items-center gap-1">
+                      <span class="text-xs font-semibold text-slate-500">$</span>
+                      <input type="number" step="0.01" id="a-sold-price" placeholder="Sold Price" class="w-32 rounded-lg border border-cream-300 bg-cream-50 px-2.5 py-1.5 text-sm tabular-nums outline-none" />
+                    </div>
+                  </div>
+                  <div id="a-sold-notes-wrap" class="hidden pl-6">
+                    <input type="text" id="a-sold-notes" placeholder="Sold Reason / Notes (e.g., culling, market price, buyer details)" class="w-full rounded-lg border border-cream-300 bg-cream-50 px-2.5 py-1.5 text-xs outline-none focus:ring-1 focus:ring-forest-600" />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 4: Location / Pasture Information -->
+          <div class="bg-white p-4 rounded-xl border border-cream-200 space-y-3">
+            <h3 class="text-sm font-bold text-forest-800 flex items-center gap-1.5">
+              <i data-lucide="map-pin" class="w-4 h-4 text-forest-600"></i>
+              Location & Pasture Information
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Pasture Name</label>
+                <select id="a-pasture" class="w-full rounded-lg border border-cream-300 bg-cream-50 px-3 py-2 text-sm outline-none"></select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Date Turned Out</label>
+                <input type="date" id="a-turnout-date" class="w-full rounded-lg border border-cream-300 bg-cream-50 px-3 py-2 text-sm outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Date Removed</label>
+                <input type="date" id="a-removed-date" class="w-full rounded-lg border border-cream-300 bg-cream-50 px-3 py-2 text-sm outline-none" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 5: Breeding & Calving Section -->
+          <div id="a-breeding-section" class="bg-white p-4 rounded-xl border border-cream-200 space-y-4">
+            <h3 class="text-sm font-bold text-forest-800 flex items-center gap-1.5">
+              <i data-lucide="heart-handshake" class="w-4 h-4 text-saddle-600"></i>
+              Breeding & Calving
+            </h3>
+
+            <!-- Heifer AI Section -->
+            <div id="a-heifer-ai-wrapper" class="hidden space-y-3 border-b border-cream-200 pb-4">
+              <label class="flex items-center gap-2 cursor-pointer font-semibold text-sm text-forest-800">
+                <input type="checkbox" id="a-ai-checked" onchange="toggleHeiferAIFields()" class="w-4 h-4 accent-forest-700" />
+                AI (Artificial Insemination)
+              </label>
+
+              <div id="a-ai-fields" class="hidden space-y-3 pl-2 border-l-2 border-forest-600/30">
+                <div class="space-y-2">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Hormones Given</span>
+                    <button type="button" onclick="addHormoneRow()" class="inline-flex items-center gap-1 text-xs font-semibold text-forest-700 hover:text-forest-900 bg-forest-50 px-2.5 py-1 rounded-md border border-forest-100">
+                      <i data-lucide="plus" class="w-3 h-3"></i> Add Hormone Line
+                    </button>
+                  </div>
+                  <div id="a-hormone-rows" class="space-y-2"></div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2">
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Date Inseminated</label>
+                    <input type="date" id="a-ai-date" onchange="autoCalcDueDate('a-ai-date', 'a-ai-due-date')" class="w-full rounded-lg border border-cream-300 bg-cream-50 px-3 py-2 text-sm outline-none" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Name of Bull</label>
+                    <input type="text" id="a-ai-bull" placeholder="Bull name / sire" class="w-full rounded-lg border border-cream-300 bg-cream-50 px-3 py-2 text-sm outline-none" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Predicted Due Date</label>
+                    <input type="date" id="a-ai-due-date" class="w-full rounded-lg border border-cream-300 bg-forest-50 px-3 py-2 text-sm font-semibold text-forest-800 outline-none" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Date Exposed to Clean Up Bull</label>
+                    <input type="date" id="a-cleanup-bull-date" class="w-full rounded-lg border border-cream-300 bg-cream-50 px-3 py-2 text-sm outline-none" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Cow Bull Exposure Section -->
+            <div id="a-cow-exposure-wrapper" class="grid grid-cols-1 sm:grid-cols-3 gap-3 border-b border-cream-200 pb-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Exposed Bull (Name / ID)</label>
+                <input type="text" id="a-exposed-bull" placeholder="e.g. Kodiak 24B" class="w-full rounded-lg border border-cream-300 bg-cream-50 px-3 py-2 text-sm outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Date Bull Exposed to Cows</label>
+                <input type="date" id="a-exposed-date" onchange="autoCalcDueDate('a-exposed-date', 'a-exposed-due-date')" class="w-full rounded-lg border border-cream-300 bg-cream-50 px-3 py-2 text-sm outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Predicted Due Date (+283d)</label>
+                <input type="date" id="a-exposed-due-date" class="w-full rounded-lg border border-cream-300 bg-forest-50 px-3 py-2 text-sm font-semibold text-forest-800 outline-none" />
+              </div>
+            </div>
+
+            <!-- Calving & Nursing Difficulties -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="space-y-2">
+                <label class="block text-xs font-semibold text-slate-700">Calving Difficulties</label>
+                <select id="a-calving-diff" class="w-full rounded-lg border border-cream-300 bg-cream-50 px-3 py-2 text-sm outline-none">
+                  <option value="None">None</option>
+                  <option value="Assisted">Assisted</option>
+                  <option value="Hard Pull">Hard Pull</option>
+                  <option value="C-Section">C-Section</option>
+                  <option value="Breach">Breach</option>
+                </select>
+                <input type="text" id="a-calving-notes" placeholder="Calving notes..." class="w-full rounded-lg border border-cream-300 bg-cream-50 px-3 py-1.5 text-xs outline-none" />
+              </div>
+              <div class="space-y-2">
+                <label class="block text-xs font-semibold text-slate-700">Nursing Difficulties</label>
+                <select id="a-nursing-diff" class="w-full rounded-lg border border-cream-300 bg-cream-50 px-3 py-2 text-sm outline-none">
+                  <option value="None">None</option>
+                  <option value="Bottle Fed">Bottle Fed</option>
+                  <option value="Grafted">Grafted</option>
+                  <option value="Weak Calf">Weak Calf</option>
+                  <option value="Bad Udder">Bad Udder</option>
+                </select>
+                <input type="text" id="a-nursing-notes" placeholder="Nursing notes..." class="w-full rounded-lg border border-cream-300 bg-cream-50 px-3 py-1.5 text-xs outline-none" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 6: Health History (Wormer, Vaccinations & Medications) -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div class="bg-white p-4 rounded-xl border border-cream-200 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold text-forest-800 flex items-center gap-1.5">
+                  <i data-lucide="shield-plus" class="w-4 h-4 text-emerald-700"></i>
+                  Wormer Records
+                </h3>
+                <button type="button" onclick="addWormerRow()" class="text-xs font-semibold text-forest-700 hover:bg-forest-50 px-2 py-1 rounded border border-forest-100">+ Add</button>
+              </div>
+              <div id="a-wormer-rows" class="space-y-2"></div>
+            </div>
+
+            <div class="bg-white p-4 rounded-xl border border-cream-200 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold text-forest-800 flex items-center gap-1.5">
+                  <i data-lucide="syringe" class="w-4 h-4 text-sky-700"></i>
+                  Vaccinations
+                </h3>
+                <button type="button" onclick="addVaccineRow()" class="text-xs font-semibold text-forest-700 hover:bg-forest-50 px-2 py-1 rounded border border-forest-100">+ Add</button>
+              </div>
+              <div id="a-vaccine-rows" class="space-y-2"></div>
+            </div>
+
+            <div class="bg-white p-4 rounded-xl border border-cream-200 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold text-forest-800 flex items-center gap-1.5">
+                  <i data-lucide="pill" class="w-4 h-4 text-rose-700"></i>
+                  Medications
+                </h3>
+                <button type="button" onclick="addMedicationRow()" class="text-xs font-semibold text-rose-700 hover:bg-rose-50 px-2 py-1 rounded border border-rose-100">+ Add Med</button>
+              </div>
+              <div id="a-medication-rows" class="space-y-2"></div>
+            </div>
+          </div>
+
+          <!-- Section 7: Linked Offspring / Calves -->
+          <div id="a-offspring-section" class="hidden bg-cream-100 p-4 rounded-xl border border-cream-300 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-forest-800 flex items-center gap-1.5">
+                <i data-lucide="baby" class="w-4 h-4 text-saddle-600"></i>
+                Offspring / Calves
+              </h3>
+              <button type="button" onclick="addCalfFromParent()" class="inline-flex items-center gap-1 text-xs font-semibold bg-saddle-600 hover:bg-saddle-500 text-white px-2.5 py-1.5 rounded-lg transition">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Calf
+              </button>
+            </div>
+            <div id="a-offspring-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs"></div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-cream-200">
+            <div class="flex items-center gap-2">
+              <button type="button" id="a-delete-btn" onclick="deleteCurrentAnimal()" class="hidden px-3 py-2 rounded-lg text-xs font-semibold text-red-700 hover:bg-red-50 border border-red-200 transition">Delete Animal</button>
+              <button type="button" id="a-beef-btn" onclick="openBeefModalForAnimal()" class="hidden px-3 py-2 rounded-lg text-xs font-semibold text-saddle-700 hover:bg-saddle-100 border border-saddle-200 transition">Move to Beef Sales</button>
+            </div>
+            <div class="flex items-center gap-2 ml-auto">
+              <button type="button" onclick="closeModal('animal-modal')" class="px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:bg-cream-200 transition">Cancel</button>
+              <button type="submit" class="px-5 py-2 rounded-lg text-sm font-semibold bg-forest-700 hover:bg-forest-600 text-white shadow-sm transition">Save Animal</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add / Edit Calf Modal -->
+  <div id="calf-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs overflow-y-auto">
+    <div class="min-h-full flex items-start justify-center p-4 sm:p-6">
+      <div class="bg-cream-50 w-full max-w-3xl rounded-2xl shadow-2xl border border-cream-300 modal-animate overflow-hidden">
+        <div class="bg-saddle-600 text-white px-5 py-4 flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <i data-lucide="baby" class="w-5 h-5 text-amber-200"></i>
+            <h2 id="calf-modal-title" class="font-serif text-lg font-bold">Add Calf</h2>
+          </div>
+          <button onclick="closeModal('calf-modal')" class="p-1.5 rounded-lg hover:bg-saddle-500 transition">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <form id="calf-form" onsubmit="saveCalf(event)" class="p-5 sm:p-6 space-y-5 max-h-[82vh] overflow-y-auto">
+          <input type="hidden" id="c-id" />
+
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-4 bg-white p-4 rounded-xl border border-cream-200">
+            <div class="md:col-span-3 flex flex-col items-center gap-2">
+              <div class="w-full aspect-square max-w-[150px] rounded-xl bg-cream-100 border-2 border-dashed border-cream-300 overflow-hidden flex items-center justify-center relative">
+                <img id="c-photo-preview" src="" class="w-full h-full object-cover hidden" />
+                <div id="c-photo-placeholder" class="text-center p-2 text-slate-400">
+                  <i data-lucide="camera" class="w-7 h-7 mx-auto mb-1 opacity-70"></i>
+                  <span class="text-[11px] font-medium block">Calf Photo</span>
+                </div>
+                <input type="file" accept="image/*" class="absolute inset-0 opacity-0 cursor-pointer" onchange="handleImageUpload(event, 'c-photo-preview', 'c-photo-placeholder', 'c-photo-data')" />
+                <input type="hidden" id="c-photo-data" />
+              </div>
+              <button type="button" onclick="clearPhoto('c-photo-preview', 'c-photo-placeholder', 'c-photo-data')" class="text-[11px] text-slate-500 hover:text-red-600">Remove</button>
+            </div>
+
+            <div class="md:col-span-9 grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Ear Tag Color *</label>
+                <select id="c-tag-color" required class="w-full rounded-lg border border-cream-300 bg-cream-50 px-3 py-2 text-sm outline-none">
+                  <option value="Yellow">Yellow</option><option value="Orange">Orange</option><option value="Green">Green</option>
+                  <option value="Blue">Blue</option><option value="Red">Red</option><option value="White">White</option>
+                  <option value="Black">Black</option><option value="Purple">Purple</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Ear Tag Number *</label>
+                <input type="text" id="c-tag-number" required placeholder="e.g. C-104" class="w-full rounded-lg border border-cream-300 bg-cream-50 px-3 py-2 text-sm font-semibold tabular-nums outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Sex *</label>
+                <select id="c-sex" required onchange="toggleCalfOutcomeButtons()" class="w-full rounded-lg border border-cream-300 bg-cream-50 px-3 py-2 text-sm outline-none">
+                  <option value="Heifer">Heifer</option><option value="Bull">Bull</option><option value="Steer">Steer</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Color *</label>
+                <select id="c-color" required class="w-full rounded-lg border border-cream-300 bg-cream-50 px-3 py-2 text-sm outline-none">
+                  <option value="Black">Black</option><option value="Red">Red</option><option value="White">White</option>
+                  <option value="Gray">Gray</option><option value="Yellow">Yellow</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Description *</label>
+                <select id="c-description" required class="w-full rounded-lg border border-cream-300 bg-cream-50 px-3 py-2 text-sm outline-none">
+                  <option value="White Face">White Face</option><option value="Mot">Mot</option>
+                  <option value="Star">Star</option><option value="White Belly">White Belly</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Birth Date</label>
+                <input type="date" id="c-dob" class="w-full rounded-lg border border-cream-300 bg-cream-50 px-3 py-2 text-sm outline-none" />
+              </div>
+              <div class="sm:col-span-3">
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Appearance Notes</label>
+                <input type="text" id="c-appearance-notes" placeholder="e.g. Curly coat, strong bone structure" class="w-full rounded-lg border border-cream-300 bg-cream-50 px-3 py-2 text-sm outline-none" />
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 bg-white p-4 rounded-xl border border-cream-200">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Dam (Mother)</label>
+              <select id="c-dam-id" class="w-full rounded-lg border border-cream-300 bg-cream-50 px-3 py-2 text-sm outline-none"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Sire (Father)</label>
+              <select id="c-sire-id" class="w-full rounded-lg border border-cream-300 bg-cream-50 px-3 py-2 text-sm outline-none"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Birth Weight (lbs)</label>
+              <input type="number" id="c-birth-weight" placeholder="78" oninput="updateCalfGainPreview()" class="w-full rounded-lg border border-cream-300 bg-cream-50 px-3 py-2 text-sm tabular-nums outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Wean Weight (lbs)</label>
+              <input type="number" id="c-wean-weight" placeholder="540" oninput="updateCalfGainPreview()" class="w-full rounded-lg border border-cream-300 bg-cream-50 px-3 py-2 text-sm tabular-nums outline-none" />
+            </div>
+            <div id="c-gain-preview" class="sm:col-span-4 text-xs text-forest-700 font-semibold hidden bg-forest-50 px-3 py-1.5 rounded-lg border border-forest-100"></div>
+          </div>
+
+          <!-- Outcome Checkboxes -->
+          <div class="bg-white p-4 rounded-xl border border-cream-200 space-y-3">
+            <h3 class="text-sm font-bold text-forest-800">Outcome & Retention</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="space-y-2 bg-cream-50 p-2.5 rounded-lg border border-cream-200">
+                <div class="flex items-center justify-between gap-2">
+                  <label class="flex items-center gap-2 text-sm font-medium cursor-pointer">
+                    <input type="checkbox" id="c-salvaged" onchange="togglePriceBox('c-salvaged', 'c-salvage-price-wrap'); togglePriceBox('c-salvaged', 'c-salvage-notes-wrap')" class="w-4 h-4 accent-amber-600" />
+                    Salvaged
+                  </label>
+                  <div id="c-salvage-price-wrap" class="hidden flex items-center gap-1">
+                    <span class="text-xs text-slate-500">$</span>
+                    <input type="number" step="0.01" id="c-salvage-price" placeholder="Price" class="w-24 rounded border border-cream-300 bg-white px-2 py-1 text-xs tabular-nums" />
+                  </div>
+                </div>
+                <div id="c-salvage-notes-wrap" class="hidden">
+                  <input type="text" id="c-salvage-notes" placeholder="Salvage Reason / Notes..." class="w-full rounded border border-amber-200 bg-amber-50/70 px-2 py-1 text-xs outline-none" />
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-2 bg-cream-50 p-2.5 rounded-lg border border-cream-200">
+                <label class="flex items-center gap-2 text-sm font-medium cursor-pointer">
+                  <input type="checkbox" id="c-death-loss" onchange="togglePriceBox('c-death-loss', 'c-death-price-wrap')" class="w-4 h-4 accent-red-600" />
+                  Death Loss
+                </label>
+                <div id="c-death-price-wrap" class="hidden flex items-center gap-1">
+                  <span class="text-xs text-slate-500">$</span>
+                  <input type="number" step="0.01" id="c-death-price" placeholder="Value" class="w-24 rounded border border-cream-300 bg-white px-2 py-1 text-xs tabular-nums" />
+                </div>
+              </div>
+              <div class="space-y-2 bg-cream-50 p-2.5 rounded-lg border border-cream-200">
+                <div class="flex items-center justify-between gap-2">
+                  <label class="flex items-center gap-2 text-sm font-medium cursor-pointer">
+                    <input type="checkbox" id="c-sold" onchange="togglePriceBox('c-sold', 'c-sold-price-wrap'); togglePriceBox('c-sold', 'c-sold-notes-wrap')" class="w-4 h-4 accent-forest-600" />
+                    Sold
+                  </label>
+                  <div id="c-sold-price-wrap" class="hidden flex items-center gap-1">
+                    <span class="text-xs text-slate-500">$</span>
+                    <input type="number" step="0.01" id="c-sold-price" placeholder="Price" class="w-24 rounded border border-cream-300 bg-white px-2 py-1 text-xs tabular-nums" />
+                  </div>
+                </div>
+                <div id="c-sold-notes-wrap" class="hidden">
+                  <input type="text" id="c-sold-notes" placeholder="Sold Reason / Notes..." class="w-full rounded border border-cream-300 bg-white px-2 py-1 text-xs outline-none" />
+                </div>
+              </div>
+              <div class="flex flex-col justify-center gap-2 bg-forest-50 p-2.5 rounded-lg border border-forest-100">
+                <label class="flex items-center gap-2 text-sm font-semibold text-forest-800 cursor-pointer">
+                  <input type="checkbox" id="c-retained" onchange="toggleCalfOutcomeButtons()" class="w-4 h-4 accent-forest-700" />
+                  Retained
+                </label>
+                <!-- NEW: Retained Heifer Value / Price -->
+                <div id="c-retained-price-wrap" class="hidden flex items-center justify-between gap-2 pl-6">
+                  <label class="text-[11px] font-bold text-forest-800">Retained Heifer Value ($)</label>
+                  <input type="number" step="0.01" id="c-retained-price" placeholder="1850.00" class="w-28 rounded border border-forest-300 bg-white px-2 py-1 text-xs font-semibold tabular-nums outline-none" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Promotion / Beef Sales Buttons -->
+            <div id="c-retained-actions" class="hidden flex flex-wrap items-center gap-2 pt-2 border-t border-cream-200">
+              <button type="button" id="c-move-cow-btn" onclick="promoteCalf('Cow')" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-forest-700 hover:bg-forest-600 text-white transition">
+                <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i> Move to Cow Herd
+              </button>
+              <button type="button" id="c-move-bull-btn" onclick="promoteCalf('Bull')" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-saddle-600 hover:bg-saddle-500 text-white transition">
+                <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i> Move to Bull Herd
+              </button>
+              <div class="flex items-center gap-1.5 ml-auto bg-amber-50 p-1.5 rounded-lg border border-amber-200">
+                <span class="text-xs font-semibold text-amber-900">$</span>
+                <input type="number" step="0.01" id="c-beef-price" placeholder="Beef Price" class="w-24 rounded border border-amber-300 bg-white px-2 py-1 text-xs tabular-nums outline-none" />
+                <button type="button" onclick="moveCalfToBeefSales()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded text-xs font-semibold bg-amber-700 hover:bg-amber-600 text-white transition">
+                  Move to Beef Sales
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between pt-3 border-t border-cream-200">
+            <button type="button" id="c-delete-btn" onclick="deleteCurrentCalf()" class="hidden px-3 py-2 rounded-lg text-xs font-semibold text-red-700 hover:bg-red-50 border border-red-200 transition">Delete Calf</button>
+            <div class="flex items-center gap-2 ml-auto">
+              <button type="button" onclick="closeModal('calf-modal')" class="px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:bg-cream-200">Cancel</button>
+              <button type="submit" class="px-5 py-2 rounded-lg text-sm font-semibold bg-saddle-600 hover:bg-saddle-500 text-white shadow-sm">Save Calf</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Batch Actions Modal -->
+  <div id="batch-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs overflow-y-auto">
+    <div class="min-h-full flex items-center justify-center p-4">
+      <div class="bg-cream-50 w-full max-w-xl rounded-2xl shadow-2xl border border-cream-300 modal-animate overflow-hidden">
+        <div class="bg-forest-700 text-white px-5 py-4 flex items-center justify-between">
+          <div>
+            <h2 class="font-serif text-lg font-bold">Batch Actions</h2>
+            <p id="batch-modal-subtitle" class="text-xs text-forest-100">Apply updates to selected animals</p>
+          </div>
+          <button onclick="closeModal('batch-modal')" class="p-1.5 rounded-lg hover:bg-forest-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+
+        <form id="batch-form" onsubmit="applyBatchAction(event)" class="p-5 space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Action Type</label>
+            <select id="b-action-type" onchange="toggleBatchFields()" class="w-full rounded-lg border border-cream-300 bg-white px-3 py-2 text-sm font-medium outline-none">
+              <option value="pasture">Assign Pasture & Dates</option>
+              <option value="wormer">Add Wormer Record</option>
+              <option value="vaccine">Add Vaccination Record</option>
+              <option value="medication">Add Medication Record</option>
+              <option value="breeding">Breeding / Bull Exposure</option>
+              <option value="attributes">Update Color / Description / Tag Color</option>
+              <option value="status">Mark Status (Sold / Salvage / Death Loss)</option>
+              <option value="high-performer">Toggle High Performer Flag</option>
+            </select>
+          </div>
+
+          <div id="b-fields-pasture" class="b-field-group grid grid-cols-1 sm:grid-cols-3 gap-3 bg-white p-3.5 rounded-xl border border-cream-200">
+            <div class="sm:col-span-3">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Pasture Name</label>
+              <select id="b-pasture" class="w-full rounded-lg border border-cream-300 bg-cream-50 px-3 py-2 text-sm"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Date Turned Out</label>
+              <input type="date" id="b-turnout" class="w-full rounded-lg border border-cream-300 bg-cream-50 px-2.5 py-1.5 text-xs" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Date Removed</label>
+              <input type="date" id="b-removed" class="w-full rounded-lg border border-cream-300 bg-cream-50 px-2.5 py-1.5 text-xs" />
+            </div>
+          </div>
+
+          <div id="b-fields-wormer" class="b-field-group hidden grid grid-cols-1 sm:grid-cols-3 gap-3 bg-white p-3.5 rounded-xl border border-cream-200">
+            <div><label class="block text-xs font-semibold text-slate-700 mb-1">Date</label><input type="date" id="b-wormer-date" class="w-full rounded-lg border border-cream-300 bg-cream-50 px-2.5 py-1.5 text-xs" /></div>
+            <div><label class="block text-xs font-semibold text-slate-700 mb-1">Type</label><input type="text" id="b-wormer-type" placeholder="e.g. Ivermectin" class="w-full rounded-lg border border-cream-300 bg-cream-50 px-2.5 py-1.5 text-xs" /></div>
+            <div><label class="block text-xs font-semibold text-slate-700 mb-1">Price / Head ($)</label><input type="number" step="0.01" id="b-wormer-price" placeholder="4.50" class="w-full rounded-lg border border-cream-300 bg-cream-50 px-2.5 py-1.5 text-xs tabular-nums" /></div>
+          </div>
+
+          <div id="b-fields-vaccine" class="b-field-group hidden grid grid-cols-1 sm:grid-cols-2 gap-3 bg-white p-3.5 rounded-xl border border-cream-200">
+            <div><label class="block text-xs font-semibold text-slate-700 mb-1">Date</label><input type="date" id="b-vac-date" class="w-full rounded-lg border border-cream-300 bg-cream-50 px-2.5 py-1.5 text-xs" /></div>
+            <div><label class="block text-xs font-semibold text-slate-700 mb-1">Type</label><input type="text" id="b-vac-type" placeholder="e.g. 7-Way Blackleg" class="w-full rounded-lg border border-cream-300 bg-cream-50 px-2.5 py-1.5 text-xs" /></div>
+            <div><label class="block text-xs font-semibold text-slate-700 mb-1">Price / Head ($)</label><input type="number" step="0.01" id="b-vac-price" placeholder="3.75" class="w-full rounded-lg border border-cream-300 bg-cream-50 px-2.5 py-1.5 text-xs tabular-nums" /></div>
+            <div><label class="block text-xs font-semibold text-slate-700 mb-1">Booster Info</label><input type="text" id="b-vac-booster" placeholder="e.g. Annual" class="w-full rounded-lg border border-cream-300 bg-cream-50 px-2.5 py-1.5 text-xs" /></div>
+          </div>
+
+          <div id="b-fields-medication" class="b-field-group hidden grid grid-cols-1 sm:grid-cols-2 gap-3 bg-white p-3.5 rounded-xl border border-cream-200">
+            <div><label class="block text-xs font-semibold text-slate-700 mb-1">Date</label><input type="date" id="b-med-date" class="w-full rounded-lg border border-cream-300 bg-cream-50 px-2.5 py-1.5 text-xs" /></div>
+            <div><label class="block text-xs font-semibold text-slate-700 mb-1">Medication Type</label><input type="text" id="b-med-type" placeholder="e.g. Penicillin, Draxxin" class="w-full rounded-lg border border-cream-300 bg-cream-50 px-2.5 py-1.5 text-xs" /></div>
+            <div><label class="block text-xs font-semibold text-slate-700 mb-1">Price / Head ($)</label><input type="number" step="0.01" id="b-med-price" placeholder="12.50" class="w-full rounded-lg border border-cream-300 bg-cream-50 px-2.5 py-1.5 text-xs tabular-nums" /></div>
+            <div><label class="block text-xs font-semibold text-slate-700 mb-1">Notes on Sickness</label><input type="text" id="b-med-notes" placeholder="Symptoms, dosage..." class="w-full rounded-lg border border-cream-300 bg-cream-50 px-2.5 py-1.5 text-xs" /></div>
+          </div>
+
+          <div id="b-fields-breeding" class="b-field-group hidden grid grid-cols-1 sm:grid-cols-2 gap-3 bg-white p-3.5 rounded-xl border border-cream-200">
+            <div><label class="block text-xs font-semibold text-slate-700 mb-1">Bull Name / ID</label><input type="text" id="b-breed-bull" placeholder="e.g. Kodiak 24B" class="w-full rounded-lg border border-cream-300 bg-cream-50 px-2.5 py-1.5 text-xs" /></div>
+            <div><label class="block text-xs font-semibold text-slate-700 mb-1">Date Bull Exposed</label><input type="date" id="b-breed-date" class="w-full rounded-lg border border-cream-300 bg-cream-50 px-2.5 py-1.5 text-xs" /></div>
+          </div>
+
+          <div id="b-fields-attributes" class="b-field-group hidden grid grid-cols-1 sm:grid-cols-3 gap-3 bg-white p-3.5 rounded-xl border border-cream-200">
+            <div><label class="block text-xs font-semibold text-slate-700 mb-1">Ear Tag Color</label><select id="b-attr-tagcolor" class="w-full rounded-lg border border-cream-300 bg-cream-50 px-2 py-1.5 text-xs"><option value="">-- No Change --</option><option value="Yellow">Yellow</option><option value="Orange">Orange</option><option value="Green">Green</option><option value="Blue">Blue</option><option value="Red">Red</option><option value="White">White</option><option value="Black">Black</option><option value="Purple">Purple</option></select></div>
+            <div><label class="block text-xs font-semibold text-slate-700 mb-1">Color</label><select id="b-attr-color" class="w-full rounded-lg border border-cream-300 bg-cream-50 px-2 py-1.5 text-xs"><option value="">-- No Change --</option><option value="Black">Black</option><option value="Red">Red</option><option value="White">White</option><option value="Gray">Gray</option><option value="Yellow">Yellow</option></select></div>
+            <div><label class="block text-xs font-semibold text-slate-700 mb-1">Description</label><select id="b-attr-desc" class="w-full rounded-lg border border-cream-300 bg-cream-50 px-2 py-1.5 text-xs"><option value="">-- No Change --</option><option value="White Face">White Face</option><option value="Mot">Mot</option><option value="Star">Star</option><option value="White Belly">White Belly</option></select></div>
+          </div>
+
+          <div id="b-fields-status" class="b-field-group hidden grid grid-cols-1 sm:grid-cols-2 gap-3 bg-white p-3.5 rounded-xl border border-cream-200">
+            <div><label class="block text-xs font-semibold text-slate-700 mb-1">Status</label><select id="b-status-type" class="w-full rounded-lg border border-cream-300 bg-cream-50 px-2.5 py-1.5 text-xs"><option value="sold">Sold</option><option value="salvage">Salvage</option><option value="deathLoss">Death Loss</option></select></div>
+            <div><label class="block text-xs font-semibold text-slate-700 mb-1">Price / Head ($)</label><input type="number" step="0.01" id="b-status-price" placeholder="0.00" class="w-full rounded-lg border border-cream-300 bg-cream-50 px-2.5 py-1.5 text-xs tabular-nums" /></div>
+            <div class="sm:col-span-2"><label class="block text-xs font-semibold text-slate-700 mb-1">Reason / Notes (Salvage or Sold)</label><input type="text" id="b-status-notes" placeholder="e.g., Fall herd culling, sold at Valley Auction" class="w-full rounded-lg border border-cream-300 bg-cream-50 px-2.5 py-1.5 text-xs outline-none" /></div>
+          </div>
+
+          <div id="b-fields-high-performer" class="b-field-group hidden bg-white p-3.5 rounded-xl border border-cream-200">
+            <label class="block text-xs font-semibold text-slate-700 mb-1">High Performer Status</label>
+            <select id="b-hp-val" class="w-full rounded-lg border border-cream-300 bg-cream-50 px-2.5 py-1.5 text-xs"><option value="true">Flag as High Performer</option><option value="false">Remove High Performer Flag</option></select>
+          </div>
+
+          <div class="flex justify-end gap-2 pt-3 border-t border-cream-200">
+            <button type="button" onclick="closeModal('batch-modal')" class="px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:bg-cream-200">Cancel</button>
+            <button type="submit" class="px-5 py-2 rounded-lg text-sm font-semibold bg-forest-700 hover:bg-forest-600 text-white">Apply Batch Update</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add / Edit Pasture Modal -->
+  <div id="pasture-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-cream-50 w-full max-w-md rounded-2xl shadow-2xl border border-cream-300 modal-animate overflow-hidden">
+      <div class="bg-forest-700 text-white px-5 py-3.5 flex items-center justify-between">
+        <h3 id="pasture-modal-title" class="font-serif font-bold text-base">Add Pasture</h3>
+        <button onclick="closeModal('pasture-modal')" class="p-1 rounded hover:bg-forest-600"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form id="pasture-form" onsubmit="savePasture(event)" class="p-5 space-y-3">
+        <input type="hidden" id="p-id" />
+        <div><label class="block text-xs font-semibold text-slate-700 mb-1">Pasture Name *</label><input type="text" id="p-name" required class="w-full rounded-lg border border-cream-300 bg-white px-3 py-2 text-sm outline-none" /></div>
+        <div><label class="block text-xs font-semibold text-slate-700 mb-1">Location (City, State) *</label><input type="text" id="p-location" required placeholder="e.g. Hemet, CA" class="w-full rounded-lg border border-cream-300 bg-white px-3 py-2 text-sm outline-none" /></div>
+        <div><label class="block text-xs font-semibold text-slate-700 mb-1">Acres</label><input type="number" id="p-acres" class="w-full rounded-lg border border-cream-300 bg-white px-3 py-2 text-sm outline-none" /></div>
+        <div><label class="block text-xs font-semibold text-slate-700 mb-1">Forage Notes</label><input type="text" id="p-notes" class="w-full rounded-lg border border-cream-300 bg-white px-3 py-2 text-sm outline-none" /></div>
+        <div class="flex justify-end gap-2 pt-3 border-t border-cream-200">
+          <button type="button" onclick="closeModal('pasture-modal')" class="px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:bg-cream-200">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-lg text-sm font-semibold bg-forest-700 hover:bg-forest-600 text-white">Save Pasture</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add / Edit Supplement or Feed Modal -->
+  <div id="supply-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-cream-50 w-full max-w-md rounded-2xl shadow-2xl border border-cream-300 modal-animate overflow-hidden">
+      <div id="supply-modal-header" class="bg-saddle-600 text-white px-5 py-3.5 flex items-center justify-between">
+        <h3 id="supply-modal-title" class="font-serif font-bold text-base">Add Entry</h3>
+        <button onclick="closeModal('supply-modal')" class="p-1 rounded hover:bg-black/10"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form id="supply-form" onsubmit="saveSupplyEntry(event)" class="p-5 space-y-3">
+        <input type="hidden" id="sup-category" />
+        <input type="hidden" id="sup-id" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Date *</label>
+            <input type="date" id="sup-date" required class="w-full rounded-lg border border-cream-300 bg-white px-3 py-2 text-sm outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Price ($) *</label>
+            <input type="number" step="0.01" id="sup-price" required placeholder="0.00" class="w-full rounded-lg border border-cream-300 bg-white px-3 py-2 text-sm tabular-nums outline-none" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Type *</label>
+          <input type="text" id="sup-type" list="sup-type-options" required placeholder="Select or type..." class="w-full rounded-lg border border-cream-300 bg-white px-3 py-2 text-sm outline-none" />
+          <datalist id="sup-type-options"></datalist>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Notes / Pasture (optional)</label>
+          <input type="text" id="sup-notes" placeholder="e.g. 20 bales, Home Meadow" class="w-full rounded-lg border border-cream-300 bg-white px-3 py-2 text-sm outline-none" />
+        </div>
+        <div class="flex justify-end gap-2 pt-3 border-t border-cream-200">
+          <button type="button" onclick="closeModal('supply-modal')" class="px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:bg-cream-200">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-lg text-sm font-semibold bg-forest-700 hover:bg-forest-600 text-white">Save Entry</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Move to Beef Sales Modal -->
+  <div id="beef-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-cream-50 w-full max-w-sm rounded-2xl shadow-2xl border border-cream-300 modal-animate overflow-hidden">
+      <div class="bg-saddle-600 text-white px-5 py-3.5 flex items-center justify-between">
+        <h3 class="font-serif font-bold text-base">Move to Beef Sales</h3>
+        <button onclick="closeModal('beef-modal')" class="p-1 rounded hover:bg-saddle-500"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form onsubmit="confirmMoveToBeefSales(event)" class="p-5 space-y-3">
+        <input type="hidden" id="bs-origin-type" />
+        <input type="hidden" id="bs-origin-id" />
+        <p id="bs-label" class="text-sm font-semibold text-slate-700"></p>
+        <div><label class="block text-xs font-semibold text-slate-700 mb-1">Sale Price ($) *</label><input type="number" step="0.01" id="bs-price" required placeholder="2450.00" class="w-full rounded-lg border border-cream-300 bg-white px-3 py-2 text-sm tabular-nums outline-none" /></div>
+        <div><label class="block text-xs font-semibold text-slate-700 mb-1">Date Moved</label><input type="date" id="bs-date" required class="w-full rounded-lg border border-cream-300 bg-white px-3 py-2 text-sm outline-none" /></div>
+        <div><label class="block text-xs font-semibold text-slate-700 mb-1">Notes</label><input type="text" id="bs-notes" placeholder="e.g. Direct ranch beef customer" class="w-full rounded-lg border border-cream-300 bg-white px-3 py-2 text-sm outline-none" /></div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('beef-modal')" class="px-3 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-cream-200">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-lg text-xs font-semibold bg-saddle-600 hover:bg-saddle-500 text-white">Confirm Move</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Pasture Lease Modal -->
+  <div id="lease-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-cream-50 w-full max-w-md rounded-2xl shadow-2xl border border-cream-300 modal-animate overflow-hidden">
+      <div class="bg-forest-700 text-white px-5 py-3.5 flex items-center justify-between">
+        <h3 id="lease-modal-title" class="font-serif font-bold text-base">Add Pasture Lease</h3>
+        <button onclick="closeModal('lease-modal')" class="p-1 rounded hover:bg-forest-600"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form onsubmit="saveLease(event)" class="p-5 space-y-3">
+        <input type="hidden" id="ls-id" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Start Date *</label>
+            <input type="date" id="ls-date" required class="w-full rounded-lg border border-cream-300 bg-white px-3 py-2 text-sm outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Pasture Name *</label>
+            <input type="text" id="ls-pasture" required list="pasture-suggestions" placeholder="e.g. North Ridge" class="w-full rounded-lg border border-cream-300 bg-white px-3 py-2 text-sm outline-none" />
+            <datalist id="pasture-suggestions"></datalist>
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">$/AUM *</label>
+            <input type="number" step="0.01" id="ls-aum-price" required placeholder="28.00" oninput="updateLeaseTotalPreview()" class="w-full rounded-lg border border-cream-300 bg-white px-2.5 py-2 text-sm tabular-nums outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1"># of Head *</label>
+            <input type="number" step="1" id="ls-head" required placeholder="45" oninput="updateLeaseTotalPreview()" class="w-full rounded-lg border border-cream-300 bg-white px-2.5 py-2 text-sm tabular-nums outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Months *</label>
+            <input type="number" step="0.5" id="ls-months" required value="1" oninput="updateLeaseTotalPreview()" class="w-full rounded-lg border border-cream-300 bg-white px-2.5 py-2 text-sm tabular-nums outline-none" />
+          </div>
+        </div>
+        <div id="ls-total-preview" class="bg-forest-50 border border-forest-100 rounded-lg px-3 py-2 flex items-center justify-between text-xs">
+          <span class="font-semibold text-forest-800">Calculated Total Lease Cost</span>
+          <span class="font-extrabold text-forest-900 text-sm tabular-nums" id="ls-total-amount">$0.00</span>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Notes</label>
+          <input type="text" id="ls-notes" placeholder="e.g. Seasonal grazing lease, water included" class="w-full rounded-lg border border-cream-300 bg-white px-3 py-2 text-sm outline-none" />
+        </div>
+        <div class="flex items-center justify-between pt-2">
+          <button type="button" id="ls-delete-btn" onclick="deleteCurrentLease()" class="hidden px-3 py-2 rounded-lg text-xs font-semibold text-red-700 hover:bg-red-50 border border-red-200">Delete</button>
+          <div class="flex items-center gap-2 ml-auto">
+            <button type="button" onclick="closeModal('lease-modal')" class="px-3 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-cream-200">Cancel</button>
+            <button type="submit" class="px-4 py-2 rounded-lg text-xs font-semibold bg-forest-700 hover:bg-forest-600 text-white">Save Lease</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Day Work Modal -->
+  <div id="daywork-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-cream-50 w-full max-w-md rounded-2xl shadow-2xl border border-cream-300 modal-animate overflow-hidden">
+      <div class="bg-saddle-600 text-white px-5 py-3.5 flex items-center justify-between">
+        <h3 id="daywork-modal-title" class="font-serif font-bold text-base">Add Day Work Paid</h3>
+        <button onclick="closeModal('daywork-modal')" class="p-1 rounded hover:bg-saddle-500"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form onsubmit="saveDayWork(event)" class="p-5 space-y-3">
+        <input type="hidden" id="dw-id" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Date *</label>
+            <input type="date" id="dw-date" required class="w-full rounded-lg border border-cream-300 bg-white px-3 py-2 text-sm outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Price Paid ($) *</label>
+            <input type="number" step="0.01" id="dw-price" required placeholder="250.00" class="w-full rounded-lg border border-cream-300 bg-white px-3 py-2 text-sm tabular-nums outline-none" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Worker / Contractor Name *</label>
+          <input type="text" id="dw-name" required placeholder="e.g. Jake Miller" class="w-full rounded-lg border border-cream-300 bg-white px-3 py-2 text-sm outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Notes / Task</label>
+          <input type="text" id="dw-notes" placeholder="e.g. Gather & brand calves, fence repair" class="w-full rounded-lg border border-cream-300 bg-white px-3 py-2 text-sm outline-none" />
+        </div>
+        <div class="flex items-center justify-between pt-2">
+          <button type="button" id="dw-delete-btn" onclick="deleteCurrentDayWork()" class="hidden px-3 py-2 rounded-lg text-xs font-semibold text-red-700 hover:bg-red-50 border border-red-200">Delete</button>
+          <div class="flex items-center gap-2 ml-auto">
+            <button type="button" onclick="closeModal('daywork-modal')" class="px-3 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-cream-200">Cancel</button>
+            <button type="submit" class="px-4 py-2 rounded-lg text-xs font-semibold bg-saddle-600 hover:bg-saddle-500 text-white">Save Day Work</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Miscellaneous Expense Modal -->
+  <div id="misc-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-cream-50 w-full max-w-md rounded-2xl shadow-2xl border border-cream-300 modal-animate overflow-hidden">
+      <div class="bg-slate-800 text-white px-5 py-3.5 flex items-center justify-between">
+        <h3 id="misc-modal-title" class="font-serif font-bold text-base">Add Miscellaneous Expense</h3>
+        <button onclick="closeModal('misc-modal')" class="p-1 rounded hover:bg-slate-700"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form onsubmit="saveMiscExpense(event)" class="p-5 space-y-3">
+        <input type="hidden" id="mx-id" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Date *</label>
+            <input type="date" id="mx-date" required class="w-full rounded-lg border border-cream-300 bg-white px-3 py-2 text-sm outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Price ($) *</label>
+            <input type="number" step="0.01" id="mx-price" required placeholder="145.00" class="w-full rounded-lg border border-cream-300 bg-white px-3 py-2 text-sm tabular-nums outline-none" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Name / Expense Title *</label>
+          <input type="text" id="mx-name" required placeholder="e.g. Fuel & Trailer Maintenance" class="w-full rounded-lg border border-cream-300 bg-white px-3 py-2 text-sm outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Description</label>
+          <textarea id="mx-desc" rows="2" placeholder="Details about the expense..." class="w-full rounded-lg border border-cream-300 bg-white px-3 py-2 text-sm outline-none resize-y"></textarea>
+        </div>
+        <div class="flex items-center justify-between pt-2">
+          <button type="button" id="mx-delete-btn" onclick="deleteCurrentMiscExpense()" class="hidden px-3 py-2 rounded-lg text-xs font-semibold text-red-700 hover:bg-red-50 border border-red-200">Delete</button>
+          <div class="flex items-center gap-2 ml-auto">
+            <button type="button" onclick="closeModal('misc-modal')" class="px-3 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-cream-200">Cancel</button>
+            <button type="submit" class="px-4 py-2 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-white">Save Expense</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= APPLICATION JAVASCRIPT ================= -->
+  <script>
+    const STORAGE_KEY = 'sunrise_cattle_company_data_v1';
+
+    const TABS = [
+      { id: 'herd', label: 'Herd Directory', icon: 'layout-grid' },
+      { id: 'calves', label: 'Calves', icon: 'baby' },
+      { id: 'pastures', label: 'Pastures & Weather', icon: 'cloud-sun' },
+      { id: 'breeding', label: 'Breeding & AI', icon: 'heart-handshake' },
+      { id: 'health', label: 'Health (Wormer/Vaccines/Meds)', icon: 'syringe' },
+      { id: 'expenses', label: 'Expenses (Leases/Work/Misc)', icon: 'wallet' },
+      { id: 'financials', label: 'Financials', icon: 'bar-chart-3' },
+      { id: 'beef', label: 'Beef Sales', icon: 'dollar-sign' },
+      { id: 'performers', label: 'Top Performers', icon: 'trophy' },
+    ];
+
+    const TAG_COLOR_STYLES = {
+      Yellow: { bg: '#FEF08A', text: '#713F12' },
+      Orange: { bg: '#FDBA74', text: '#7C2D12' },
+      Green: { bg: '#86EFAC', text: '#14532D' },
+      Blue: { bg: '#93C5FD', text: '#1E3A8A' },
+      Red: { bg: '#FCA5A5', text: '#7F1D1D' },
+      White: { bg: '#FFFFFF', text: '#1E293B' },
+      Black: { bg: '#1E293B', text: '#F8FAFC' },
+      Purple: { bg: '#D8B4FE', text: '#581C87' },
+    };
+
+    const weatherCache = {};
+
+    function getSeedData() {
+      return {
+        pastures: [
+          { id: 'p-1', name: 'Home Meadow', location: 'Hemet, CA', lat: 33.7475, lon: -116.9719, acres: 85, notes: 'Irrigated ryegrass & clover' },
+          { id: 'p-2', name: 'North Ridge', location: 'Idyllwild, CA', lat: 33.7400, lon: -116.7189, acres: 240, notes: 'High desert native grass' },
+          { id: 'p-3', name: 'Creek Bottom', location: 'Temecula, CA', lat: 33.4936, lon: -117.1484, acres: 110, notes: 'Seasonal creek & shade oaks' },
+        ],
+        animals: [
+          {
+            id: 'a-1', tagColor: 'Yellow', tagNumber: '101', sex: 'Cow', color: 'Black', description: 'White Face',
+            appearanceNotes: 'Deep bodied baldy, calm disposition', highPerformer: true,
+            purchaseDate: '2022-04-12', purchaseSeller: 'Valley Livestock Auction', purchasePrice: 1650,
+            salvage: false, salvagePrice: 0, salvageNotes: '', deathLoss: false, deathLossPrice: 0, sold: false, soldPrice: 0, soldNotes: '',
+            pastureId: 'p-1', turnoutDate: '2026-09-01', removedDate: '',
+            exposedBull: 'Sunrise Kodiak 24B', exposedDate: '2026-04-20', exposedDueDate: '2027-01-28',
+            calvingDiff: 'None', calvingNotes: 'Calves unassisted', nursingDiff: 'None', nursingNotes: 'Heavy milker',
+            wormers: [{ date: '2026-09-05', type: 'Ivermectin Pour-On', price: 4.50 }],
+            vaccines: [{ date: '2026-09-05', type: '7-Way Blackleg', price: 3.25, booster: 'Annual Sept 2027' }],
+            medications: [{ date: '2026-10-12', type: 'Oxytetracycline (LA-200)', price: 18.50, notes: 'Left eye pinkeye — 10cc SQ, recovered cleanly' }],
+            photo: ''
+          },
+          {
+            id: 'a-2', tagColor: 'Yellow', tagNumber: '108', sex: 'Cow', color: 'Red', description: 'Mot',
+            appearanceNotes: 'Strong topline, red mot face', highPerformer: true,
+            purchaseDate: '2025-10-18', purchaseSeller: 'Oak Creek Ranch', purchasePrice: 1750,
+            salvage: false, salvagePrice: 0, salvageNotes: '', deathLoss: false, deathLossPrice: 0, sold: false, soldPrice: 0, soldNotes: '',
+            pastureId: 'p-1', turnoutDate: '2026-09-01', removedDate: '',
+            exposedBull: 'Sunrise Kodiak 24B', exposedDate: '2026-05-05', exposedDueDate: '2027-02-12',
+            calvingDiff: 'None', calvingNotes: '', nursingDiff: 'None', nursingNotes: '',
+            wormers: [{ date: '2026-09-05', type: 'Ivermectin Pour-On', price: 4.50 }],
+            vaccines: [{ date: '2026-09-05', type: 'Bovi-Shield Gold', price: 5.50, booster: 'Due before breeding' }],
+            medications: [{ date: '2026-11-04', type: 'Penicillin G + Banamine', price: 24.00, notes: 'Mild foot rot on rear right hoof — 3-day course, sound now' }],
+            photo: ''
+          },
+          {
+            id: 'a-3', tagColor: 'Orange', tagNumber: '204', sex: 'Heifer', color: 'Black', description: 'Star',
+            appearanceNotes: 'Replacement heifer, white star on forehead', highPerformer: false,
+            purchaseDate: '2026-02-10', purchaseSeller: 'Riverside Cattle Sale', purchasePrice: 1900,
+            salvage: false, salvagePrice: 0, salvageNotes: '', deathLoss: false, deathLossPrice: 0, sold: false, soldPrice: 0, soldNotes: '',
+            pastureId: 'p-3', turnoutDate: '2026-08-15', removedDate: '',
+            aiChecked: true,
+            hormones: [
+              { name: 'CIDR Insert + GnRH', date: '2026-05-01' },
+              { name: 'PGF2α (Lutalyse)', date: '2026-05-08' }
+            ],
+            aiDate: '2026-05-11', aiBull: 'SAV Rainfall 6846', aiDueDate: '2027-02-18', cleanupBullDate: '2026-05-25',
+            calvingDiff: 'None', calvingNotes: '', nursingDiff: 'None', nursingNotes: '',
+            wormers: [{ date: '2026-08-20', type: 'Safe-Guard', price: 3.80 }],
+            vaccines: [{ date: '2026-08-20', type: '7-Way + Vibrio', price: 6.20, booster: 'Pre-breeding booster complete' }],
+            medications: [],
+            photo: ''
+          },
+          {
+            id: 'a-4', tagColor: 'Blue', tagNumber: '24B', sex: 'Bull', color: 'Black', description: 'White Belly',
+            appearanceNotes: 'Registered herd sire, thick quartered', highPerformer: true,
+            bullName: 'Sunrise Kodiak 24B', bullDob: '2022-02-14', bullRegNum: 'AAA-20481932', regPhoto: '',
+            purchaseDate: '2023-03-18', purchaseSeller: 'Sierra Angus Sale', purchasePrice: 4800,
+            salvage: false, salvagePrice: 0, salvageNotes: '', deathLoss: false, deathLossPrice: 0, sold: false, soldPrice: 0, soldNotes: '',
+            pastureId: 'p-2', turnoutDate: '2026-07-10', removedDate: '',
+            wormers: [{ date: '2026-07-10', type: 'Cydectin Pour-On', price: 6.00 }],
+            vaccines: [{ date: '2026-07-10', type: 'Bovi-Shield Gold + 7-Way', price: 8.50, booster: 'Annual July 2027' }],
+            medications: [],
+            photo: ''
+          },
+          {
+            id: 'a-5', tagColor: 'Red', tagNumber: '99', sex: 'Cow', color: 'Black', description: 'White Belly',
+            appearanceNotes: 'Older cow culled in fall 2026', highPerformer: false,
+            purchaseDate: '2020-05-12', purchaseSeller: 'Oak Creek Ranch', purchasePrice: 1350,
+            salvage: false, salvagePrice: 0, salvageNotes: '', deathLoss: false, deathLossPrice: 0, sold: true, soldPrice: 1620, soldNotes: 'Open after fall preg check',
+            pastureId: 'p-2', turnoutDate: '2026-03-01', removedDate: '2026-10-20',
+            wormers: [], vaccines: [], medications: [], photo: ''
+          }
+        ],
+        calves: [
+          {
+            id: 'c-1', tagColor: 'Green', tagNumber: 'C-501', sex: 'Heifer', color: 'Black', description: 'White Face',
+            appearanceNotes: 'Flashy baldy heifer, great vigor', damId: 'a-1', sireId: 'a-4',
+            dob: '2026-02-10', birthWeight: 76, weanWeight: 565,
+            salvaged: false, salvagePrice: 0, salvageNotes: '', deathLoss: false, deathLossPrice: 0, sold: false, soldPrice: 0, soldNotes: '',
+            retained: true, retainedPrice: 1850,
+            photo: ''
+          },
+          {
+            id: 'c-2', tagColor: 'Green', tagNumber: 'C-504', sex: 'Bull', color: 'Red', description: 'Mot',
+            appearanceNotes: 'Heavy muscled bull calf', damId: 'a-2', sireId: 'a-4',
+            dob: '2026-02-18', birthWeight: 82, weanWeight: 610,
+            salvaged: false, salvagePrice: 0, salvageNotes: '', deathLoss: false, deathLossPrice: 0, sold: false, soldPrice: 0, soldNotes: '',
+            retained: true, retainedPrice: 0,
+            photo: ''
+          },
+          {
+            id: 'c-3', tagColor: 'White', tagNumber: 'C-509', sex: 'Steer', color: 'Black', description: 'Star',
+            appearanceNotes: 'Finished steer candidate', damId: 'a-1', sireId: 'a-4',
+            dob: '2026-03-01', birthWeight: 80, weanWeight: 590,
+            salvaged: false, salvagePrice: 0, salvageNotes: '', deathLoss: false, deathLossPrice: 0, sold: true, soldPrice: 1480, soldNotes: 'Sold at Valley Livestock Auction — strong market price',
+            retained: false, retainedPrice: 0,
+            photo: ''
+          },
+          {
+            id: 'c-4', tagColor: 'White', tagNumber: 'C-418', sex: 'Steer', color: 'Red', description: 'White Face',
+            appearanceNotes: '2025 calf sold at weaning', damId: 'a-2', sireId: 'a-4',
+            dob: '2025-02-20', birthWeight: 79, weanWeight: 575,
+            salvaged: false, salvagePrice: 0, salvageNotes: '', deathLoss: false, deathLossPrice: 0, sold: true, soldPrice: 1420, soldNotes: '2025 fall feeder sale',
+            retained: false, retainedPrice: 0,
+            photo: ''
+          }
+        ],
+        beefSales: [
+          {
+            id: 'bs-1', originType: 'Calf', earTag: 'White #412', sex: 'Steer', color: 'Red',
+            dateMoved: '2026-10-15', price: 2450.00, notes: 'Half beef share — Hemet customer'
+          }
+        ],
+        leases: [
+          {
+            id: 'ls-1', date: '2026-04-01', pastureName: 'North Ridge', aumPrice: 28.00, headCount: 42, months: 4,
+            notes: 'Spring/Summer mountain grazing lease'
+          },
+          {
+            id: 'ls-2', date: '2026-09-15', pastureName: 'Creek Bottom', aumPrice: 24.50, headCount: 30, months: 3,
+            notes: 'Fall stubble & creek pasture lease'
+          }
+        ],
+        dayWork: [
+          {
+            id: 'dw-1', date: '2026-05-12', name: 'Jake Miller', price: 275.00,
+            notes: 'Spring branding, sorting, and ear tagging'
+          },
+          {
+            id: 'dw-2', date: '2026-09-05', name: 'Toby Ramirez', price: 320.00,
+            notes: 'Working cows through chute & hauling mineral'
+          }
+        ],
+        miscExpenses: [
+          {
+            id: 'mx-1', date: '2026-03-18', name: 'Fencing Supplies',
+            description: 'T-posts, barbed wire, and clips for North Ridge south corner', price: 415.00
+          },
+          {
+            id: 'mx-2', date: '2026-08-22', name: 'Diesel & Stock Trailer Tires',
+            description: 'Two replacement trailer tires and ranch truck fuel', price: 540.00
+          }
+        ]
+      };
+    }
+
+    // Load & Save state
+    let state = loadState();
+    let activeTab = 'herd';
+    let herdViewMode = 'table'; // 'table' or 'cards'
+    let financialYear = '2026';
+    let selectedAnimalIds = new Set();
+    let selectedCalfIds = new Set();
+    let herdFilters = { search: '', sex: '', tagColor: '', color: '', pasture: '', status: '', highPerformer: '' };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          const seed = getSeedData();
+          return {
+            ...seed,
+            ...parsed,
+            leases: Array.isArray(parsed.leases) ? parsed.leases : seed.leases,
+            dayWork: Array.isArray(parsed.dayWork) ? parsed.dayWork : seed.dayWork,
+            miscExpenses: Array.isArray(parsed.miscExpenses) ? parsed.miscExpenses : seed.miscExpenses,
+          };
+        }
+      } catch (e) { console.error(e); }
+      return getSeedData();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast('Storage full! Try using smaller photos.', 'error');
+      }
+      renderKPIs();
+    }
+
+    function resetDemoData() {
+      if (confirm('Reset all Sunrise Cattle Co records to sample data?')) {
+        state = getSeedData();
+        selectedAnimalIds.clear();
+        saveState();
+        renderAll();
+        showToast('Sample data restored.');
+      }
+    }
+
+    function uid(prefix) { return `${prefix}-${Date.now()}-${Math.floor(Math.random()*1000)}`; }
+
+    function formatCurrency(val) {
+      const n = Number(val) || 0;
+      return n.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 2 });
+    }
+
+    function addDays(dateStr, days) {
+      if (!dateStr) return '';
+      const d = new Date(dateStr + 'T12:00:00');
+      if (isNaN(d.getTime())) return '';
+      d.setDate(d.getDate() + days);
+      return d.toISOString().split('T')[0];
+    }
+
+    function autoCalcDueDate(sourceId, targetId) {
+      const val = document.getElementById(sourceId).value;
+      if (val) document.getElementById(targetId).value = addDays(val, 283);
+    }
+
+    function getEarTagHTML(color, number) {
+      const st = TAG_COLOR_STYLES[color] || { bg: '#E2E8F0', text: '#0F172A' };
+      return `<span class="ear-tag tabular-nums" style="background:${st.bg};color:${st.text};">
+        <span class="w-1.5 h-1.5 rounded-full bg-current opacity-40"></span>#${number || '—'}
+      </span>`;
+    }
+
+    function getAnimalStatus(a) {
+      if (a.deathLoss) return { label: 'Death Loss', cls: 'bg-red-100 text-red-800 border-red-200' };
+      if (a.sold) return { label: 'Sold', cls: 'bg-slate-200 text-slate-800 border-slate-300' };
+      if (a.salvage) return { label: 'Salvage', cls: 'bg-amber-100 text-amber-800 border-amber-200' };
+      return { label: 'Active', cls: 'bg-forest-100 text-forest-800 border-forest-200' };
+    }
+
+    function getPastureName(id) {
+      const p = state.pastures.find(x => x.id === id);
+      return p ? p.name : 'Unassigned';
+    }
+
+    // Herd Valuation Helper
+    function computeHerdValue() {
+      const activeAnimals = state.animals.filter(a => !a.sold && !a.deathLoss && !a.salvage);
+      const animalValue = activeAnimals.reduce((s, a) => s + (Number(a.purchasePrice) || 0), 0);
+      const retainedHeifers = state.calves.filter(c => c.retained && c.sex === 'Heifer' && !c.sold && !c.deathLoss && !c.salvaged);
+      const heiferValue = retainedHeifers.reduce((s, c) => s + (Number(c.retainedPrice) || 0), 0);
+      return {
+        animalValue,
+        heiferValue,
+        totalValue: animalValue + heiferValue,
+        activeCount: activeAnimals.length,
+        retainedHeiferCount: retainedHeifers.length
+      };
+    }
+
+    // Annual Income / Financials Helper
+    function matchesYear(dateStr, year) {
+      if (year === 'All') return true;
+      if (!dateStr) return false;
+      return dateStr.startsWith(year);
+    }
+
+    function computeFinancials(year) {
+      const soldAnimals = state.animals.filter(a => a.sold && matchesYear(a.removedDate || a.purchaseDate || '2026', year)).reduce((s, a) => s + (Number(a.soldPrice)||0), 0);
+      const soldCalves = state.calves.filter(c => c.sold && matchesYear(c.dob || '2026', year)).reduce((s, c) => s + (Number(c.soldPrice)||0), 0);
+      const salvageAnimals = state.animals.filter(a => a.salvage && matchesYear(a.removedDate || a.purchaseDate || '2026', year)).reduce((s, a) => s + (Number(a.salvagePrice)||0), 0);
+      const salvageCalves = state.calves.filter(c => c.salvaged && matchesYear(c.dob || '2026', year)).reduce((s, c) => s + (Number(c.salvagePrice)||0), 0);
+      const beefSales = state.beefSales.filter(b => matchesYear(b.dateMoved, year)).reduce((s, b) => s + (Number(b.price)||0), 0);
+
+      const totalRevenue = soldAnimals + soldCalves + salvageAnimals + salvageCalves + beefSales;
+
+      const purchases = state.animals.filter(a => matchesYear(a.purchaseDate, year)).reduce((s, a) => s + (Number(a.purchasePrice)||0), 0);
+      let wormers = 0, vaccines = 0, medications = 0;
+      state.animals.forEach(a => {
+        (a.wormers || []).forEach(w => { if (matchesYear(w.date, year)) wormers += Number(w.price)||0; });
+        (a.vaccines || []).forEach(v => { if (matchesYear(v.date, year)) vaccines += Number(v.price)||0; });
+        (a.medications || []).forEach(m => { if (matchesYear(m.date, year)) medications += Number(m.price)||0; });
+      });
+      const supplements = (state.supplements || []).filter(x => matchesYear(x.date, year)).reduce((s, x) => s + (Number(x.price)||0), 0);
+      const feed = (state.feed || []).filter(x => matchesYear(x.date, year)).reduce((s, x) => s + (Number(x.price)||0), 0);
+
+      const totalExpenses = purchases + wormers + vaccines + medications + supplements + feed;
+      const deathLoss = state.animals.filter(a => a.deathLoss && matchesYear(a.removedDate || a.purchaseDate || '2026', year)).reduce((s, a) => s + (Number(a.deathLossPrice)||0), 0)
+        + state.calves.filter(c => c.deathLoss && matchesYear(c.dob || '2026', year)).reduce((s, c) => s + (Number(c.deathLossPrice)||0), 0);
+
+      return {
+        soldAnimals, soldCalves, salvageAnimals, salvageCalves, beefSales, totalRevenue,
+        purchases, wormers, vaccines, medications, supplements, feed, totalExpenses,
+        netIncome: totalRevenue - totalExpenses,
+        deathLoss
+      };
+    }
+
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const bg = type === 'error' ? 'bg-red-700' : 'bg-forest-800';
+      el.className = `${bg} text-white px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold flex items-center gap-2 pointer-events-auto modal-animate`;
+      el.innerHTML = `<i data-lucide="${type === 'error' ? 'alert-circle' : 'check-circle-2'}" class="w-4 h-4"></i> ${msg}`;
+      container.appendChild(el);
+      lucide.createIcons();
+      setTimeout(() => el.remove(), 3000);
+    }
+
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    function handleImageUpload(event, previewId, placeholderId, hiddenInputId) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = document.getElementById(previewId);
+        img.src = e.target.result;
+        img.classList.remove('hidden');
+        document.getElementById(placeholderId).classList.add('hidden');
+        document.getElementById(hiddenInputId).value = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearPhoto(previewId, placeholderId, hiddenInputId) {
+      document.getElementById(previewId).src = '';
+      document.getElementById(previewId).classList.add('hidden');
+      document.getElementById(placeholderId).classList.remove('hidden');
+      document.getElementById(hiddenInputId).value = '';
+    }
+
+    function togglePriceBox(checkboxId, wrapId) {
+      const checked = document.getElementById(checkboxId).checked;
+      document.getElementById(wrapId).classList.toggle('hidden', !checked);
+    }
+
+    function renderTabs() {
+      document.getElementById('main-tabs').innerHTML = TABS.map(t => {
+        const active = t.id === activeTab;
+        return `<button onclick="switchTab('${t.id}')" class="shrink-0 flex items-center gap-1.5 px-3 py-2.5 text-xs sm:text-sm font-semibold border-b-2 transition ${
+          active ? 'border-amber-300 text-white bg-forest-800/50' : 'border-transparent text-forest-100 hover:text-white hover:bg-forest-600/40'
+        }">
+          <i data-lucide="${t.icon}" class="w-4 h-4"></i>
+          ${t.label}
+        </button>`;
+      }).join('');
+    }
+
+    function switchTab(tabId) {
+      activeTab = tabId;
+      renderAll();
+    }
+
+    function renderKPIs() {
+      const hv = computeHerdValue();
+      const fin = computeFinancials(financialYear);
+      const activeAnimals = state.animals.filter(a => !a.sold && !a.deathLoss && !a.salvage);
+      const cows = activeAnimals.filter(a => a.sex === 'Cow').length;
+      const heifers = activeAnimals.filter(a => a.sex === 'Heifer').length;
+      const bulls = activeAnimals.filter(a => a.sex === 'Bull').length;
+      const calvesGround = state.calves.filter(c => !c.sold && !c.deathLoss && !c.salvaged).length;
+      const hpCount = state.animals.filter(a => a.highPerformer).length;
+
+      document.getElementById('kpi-strip').innerHTML = `
+        <div class="bg-white rounded-xl p-3.5 border border-cream-200 shadow-sm">
+          <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Active Herd</div>
+          <div class="text-2xl font-extrabold text-forest-800 tabular-nums mt-0.5">${activeAnimals.length}</div>
+          <div class="text-[11px] text-slate-500 mt-0.5">${cows}C · ${heifers}H · ${bulls}B</div>
+        </div>
+        <div class="bg-white rounded-xl p-3.5 border border-cream-200 shadow-sm">
+          <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Calves on Ground</div>
+          <div class="text-2xl font-extrabold text-saddle-600 tabular-nums mt-0.5">${calvesGround}</div>
+          <div class="text-[11px] text-slate-500 mt-0.5">${state.calves.length} total recorded</div>
+        </div>
+        <div class="bg-white rounded-xl p-3.5 border border-cream-200 shadow-sm">
+          <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">High Performers</div>
+          <div class="text-2xl font-extrabold text-amber-600 tabular-nums mt-0.5 flex items-center gap-1">${hpCount} <i data-lucide="star" class="w-4 h-4 fill-amber-400 text-amber-500"></i></div>
+          <div class="text-[11px] text-slate-500 mt-0.5">Top cows & bulls</div>
+        </div>
+        <div class="bg-forest-700 text-white rounded-xl p-3.5 shadow-sm">
+          <div class="text-[11px] font-semibold uppercase tracking-wide text-forest-100">Total Herd Value</div>
+          <div class="text-xl font-extrabold tabular-nums mt-0.5">${formatCurrency(hv.totalValue)}</div>
+          <div class="text-[10px] text-forest-100/90 mt-0.5">${hv.activeCount} herd + ${hv.retainedHeiferCount} ret. heifers</div>
+        </div>
+        <div class="bg-white rounded-xl p-3.5 border border-cream-200 shadow-sm">
+          <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">${financialYear} Sales</div>
+          <div class="text-xl font-extrabold text-forest-700 tabular-nums mt-0.5">${formatCurrency(fin.totalRevenue)}</div>
+          <div class="text-[10px] text-slate-500 mt-0.5">Exp: ${formatCurrency(fin.totalExpenses)}</div>
+        </div>
+        <div class="rounded-xl p-3.5 shadow-sm border ${fin.netIncome >= 0 ? 'bg-emerald-50 border-emerald-200' : 'bg-red-50 border-red-200'} cursor-pointer" onclick="switchTab('financials')">
+          <div class="text-[11px] font-semibold uppercase tracking-wide ${fin.netIncome >= 0 ? 'text-emerald-800' : 'text-red-800'}">${financialYear} Net Income</div>
+          <div class="text-xl font-extrabold tabular-nums mt-0.5 ${fin.netIncome >= 0 ? 'text-emerald-700' : 'text-red-700'}">${formatCurrency(fin.netIncome)}</div>
+          <div class="text-[10px] ${fin.netIncome >= 0 ? 'text-emerald-700/80' : 'text-red-700/80'} mt-0.5 underline">View P&amp;L report</div>
+        </div>
+      `;
+    }
+
+    function updateBatchBadge() {
+      const badge = document.getElementById('batch-count-badge');
+      const count = selectedAnimalIds.size;
+      badge.textContent = count;
+      badge.classList.toggle('hidden', count === 0);
+    }
+
+    function renderAll() {
+      renderTabs();
+      renderKPIs();
+      updateBatchBadge();
+      const container = document.getElementById('view-container');
+      if (activeTab === 'herd') renderHerdView(container);
+      else if (activeTab === 'calves') renderCalvesView(container);
+      else if (activeTab === 'pastures') renderPasturesView(container);
+      else if (activeTab === 'breeding') renderBreedingView(container);
+      else if (activeTab === 'health') renderHealthView(container);
+      else if (activeTab === 'expenses') renderExpensesView(container);
+      else if (activeTab === 'financials') renderFinancialsView(container);
+      else if (activeTab === 'beef') renderBeefSalesView(container);
+      else if (activeTab === 'performers') renderPerformersView(container);
+      lucide.createIcons();
+    }
+
+    // ================= HERD DIRECTORY VIEW =================
+    function getFilteredAnimals() {
+      return state.animals.filter(a => {
+        if (herdFilters.search) {
+          const q = herdFilters.search.toLowerCase();
+          const match = (a.tagNumber||'').toLowerCase().includes(q)
+            || (a.bullName||'').toLowerCase().includes(q)
+            || (a.appearanceNotes||'').toLowerCase().includes(q)
+            || (a.purchaseSeller||'').toLowerCase().includes(q);
+          if (!match) return false;
+        }
+        if (herdFilters.sex && a.sex !== herdFilters.sex) return false;
+        if (herdFilters.color && a.color !== herdFilters.color) return false;
+        if (herdFilters.pasture && a.pastureId !== herdFilters.pasture) return false;
+        if (herdFilters.status && getAnimalStatus(a).label !== herdFilters.status) return false;
+        return true;
+      });
+    }
+
+    function renderHerdView(container) {
+      const list = getFilteredAnimals();
+      const hv = computeHerdValue();
+      const pastureOpts = state.pastures.map(p => `<option value="${p.id}" ${herdFilters.pasture===p.id?'selected':''}>${p.name}</option>`).join('');
+
+      container.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-white px-4 py-3 rounded-xl border border-cream-200 shadow-sm">
+          <div>
+            <h2 class="font-serif text-lg font-bold text-forest-800">Herd Directory</h2>
+            <p class="text-xs text-slate-500">Manage cows, bulls, heifers, health records, and statuses.</p>
+          </div>
+          <div class="flex items-center gap-2 bg-forest-50 border border-forest-100 px-3 py-1.5 rounded-full">
+            <i data-lucide="wallet" class="w-4 h-4 text-forest-700"></i>
+            <span class="text-xs font-semibold text-forest-800">Total Herd Value: <b class="tabular-nums">${formatCurrency(hv.totalValue)}</b></span>
+          </div>
+        </div>
+
+        <div class="bg-white p-3.5 rounded-xl border border-cream-200 shadow-sm flex flex-wrap items-center gap-2.5">
+          <div class="relative flex-1 min-w-[180px]">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input type="text" value="${herdFilters.search}" oninput="herdFilters.search=this.value;renderHerdView(document.getElementById('view-container'));lucide.createIcons();" placeholder="Search tag #, bull name, notes..." class="w-full pl-9 pr-3 py-1.5 rounded-lg border border-cream-300 bg-cream-50 text-sm outline-none focus:ring-2 focus:ring-forest-600" />
+          </div>
+          <select onchange="herdFilters.sex=this.value;renderAll()" class="rounded-lg border border-cream-300 bg-cream-50 px-2.5 py-1.5 text-xs font-medium outline-none">
+            <option value="">All Sexes</option>
+            <option value="Cow" ${herdFilters.sex==='Cow'?'selected':''}>Cow</option>
+            <option value="Heifer" ${herdFilters.sex==='Heifer'?'selected':''}>Heifer</option>
+            <option value="Bull" ${herdFilters.sex==='Bull'?'selected':''}>Bull</option>
+          </select>
+          <select onchange="herdFilters.color=this.value;renderAll()" class="rounded-lg border border-cream-300 bg-cream-50 px-2.5 py-1.5 text-xs font-medium outline-none">
+            <option value="">All Colors</option>
+            ${['Black','Red','White','Gray','Yellow'].map(c=>`<option value="${c}" ${herdFilters.color===c?'selected':''}>${c}</option>`).join('')}
+          </select>
+          <select onchange="herdFilters.pasture=this.value;renderAll()" class="rounded-lg border border-cream-300 bg-cream-50 px-2.5 py-1.5 text-xs font-medium outline-none">
+            <option value="">All Pastures</option>${pastureOpts}
+          </select>
+          <select onchange="herdFilters.status=this.value;renderAll()" class="rounded-lg border border-cream-300 bg-cream-50 px-2.5 py-1.5 text-xs font-medium outline-none">
+            <option value="">All Status</option>
+            <option value="Active" ${herdFilters.status==='Active'?'selected':''}>Active</option>
+            <option value="Sold" ${herdFilters.status==='Sold'?'selected':''}>Sold</option>
+            <option value="Salvage" ${herdFilters.status==='Salvage'?'selected':''}>Salvage</option>
+            <option value="Death Loss" ${herdFilters.status==='Death Loss'?'selected':''}>Death Loss</option>
+          </select>
+          <div class="flex items-center border border-cream-300 rounded-lg overflow-hidden ml-auto">
+            <button onclick="herdViewMode='table';renderAll()" class="p-1.5 ${herdViewMode==='table'?'bg-forest-700 text-white':'bg-cream-50 text-slate-600'}"><i data-lucide="list" class="w-4 h-4"></i></button>
+            <button onclick="herdViewMode='cards';renderAll()" class="p-1.5 ${herdViewMode==='cards'?'bg-forest-700 text-white':'bg-cream-50 text-slate-600'}"><i data-lucide="grid" class="w-4 h-4"></i></button>
+          </div>
+        </div>
+
+        ${herdViewMode === 'table' ? `
+        <div class="bg-white rounded-xl border border-cream-200 shadow-sm overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead class="bg-cream-100 text-slate-600 text-[11px] uppercase tracking-wider border-b border-cream-200">
+              <tr>
+                <th class="p-3 w-10"><input type="checkbox" onchange="toggleSelectAllAnimals(this.checked)" ${list.length && list.every(a=>selectedAnimalIds.has(a.id))?'checked':''} class="w-4 h-4 accent-forest-700" /></th>
+                <th class="p-3">Animal</th>
+                <th class="p-3">Sex</th>
+                <th class="p-3">Color / Desc</th>
+                <th class="p-3">Value</th>
+                <th class="p-3">Pasture</th>
+                <th class="p-3">Status</th>
+                <th class="p-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-cream-200">
+              ${list.map(a => {
+                const st = getAnimalStatus(a);
+                const statusNote = a.salvage ? a.salvageNotes : (a.sold ? a.soldNotes : '');
+                return `<tr class="hover:bg-cream-50/80 transition">
+                  <td class="p-3"><input type="checkbox" ${selectedAnimalIds.has(a.id)?'checked':''} onchange="toggleSelectAnimal('${a.id}', this.checked)" class="w-4 h-4 accent-forest-700" /></td>
+                  <td class="p-3">
+                    <div class="flex items-center gap-3">
+                      <div class="w-10 h-10 rounded-lg bg-cream-100 border border-cream-200 overflow-hidden flex items-center justify-center shrink-0">
+                        ${a.photo ? `<img src="${a.photo}" class="w-full h-full object-cover" />` : `<i data-lucide="beef" class="w-5 h-5 text-slate-400"></i>`}
+                      </div>
+                      <div>
+                        <div class="flex items-center gap-1.5">
+                          ${getEarTagHTML(a.tagColor, a.tagNumber)}
+                          ${a.highPerformer ? `<i data-lucide="star" class="w-3.5 h-3.5 fill-amber-400 text-amber-500"></i>` : ''}
+                        </div>
+                        <div class="text-xs text-slate-500 mt-0.5">${a.bullName ? `<span class="font-semibold text-saddle-700">${a.bullName}</span>` : (a.appearanceNotes || '—')}</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="p-3 font-medium">${a.sex}</td>
+                  <td class="p-3"><div class="text-xs font-semibold text-slate-800">${a.color}</div><div class="text-xs text-slate-500">${a.description}</div></td>
+                  <td class="p-3 text-xs font-semibold tabular-nums text-forest-800">${a.purchasePrice ? formatCurrency(a.purchasePrice) : '—'}</td>
+                  <td class="p-3 text-xs font-medium text-forest-800">${getPastureName(a.pastureId)}</td>
+                  <td class="p-3">
+                    <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold border ${st.cls}" title="${statusNote || ''}">${st.label}</span>
+                    ${statusNote ? `<div class="text-[10px] text-slate-500 mt-0.5 max-w-[160px] truncate" title="${statusNote}">${statusNote}</div>` : ''}
+                  </td>
+                  <td class="p-3 text-right">
+                    <button onclick="openAnimalModal('${a.id}')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-forest-50 hover:bg-forest-100 text-forest-800 border border-forest-100 transition">Edit</button>
+                  </td>
+                </tr>`;
+              }).join('')}
+              ${list.length === 0 ? `<tr><td colspan="8" class="p-8 text-center text-slate-400 text-sm">No animals match your filters.</td></tr>` : ''}
+            </tbody>
+          </table>
+        </div>
+        ` : `
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          ${list.map(a => {
+            const st = getAnimalStatus(a);
+            const statusNote = a.salvage ? a.salvageNotes : (a.sold ? a.soldNotes : '');
+            return `<div class="bg-white rounded-xl border border-cream-200 shadow-sm overflow-hidden flex flex-col hover:shadow-md transition">
+              <div class="h-36 bg-cream-100 relative flex items-center justify-center border-b border-cream-200">
+                ${a.photo ? `<img src="${a.photo}" class="w-full h-full object-cover" />` : `<i data-lucide="beef" class="w-12 h-12 text-slate-300"></i>`}
+                <div class="absolute top-2 left-2 flex items-center gap-1.5">
+                  ${getEarTagHTML(a.tagColor, a.tagNumber)}
+                  ${a.highPerformer ? `<span class="bg-amber-100 border border-amber-300 p-1 rounded-md"><i data-lucide="star" class="w-3.5 h-3.5 fill-amber-500 text-amber-500"></i></span>` : ''}
+                </div>
+                <span class="absolute top-2 right-2 px-2 py-0.5 rounded-full text-[11px] font-semibold border ${st.cls}" title="${statusNote || ''}">${st.label}</span>
+              </div>
+              <div class="p-4 flex-1 flex flex-col gap-2">
+                <div class="flex items-center justify-between">
+                  <span class="font-bold text-slate-800">${a.sex} · ${a.color}</span>
+                  <span class="text-xs font-bold text-forest-700 tabular-nums">${a.purchasePrice ? formatCurrency(a.purchasePrice) : ''}</span>
+                </div>
+                <p class="text-xs text-slate-500">${a.description}${a.appearanceNotes ? ' — ' + a.appearanceNotes : ''}</p>
+                ${statusNote ? `<p class="text-[11px] text-amber-900 bg-amber-50 px-2 py-1 rounded border border-amber-100"><b>${st.label} Note:</b> ${statusNote}</p>` : ''}
+                ${a.bullName ? `<p class="text-xs font-semibold text-saddle-700">Reg: ${a.bullName} (${a.bullRegNum || 'N/A'})</p>` : ''}
+                <div class="mt-auto pt-3 flex items-center justify-between border-t border-cream-100">
+                  <label class="flex items-center gap-1.5 text-xs text-slate-500 cursor-pointer">
+                    <input type="checkbox" ${selectedAnimalIds.has(a.id)?'checked':''} onchange="toggleSelectAnimal('${a.id}', this.checked)" class="w-3.5 h-3.5 accent-forest-700" />
+                    Select
+                  </label>
+                  <button onclick="openAnimalModal('${a.id}')" class="px-3 py-1 rounded-lg text-xs font-semibold bg-forest-700 text-white hover:bg-forest-600 transition">View / Edit</button>
+                </div>
+              </div>
+            </div>`;
+          }).join('')}
+        </div>
+        `}
+      `;
+    }
+
+    function toggleSelectAnimal(id, checked) {
+      if (checked) selectedAnimalIds.add(id); else selectedAnimalIds.delete(id);
+      updateBatchBadge();
+    }
+    function toggleSelectAllAnimals(checked) {
+      const list = getFilteredAnimals();
+      if (checked) list.forEach(a => selectedAnimalIds.add(a.id));
+      else selectedAnimalIds.clear();
+      renderAll();
+    }
+
+    // ================= CALVES VIEW =================
+    function renderCalvesView(container) {
+      container.innerHTML = `
+        <div class="flex items-center justify-between bg-white p-4 rounded-xl border border-cream-200 shadow-sm">
+          <div>
+            <h2 class="font-serif text-lg font-bold text-forest-800">Calves Registry</h2>
+            <p class="text-xs text-slate-500">Track birth/weaning weights, retention value on heifers, herd promotion, and beef sales.</p>
+          </div>
+          <button onclick="openCalfModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-saddle-600 hover:bg-saddle-500 text-white shadow-sm transition">
+            <i data-lucide="plus" class="w-4 h-4"></i> Add Calf
+          </button>
+        </div>
+
+        <div class="bg-white rounded-xl border border-cream-200 shadow-sm overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead class="bg-cream-100 text-slate-600 text-[11px] uppercase tracking-wider border-b border-cream-200">
+              <tr>
+                <th class="p-3">Calf Tag</th>
+                <th class="p-3">Sex / Color</th>
+                <th class="p-3">Dam / Sire</th>
+                <th class="p-3">Birth / Wean Wt</th>
+                <th class="p-3">Outcome & Value</th>
+                <th class="p-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-cream-200">
+              ${state.calves.map(c => {
+                const dam = state.animals.find(a => a.id === c.damId);
+                const sire = state.animals.find(a => a.id === c.sireId);
+                let out = '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-cream-200 text-slate-700">On Ground</span>';
+                if (c.deathLoss) out = `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-red-100 text-red-800">Death Loss (${formatCurrency(c.deathLossPrice)})</span>`;
+                else if (c.salvaged) out = `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800" title="${c.salvageNotes||''}">Salvaged (${formatCurrency(c.salvagePrice)})</span>` + (c.salvageNotes ? `<div class="text-[10px] text-slate-500 mt-0.5 max-w-[180px] truncate">${c.salvageNotes}</div>` : '');
+                else if (c.sold) out = `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-200 text-slate-800" title="${c.soldNotes||''}">Sold (${formatCurrency(c.soldPrice)})</span>` + (c.soldNotes ? `<div class="text-[10px] text-slate-500 mt-0.5 max-w-[180px] truncate">${c.soldNotes}</div>` : '');
+                else if (c.retained) {
+                  const valLabel = (c.sex === 'Heifer' && Number(c.retainedPrice) > 0) ? ` · ${formatCurrency(c.retainedPrice)}` : '';
+                  out = `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-forest-100 text-forest-800">Retained${valLabel}</span>`;
+                }
+
+                return `<tr class="hover:bg-cream-50">
+                  <td class="p-3">${getEarTagHTML(c.tagColor, c.tagNumber)}</td>
+                  <td class="p-3"><div class="font-semibold text-slate-800">${c.sex}</div><div class="text-xs text-slate-500">${c.color} · ${c.description}</div></td>
+                  <td class="p-3 text-xs">
+                    <div><span class="text-slate-400">Dam:</span> ${dam ? '#'+dam.tagNumber : '—'}</div>
+                    <div><span class="text-slate-400">Sire:</span> ${sire ? (sire.bullName || '#'+sire.tagNumber) : '—'}</div>
+                  </td>
+                  <td class="p-3 text-xs tabular-nums">
+                    <div>Birth: <b>${c.birthWeight||'—'}</b> lbs</div>
+                    <div>Wean: <b>${c.weanWeight||'—'}</b> lbs</div>
+                  </td>
+                  <td class="p-3">${out}</td>
+                  <td class="p-3 text-right">
+                    <button onclick="openCalfModal('${c.id}')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-saddle-50 hover:bg-saddle-100 text-saddle-700 border border-saddle-100 transition">Edit / Promote</button>
+                  </td>
+                </tr>`;
+              }).join('')}
+              ${state.calves.length===0 ? `<tr><td colspan="6" class="p-8 text-center text-slate-400">No calves recorded yet.</td></tr>` : ''}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    // ================= EXPENSES VIEW (Leases, Day Work, Misc) =================
+    function calcLeaseTotal(l) {
+      return (Number(l.aumPrice) || 0) * (Number(l.headCount) || 0) * (Number(l.months) || 1);
+    }
+
+    function renderExpensesView(container) {
+      const leases = state.leases || [];
+      const dayWork = state.dayWork || [];
+      const misc = state.miscExpenses || [];
+
+      const leaseTotal = leases.reduce((s, l) => s + calcLeaseTotal(l), 0);
+      const dayWorkTotal = dayWork.reduce((s, d) => s + (Number(d.price) || 0), 0);
+      const miscTotal = misc.reduce((s, m) => s + (Number(m.price) || 0), 0);
+      const grandTotal = leaseTotal + dayWorkTotal + miscTotal;
+
+      container.innerHTML = `
+        <!-- Summary KPI Row -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-forest-700 text-white p-4 rounded-xl shadow-sm flex items-center justify-between">
+            <div>
+              <div class="text-xs font-semibold text-forest-100 uppercase">Total Operating Expenses</div>
+              <div class="text-2xl font-extrabold tabular-nums">${formatCurrency(grandTotal)}</div>
+            </div>
+            <i data-lucide="wallet" class="w-8 h-8 text-forest-100 opacity-50"></i>
+          </div>
+          <div class="bg-white p-4 rounded-xl border border-cream-200 shadow-sm flex items-center justify-between">
+            <div>
+              <div class="text-xs font-semibold text-slate-500 uppercase">Pasture Leases (AUM)</div>
+              <div class="text-2xl font-extrabold text-forest-800 tabular-nums">${formatCurrency(leaseTotal)}</div>
+            </div>
+            <i data-lucide="map" class="w-8 h-8 text-forest-600 opacity-30"></i>
+          </div>
+          <div class="bg-white p-4 rounded-xl border border-cream-200 shadow-sm flex items-center justify-between">
+            <div>
+              <div class="text-xs font-semibold text-slate-500 uppercase">Day Work Paid</div>
+              <div class="text-2xl font-extrabold text-saddle-600 tabular-nums">${formatCurrency(dayWorkTotal)}</div>
+            </div>
+            <i data-lucide="users" class="w-8 h-8 text-saddle-600 opacity-30"></i>
+          </div>
+          <div class="bg-white p-4 rounded-xl border border-cream-200 shadow-sm flex items-center justify-between">
+            <div>
+              <div class="text-xs font-semibold text-slate-500 uppercase">Miscellaneous</div>
+              <div class="text-2xl font-extrabold text-slate-800 tabular-nums">${formatCurrency(miscTotal)}</div>
+            </div>
+            <i data-lucide="receipt" class="w-8 h-8 text-slate-500 opacity-30"></i>
+          </div>
+        </div>
+
+        <!-- 1. Pasture Lease Information -->
+        <div class="bg-white rounded-xl border border-cream-200 shadow-sm overflow-hidden">
+          <div class="px-4 py-3 bg-forest-50 border-b border-forest-100 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="font-serif font-bold text-base text-forest-900">Lease Information (Pasture Leases)</h3>
+              <p class="text-[11px] text-forest-800/80">Calculated as Price per AUM × Number of Head × Months.</p>
+            </div>
+            <button onclick="openLeaseModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-forest-700 hover:bg-forest-600 text-white transition">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Lease
+            </button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead class="bg-cream-100 text-slate-600 text-[11px] uppercase tracking-wider border-b border-cream-200">
+                <tr>
+                  <th class="p-3">Start Date</th>
+                  <th class="p-3">Pasture Name</th>
+                  <th class="p-3 text-right">$/AUM</th>
+                  <th class="p-3 text-right"># Head</th>
+                  <th class="p-3 text-right">Months</th>
+                  <th class="p-3 text-right">Total Lease</th>
+                  <th class="p-3">Notes</th>
+                  <th class="p-3 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-cream-200">
+                ${leases.map(l => `<tr class="hover:bg-cream-50">
+                  <td class="p-3 text-xs tabular-nums">${l.date || '—'}</td>
+                  <td class="p-3 font-semibold text-forest-800">${l.pastureName}</td>
+                  <td class="p-3 text-right text-xs tabular-nums">${formatCurrency(l.aumPrice)}</td>
+                  <td class="p-3 text-right text-xs tabular-nums font-medium">${l.headCount}</td>
+                  <td class="p-3 text-right text-xs tabular-nums">${l.months || 1}</td>
+                  <td class="p-3 text-right font-bold tabular-nums text-forest-800">${formatCurrency(calcLeaseTotal(l))}</td>
+                  <td class="p-3 text-xs text-slate-500 max-w-[200px] truncate" title="${l.notes || ''}">${l.notes || '—'}</td>
+                  <td class="p-3 text-right">
+                    <button onclick="openLeaseModal('${l.id}')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-forest-50 hover:bg-forest-100 text-forest-800 border border-forest-100">Edit</button>
+                  </td>
+                </tr>`).join('')}
+                ${leases.length === 0 ? `<tr><td colspan="8" class="p-6 text-center text-slate-400 text-xs">No pasture leases recorded yet.</td></tr>` : ''}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 2. Day Work & 3. Miscellaneous -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <!-- Day Work Paid -->
+          <div class="bg-white rounded-xl border border-cream-200 shadow-sm overflow-hidden flex flex-col">
+            <div class="px-4 py-3 bg-saddle-50 border-b border-saddle-100 flex items-center justify-between gap-2">
+              <div>
+                <h3 class="font-serif font-bold text-base text-saddle-700">Day Work Paid</h3>
+                <p class="text-[11px] text-slate-500">Hired help, contractors & ranch labor.</p>
+              </div>
+              <button onclick="openDayWorkModal()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-saddle-600 hover:bg-saddle-500 text-white transition">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Day Work
+              </button>
+            </div>
+            <div class="divide-y divide-cream-200 text-xs flex-1">
+              ${dayWork.map(d => `<div class="p-3 flex items-center justify-between gap-3 hover:bg-cream-50">
+                <div>
+                  <div class="font-bold text-slate-800 text-sm">${d.name}</div>
+                  <div class="text-slate-500 tabular-nums">${d.date || '—'} ${d.notes ? '· ' + d.notes : ''}</div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="font-bold tabular-nums text-saddle-700 text-sm">${formatCurrency(d.price)}</span>
+                  <button onclick="openDayWorkModal('${d.id}')" class="px-2 py-1 rounded bg-cream-100 hover:bg-cream-200 text-slate-700 font-semibold">Edit</button>
+                </div>
+              </div>`).join('')}
+              ${dayWork.length === 0 ? `<div class="p-6 text-center text-slate-400">No day work recorded yet.</div>` : ''}
+            </div>
+          </div>
+
+          <!-- Miscellaneous Expenses -->
+          <div class="bg-white rounded-xl border border-cream-200 shadow-sm overflow-hidden flex flex-col">
+            <div class="px-4 py-3 bg-slate-100 border-b border-slate-200 flex items-center justify-between gap-2">
+              <div>
+                <h3 class="font-serif font-bold text-base text-slate-800">Miscellaneous Expenses</h3>
+                <p class="text-[11px] text-slate-500">Fuel, fencing, repairs & general ranch costs.</p>
+              </div>
+              <button onclick="openMiscExpenseModal()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-white transition">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Expense
+              </button>
+            </div>
+            <div class="divide-y divide-cream-200 text-xs flex-1">
+              ${misc.map(m => `<div class="p-3 flex items-center justify-between gap-3 hover:bg-cream-50">
+                <div>
+                  <div class="font-bold text-slate-800 text-sm">${m.name}</div>
+                  <div class="text-slate-500 tabular-nums">${m.date || '—'} ${m.description ? '· ' + m.description : ''}</div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="font-bold tabular-nums text-slate-800 text-sm">${formatCurrency(m.price)}</span>
+                  <button onclick="openMiscExpenseModal('${m.id}')" class="px-2 py-1 rounded bg-cream-100 hover:bg-cream-200 text-slate-700 font-semibold">Edit</button>
+                </div>
+              </div>`).join('')}
+              ${misc.length === 0 ? `<div class="p-6 text-center text-slate-400">No miscellaneous expenses recorded yet.</div>` : ''}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ================= FINANCIALS / ANNUAL INCOME STATEMENT =================
+    function matchYear(dateStr, year) {
+      if (year === 'All') return true;
+      if (!dateStr) return false;
+      return String(dateStr).startsWith(year);
+    }
+
+    function renderFinancialsView(container) {
+      const yr = financialYear;
+
+      // Sales / Revenue
+      const beefRev = (state.beefSales || []).filter(b => matchYear(b.dateMoved, yr)).reduce((s, b) => s + (Number(b.price) || 0), 0);
+      const animalSoldRev = (state.animals || []).filter(a => a.sold && matchYear(a.purchaseDate || a.turnoutDate || '2026-01-01', yr)).reduce((s, a) => s + (Number(a.soldPrice) || 0), 0);
+      const calfSoldRev = (state.calves || []).filter(c => c.sold && matchYear(c.dob || '2026-01-01', yr)).reduce((s, c) => s + (Number(c.soldPrice) || 0), 0);
+      const totalRevenue = beefRev + animalSoldRev + calfSoldRev;
+
+      // Health Expenses
+      let wormerExp = 0, vaccineExp = 0, medExp = 0;
+      (state.animals || []).forEach(a => {
+        (a.wormers || []).forEach(w => { if (matchYear(w.date, yr)) wormerExp += Number(w.price) || 0; });
+        (a.vaccines || []).forEach(v => { if (matchYear(v.date, yr)) vaccineExp += Number(v.price) || 0; });
+        (a.medications || []).forEach(m => { if (matchYear(m.date, yr)) medExp += Number(m.price) || 0; });
+      });
+
+      // New Expense Categories
+      const leaseExp = (state.leases || []).filter(l => matchYear(l.date, yr)).reduce((s, l) => s + calcLeaseTotal(l), 0);
+      const dayWorkExp = (state.dayWork || []).filter(d => matchYear(d.date, yr)).reduce((s, d) => s + (Number(d.price) || 0), 0);
+      const miscExp = (state.miscExpenses || []).filter(m => matchYear(m.date, yr)).reduce((s, m) => s + (Number(m.price) || 0), 0);
+
+      const totalExpenses = wormerExp + vaccineExp + medExp + leaseExp + dayWorkExp + miscExp;
+      const netIncome = totalRevenue - totalExpenses;
+      const maxBar = Math.max(totalRevenue, totalExpenses, 1);
+      const revPct = Math.round((totalRevenue / maxBar) * 100);
+      const expPct = Math.round((totalExpenses / maxBar) * 100);
+
+      container.innerHTML = `
+        <div class="bg-white p-4 rounded-xl border border-cream-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="font-serif text-lg font-bold text-forest-800">Annual Income Statement</h2>
+            <p class="text-xs text-slate-500">Revenue vs. Health, Pasture Leases, Day Work & Miscellaneous Expenses.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <label class="text-xs font-semibold text-slate-600">Year:</label>
+            <select onchange="financialYear=this.value;renderAll()" class="rounded-lg border border-cream-300 bg-cream-50 px-3 py-1.5 text-sm font-semibold outline-none">
+              <option value="2026" ${yr==='2026'?'selected':''}>2026</option>
+              <option value="2025" ${yr==='2025'?'selected':''}>2025</option>
+              <option value="All" ${yr==='All'?'selected':''}>All Years</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Visual Comparison Bar -->
+        <div class="bg-white p-5 rounded-xl border border-cream-200 shadow-sm space-y-3">
+          <div class="space-y-1.5">
+            <div class="flex justify-between text-xs font-bold"><span class="text-emerald-800">Total Revenue / Sales</span><span class="tabular-nums text-emerald-800">${formatCurrency(totalRevenue)}</span></div>
+            <div class="w-full h-4 bg-cream-100 rounded-full overflow-hidden"><div class="h-full bg-emerald-600 rounded-full transition-all" style="width:${revPct}%"></div></div>
+          </div>
+          <div class="space-y-1.5">
+            <div class="flex justify-between text-xs font-bold"><span class="text-rose-800">Total Expenses</span><span class="tabular-nums text-rose-800">${formatCurrency(totalExpenses)}</span></div>
+            <div class="w-full h-4 bg-cream-100 rounded-full overflow-hidden"><div class="h-full bg-rose-600 rounded-full transition-all" style="width:${expPct}%"></div></div>
+          </div>
+          <div class="pt-3 border-t border-cream-200 flex items-center justify-between">
+            <span class="font-serif font-bold text-base text-slate-800">Net Annual Income (${yr})</span>
+            <span class="text-2xl font-extrabold tabular-nums ${netIncome >= 0 ? 'text-emerald-700' : 'text-red-700'}">${formatCurrency(netIncome)}</span>
+          </div>
+        </div>
+
+        <!-- Detailed Breakdown -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-white rounded-xl border border-cream-200 shadow-sm overflow-hidden">
+            <div class="px-4 py-3 bg-emerald-50 border-b border-emerald-100 font-bold text-sm text-emerald-900">Revenue Breakdown</div>
+            <div class="divide-y divide-cream-200 text-sm">
+              <div class="p-3 flex justify-between"><span>Beef Sales</span><span class="font-semibold tabular-nums">${formatCurrency(beefRev)}</span></div>
+              <div class="p-3 flex justify-between"><span>Sold Animals</span><span class="font-semibold tabular-nums">${formatCurrency(animalSoldRev)}</span></div>
+              <div class="p-3 flex justify-between"><span>Sold Calves</span><span class="font-semibold tabular-nums">${formatCurrency(calfSoldRev)}</span></div>
+              <div class="p-3 flex justify-between bg-emerald-50/50 font-bold"><span>Total Revenue</span><span class="tabular-nums text-emerald-800">${formatCurrency(totalRevenue)}</span></div>
+            </div>
+          </div>
+          <div class="bg-white rounded-xl border border-cream-200 shadow-sm overflow-hidden">
+            <div class="px-4 py-3 bg-rose-50 border-b border-rose-100 font-bold text-sm text-rose-900">Expenses Breakdown</div>
+            <div class="divide-y divide-cream-200 text-sm">
+              <div class="p-3 flex justify-between"><span>Pasture Leases (AUM)</span><span class="font-semibold tabular-nums">${formatCurrency(leaseExp)}</span></div>
+              <div class="p-3 flex justify-between"><span>Day Work Paid</span><span class="font-semibold tabular-nums">${formatCurrency(dayWorkExp)}</span></div>
+              <div class="p-3 flex justify-between"><span>Miscellaneous Expenses</span><span class="font-semibold tabular-nums">${formatCurrency(miscExp)}</span></div>
+              <div class="p-3 flex justify-between"><span>Wormers</span><span class="font-semibold tabular-nums">${formatCurrency(wormerExp)}</span></div>
+              <div class="p-3 flex justify-between"><span>Vaccinations</span><span class="font-semibold tabular-nums">${formatCurrency(vaccineExp)}</span></div>
+              <div class="p-3 flex justify-between"><span>Medications</span><span class="font-semibold tabular-nums">${formatCurrency(medExp)}</span></div>
+              <div class="p-3 flex justify-between bg-rose-50/50 font-bold"><span>Total Expenses</span><span class="tabular-nums text-rose-800">${formatCurrency(totalExpenses)}</span></div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ================= BEEF SALES VIEW =================
+    function renderBeefSalesView(container) {
+      const total = state.beefSales.reduce((s, x) => s + (Number(x.price)||0), 0);
+      container.innerHTML = `
+        <div class="bg-white p-4 rounded-xl border border-cream-200 shadow-sm flex items-center justify-between">
+          <div><h2 class="font-serif text-lg font-bold text-forest-800">Beef Sales Ledger</h2><p class="text-xs text-slate-500">Animals & retained calves transferred to direct beef sales.</p></div>
+          <div class="text-right"><div class="text-[11px] font-semibold uppercase text-slate-500">Total Revenue</div><div class="text-2xl font-extrabold text-saddle-600 tabular-nums">${formatCurrency(total)}</div></div>
+        </div>
+        <div class="bg-white rounded-xl border border-cream-200 shadow-sm overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead class="bg-cream-100 text-slate-600 text-[11px] uppercase tracking-wider border-b border-cream-200">
+              <tr><th class="p-3">Ear Tag</th><th class="p-3">Origin</th><th class="p-3">Sex / Color</th><th class="p-3">Date Moved</th><th class="p-3">Notes</th><th class="p-3 text-right">Sale Price</th></tr>
+            </thead>
+            <tbody class="divide-y divide-cream-200">
+              ${state.beefSales.map(b => `<tr><td class="p-3 font-bold">${b.earTag}</td><td class="p-3 text-xs">${b.originType}</td><td class="p-3 text-xs">${b.sex} · ${b.color}</td><td class="p-3 text-xs tabular-nums">${b.dateMoved}</td><td class="p-3 text-xs text-slate-500">${b.notes || '—'}</td><td class="p-3 text-right font-bold tabular-nums text-forest-800">${formatCurrency(b.price)}</td></tr>`).join('')}
+              ${state.beefSales.length===0 ? `<tr><td colspan="6" class="p-8 text-center text-slate-400">No beef sales recorded yet.</td></tr>` : ''}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    // ================= TOP PERFORMERS VIEW =================
+    function renderPerformersView(container) {
+      const cows = state.animals.filter(a => a.sex === 'Cow' || a.highPerformer).map(cow => {
+        const offspring = state.calves.filter(c => c.damId === cow.id);
+        const weanWts = offspring.map(c => Number(c.weanWeight)||0).filter(w => w > 0);
+        const avgWean = weanWts.length ? Math.round(weanWts.reduce((a,b)=>a+b,0) / weanWts.length) : 0;
+        const score = (cow.highPerformer ? 25 : 0) + (offspring.length * 15) + (avgWean / 15)
+          + (cow.calvingDiff === 'None' ? 10 : 0) + (cow.nursingDiff === 'None' ? 10 : 0);
+        return { cow, offspring, avgWean, score: Math.round(score) };
+      }).sort((a, b) => b.score - a.score);
+
+      container.innerHTML = `
+        <div class="bg-white p-4 rounded-xl border border-cream-200 shadow-sm">
+          <h2 class="font-serif text-lg font-bold text-forest-800 flex items-center gap-2"><i data-lucide="trophy" class="w-5 h-5 text-amber-500"></i> High Performing Cows & Offspring</h2>
+          <p class="text-xs text-slate-500">Automatically ranked by calving ease, zero nursing issues, number of calves, and avg weaning weight.</p>
+        </div>
+        <div class="grid grid-cols-1 gap-4">
+          ${cows.map(({ cow, offspring, avgWean, score }) => `
+            <div class="bg-white rounded-xl border ${cow.highPerformer ? 'border-amber-300' : 'border-cream-200'} shadow-sm p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">${getEarTagHTML(cow.tagColor, cow.tagNumber)} <span class="font-bold text-slate-800">${cow.sex} · ${cow.color} (${cow.description})</span> ${cow.highPerformer ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">TOP PERFORMER</span>` : ''}</div>
+                <div class="flex items-center gap-3 text-xs"><span class="bg-cream-100 px-2.5 py-1 rounded-lg font-semibold">Calves: <b>${offspring.length}</b></span><span class="bg-forest-50 text-forest-800 px-2.5 py-1 rounded-lg font-semibold">Avg Wean: <b class="tabular-nums">${avgWean || '—'} lbs</b></span><span class="bg-saddle-50 text-saddle-700 px-2.5 py-1 rounded-lg font-bold tabular-nums">Score: ${score}</span></div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2 border-t border-cream-100">
+                ${offspring.map(c => `<div class="bg-cream-50 p-2.5 rounded-lg border border-cream-200 text-xs flex items-center justify-between"><div><div class="font-bold">${getEarTagHTML(c.tagColor, c.tagNumber)} ${c.sex}</div><div class="text-slate-500 mt-1">B: ${c.birthWeight||'—'} lbs · W: ${c.weanWeight||'—'} lbs</div></div><button onclick="openCalfModal('${c.id}')" class="text-forest-700 font-semibold hover:underline">View</button></div>`).join('')}
+                ${offspring.length === 0 ? `<div class="text-xs text-slate-400 italic">No linked calves yet.</div>` : ''}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    // ================= ANIMAL MODAL LOGIC =================
+    function openAnimalModal(id = null) {
+      document.getElementById('animal-form').reset();
+      document.getElementById('a-id').value = id || '';
+      clearPhoto('a-photo-preview', 'a-photo-placeholder', 'a-photo-data');
+      clearPhoto('a-reg-preview', 'a-reg-placeholder', 'a-reg-data');
+      document.getElementById('a-pasture').innerHTML = `<option value="">-- Unassigned --</option>` + state.pastures.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+      document.getElementById('a-hormone-rows').innerHTML = '';
+      document.getElementById('a-wormer-rows').innerHTML = '';
+      document.getElementById('a-vaccine-rows').innerHTML = '';
+      document.getElementById('a-medication-rows').innerHTML = '';
+
+      if (id) {
+        const a = state.animals.find(x => x.id === id);
+        if (!a) return;
+        document.getElementById('animal-modal-title').textContent = `Edit Animal #${a.tagNumber}`;
+        document.getElementById('a-tag-color').value = a.tagColor;
+        document.getElementById('a-tag-number').value = a.tagNumber;
+        document.getElementById('a-sex').value = a.sex;
+        document.getElementById('a-color').value = a.color;
+        document.getElementById('a-description').value = a.description;
+        document.getElementById('a-high-performer').checked = !!a.highPerformer;
+        document.getElementById('a-appearance-notes').value = a.appearanceNotes || '';
+        document.getElementById('a-purchase-date').value = a.purchaseDate || '';
+        document.getElementById('a-purchase-seller').value = a.purchaseSeller || '';
+        document.getElementById('a-purchase-price').value = a.purchasePrice || '';
+        document.getElementById('a-salvage').checked = !!a.salvage;
+        document.getElementById('a-salvage-price').value = a.salvagePrice || '';
+        document.getElementById('a-salvage-notes').value = a.salvageNotes || '';
+        document.getElementById('a-death-loss').checked = !!a.deathLoss;
+        document.getElementById('a-death-price').value = a.deathLossPrice || '';
+        document.getElementById('a-sold').checked = !!a.sold;
+        document.getElementById('a-sold-price').value = a.soldPrice || '';
+        document.getElementById('a-sold-notes').value = a.soldNotes || '';
+        document.getElementById('a-pasture').value = a.pastureId || '';
+        document.getElementById('a-turnout-date').value = a.turnoutDate || '';
+        document.getElementById('a-removed-date').value = a.removedDate || '';
+        document.getElementById('a-bull-name').value = a.bullName || '';
+        document.getElementById('a-bull-dob').value = a.bullDob || '';
+        document.getElementById('a-bull-reg-num').value = a.bullRegNum || '';
+        if (a.photo) { document.getElementById('a-photo-preview').src = a.photo; document.getElementById('a-photo-preview').classList.remove('hidden'); document.getElementById('a-photo-placeholder').classList.add('hidden'); document.getElementById('a-photo-data').value = a.photo; }
+        if (a.regPhoto) { document.getElementById('a-reg-preview').src = a.regPhoto; document.getElementById('a-reg-preview').classList.remove('hidden'); document.getElementById('a-reg-placeholder').classList.add('hidden'); document.getElementById('a-reg-data').value = a.regPhoto; }
+        document.getElementById('a-ai-checked').checked = !!a.aiChecked;
+        document.getElementById('a-ai-date').value = a.aiDate || '';
+        document.getElementById('a-ai-bull').value = a.aiBull || '';
+        document.getElementById('a-ai-due-date').value = a.aiDueDate || '';
+        document.getElementById('a-cleanup-bull-date').value = a.cleanupBullDate || '';
+        document.getElementById('a-exposed-bull').value = a.exposedBull || '';
+        document.getElementById('a-exposed-date').value = a.exposedDate || '';
+        document.getElementById('a-exposed-due-date').value = a.exposedDueDate || '';
+        document.getElementById('a-calving-diff').value = a.calvingDiff || 'None';
+        document.getElementById('a-calving-notes').value = a.calvingNotes || '';
+        document.getElementById('a-nursing-diff').value = a.nursingDiff || 'None';
+        document.getElementById('a-nursing-notes').value = a.nursingNotes || '';
+        (a.hormones || []).forEach(h => addHormoneRow(h.name, h.date));
+        (a.wormers || []).forEach(w => addWormerRow(w.date, w.type, w.price));
+        (a.vaccines || []).forEach(v => addVaccineRow(v.date, v.type, v.price, v.booster));
+        (a.medications || []).forEach(m => addMedicationRow(m.date, m.type, m.price, m.notes));
+        document.getElementById('a-delete-btn').classList.remove('hidden');
+        document.getElementById('a-beef-btn').classList.remove('hidden');
+        document.getElementById('a-offspring-section').classList.remove('hidden');
+        const kids = state.calves.filter(c => c.damId === a.id || c.sireId === a.id);
+        document.getElementById('a-offspring-list').innerHTML = kids.length ? kids.map(c => `<div class="bg-white p-2 rounded border border-cream-200 flex items-center justify-between"><span>${getEarTagHTML(c.tagColor, c.tagNumber)} ${c.sex} (${c.birthWeight||'—'}/${c.weanWeight||'—'} lbs)</span><button type="button" onclick="closeModal('animal-modal');openCalfModal('${c.id}')" class="text-forest-700 font-semibold hover:underline">Edit</button></div>`).join('') : `<div class="text-slate-400">No calves linked yet.</div>`;
+      } else {
+        document.getElementById('animal-modal-title').textContent = 'Add Animal';
+        document.getElementById('a-delete-btn').classList.add('hidden');
+        document.getElementById('a-beef-btn').classList.add('hidden');
+        document.getElementById('a-offspring-section').classList.add('hidden');
+      }
+
+      togglePriceBox('a-salvage', 'a-salvage-price-wrap');
+      togglePriceBox('a-salvage', 'a-salvage-notes-wrap');
+      togglePriceBox('a-death-loss', 'a-death-price-wrap');
+      togglePriceBox('a-sold', 'a-sold-price-wrap');
+      togglePriceBox('a-sold', 'a-sold-notes-wrap');
+      toggleAnimalConditionalSections();
+      document.getElementById('animal-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function toggleAnimalConditionalSections() {
+      const sex = document.getElementById('a-sex').value;
+      document.getElementById('a-bull-section').classList.toggle('hidden', sex !== 'Bull');
+      document.getElementById('a-breeding-section').classList.toggle('hidden', sex === 'Bull');
+      document.getElementById('a-heifer-ai-wrapper').classList.toggle('hidden', sex !== 'Heifer');
+      document.getElementById('a-cow-exposure-wrapper').classList.toggle('hidden', sex !== 'Cow');
+      toggleHeiferAIFields();
+    }
+
+    function toggleHeiferAIFields() {
+      document.getElementById('a-ai-fields').classList.toggle('hidden', !document.getElementById('a-ai-checked').checked);
+    }
+
+    function addHormoneRow(name = '', date = '') {
+      const row = document.createElement('div');
+      row.className = 'flex items-center gap-2 hormone-row';
+      row.innerHTML = `<input type="text" placeholder="Hormone given" value="${name}" class="h-name flex-1 rounded-lg border border-cream-300 bg-cream-50 px-2.5 py-1.5 text-xs outline-none" /><input type="date" value="${date}" class="h-date rounded-lg border border-cream-300 bg-cream-50 px-2.5 py-1.5 text-xs outline-none" /><button type="button" onclick="this.parentElement.remove()" class="p-1 text-red-500 hover:bg-red-50 rounded"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>`;
+      document.getElementById('a-hormone-rows').appendChild(row);
+      lucide.createIcons();
+    }
+
+    function addWormerRow(date = '', type = '', price = '') {
+      const row = document.createElement('div');
+      row.className = 'grid grid-cols-12 gap-1.5 items-center wormer-row';
+      row.innerHTML = `<input type="date" value="${date}" class="w-date col-span-4 rounded border border-cream-300 bg-cream-50 px-2 py-1 text-xs" /><input type="text" placeholder="Type" value="${type}" class="w-type col-span-5 rounded border border-cream-300 bg-cream-50 px-2 py-1 text-xs" /><input type="number" step="0.01" placeholder="$" value="${price}" class="w-price col-span-2 rounded border border-cream-300 bg-cream-50 px-1.5 py-1 text-xs tabular-nums" /><button type="button" onclick="this.parentElement.remove()" class="col-span-1 text-red-500"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>`;
+      document.getElementById('a-wormer-rows').appendChild(row);
+      lucide.createIcons();
+    }
+
+    function addVaccineRow(date = '', type = '', price = '', booster = '') {
+      const row = document.createElement('div');
+      row.className = 'grid grid-cols-12 gap-1.5 items-center vaccine-row';
+      row.innerHTML = `<input type="date" value="${date}" class="v-date col-span-3 rounded border border-cream-300 bg-cream-50 px-1.5 py-1 text-xs" /><input type="text" placeholder="Type" value="${type}" class="v-type col-span-3 rounded border border-cream-300 bg-cream-50 px-1.5 py-1 text-xs" /><input type="number" step="0.01" placeholder="$" value="${price}" class="v-price col-span-2 rounded border border-cream-300 bg-cream-50 px-1.5 py-1 text-xs tabular-nums" /><input type="text" placeholder="Booster" value="${booster}" class="v-booster col-span-3 rounded border border-cream-300 bg-cream-50 px-1.5 py-1 text-xs" /><button type="button" onclick="this.parentElement.remove()" class="col-span-1 text-red-500"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>`;
+      document.getElementById('a-vaccine-rows').appendChild(row);
+      lucide.createIcons();
+    }
+
+    function addMedicationRow(date = '', type = '', price = '', notes = '') {
+      const row = document.createElement('div');
+      row.className = 'space-y-1.5 p-2 rounded-lg bg-rose-50/40 border border-rose-100 medication-row';
+      row.innerHTML = `<div class="grid grid-cols-12 gap-1.5 items-center"><input type="date" value="${date}" class="m-date col-span-4 rounded border border-cream-300 bg-white px-1.5 py-1 text-xs" /><input type="text" placeholder="Medication" value="${type}" class="m-type col-span-5 rounded border border-cream-300 bg-white px-1.5 py-1 text-xs" /><input type="number" step="0.01" placeholder="$" value="${price}" class="m-price col-span-2 rounded border border-cream-300 bg-white px-1.5 py-1 text-xs tabular-nums" /><button type="button" onclick="this.closest('.medication-row').remove()" class="col-span-1 text-red-500 flex justify-center"><i data-lucide="x" class="w-3.5 h-3.5"></i></button></div><textarea rows="1" placeholder="Notes on sickness..." class="m-notes w-full rounded border border-cream-300 bg-white px-2 py-1 text-xs outline-none resize-y">${notes}</textarea>`;
+      document.getElementById('a-medication-rows').appendChild(row);
+      lucide.createIcons();
+    }
+
+    function saveAnimal(e) {
+      e.preventDefault();
+      const id = document.getElementById('a-id').value || uid('a');
+      const hormones = Array.from(document.querySelectorAll('#a-hormone-rows .hormone-row')).map(r => ({ name: r.querySelector('.h-name').value, date: r.querySelector('.h-date').value })).filter(h => h.name || h.date);
+      const wormers = Array.from(document.querySelectorAll('#a-wormer-rows .wormer-row')).map(r => ({ date: r.querySelector('.w-date').value, type: r.querySelector('.w-type').value, price: Number(r.querySelector('.w-price').value)||0 })).filter(w => w.type || w.date);
+      const vaccines = Array.from(document.querySelectorAll('#a-vaccine-rows .vaccine-row')).map(r => ({ date: r.querySelector('.v-date').value, type: r.querySelector('.v-type').value, price: Number(r.querySelector('.v-price').value)||0, booster: r.querySelector('.v-booster').value })).filter(v => v.type || v.date);
+      const medications = Array.from(document.querySelectorAll('#a-medication-rows .medication-row')).map(r => ({ date: r.querySelector('.m-date').value, type: r.querySelector('.m-type').value, price: Number(r.querySelector('.m-price').value)||0, notes: r.querySelector('.m-notes').value.trim() })).filter(m => m.type || m.date || m.notes);
+
+      const record = {
+        id,
+        photo: document.getElementById('a-photo-data').value,
+        tagColor: document.getElementById('a-tag-color').value,
+        tagNumber: document.getElementById('a-tag-number').value.trim(),
+        sex: document.getElementById('a-sex').value,
+        color: document.getElementById('a-color').value,
+        description: document.getElementById('a-description').value,
+        highPerformer: document.getElementById('a-high-performer').checked,
+        appearanceNotes: document.getElementById('a-appearance-notes').value.trim(),
+        purchaseDate: document.getElementById('a-purchase-date').value,
+        purchaseSeller: document.getElementById('a-purchase-seller').value.trim(),
+        purchasePrice: Number(document.getElementById('a-purchase-price').value) || 0,
+        salvage: document.getElementById('a-salvage').checked,
+        salvagePrice: Number(document.getElementById('a-salvage-price').value) || 0,
+        salvageNotes: document.getElementById('a-salvage-notes').value.trim(),
+        deathLoss: document.getElementById('a-death-loss').checked,
+        deathLossPrice: Number(document.getElementById('a-death-price').value) || 0,
+        sold: document.getElementById('a-sold').checked,
+        soldPrice: Number(document.getElementById('a-sold-price').value) || 0,
+        soldNotes: document.getElementById('a-sold-notes').value.trim(),
+        bullName: document.getElementById('a-bull-name').value.trim(),
+        bullDob: document.getElementById('a-bull-dob').value,
+        bullRegNum: document.getElementById('a-bull-reg-num').value.trim(),
+        regPhoto: document.getElementById('a-reg-data').value,
+        pastureId: document.getElementById('a-pasture').value,
+        turnoutDate: document.getElementById('a-turnout-date').value,
+        removedDate: document.getElementById('a-removed-date').value,
+        aiChecked: document.getElementById('a-ai-checked').checked,
+        hormones,
+        aiDate: document.getElementById('a-ai-date').value,
+        aiBull: document.getElementById('a-ai-bull').value.trim(),
+        aiDueDate: document.getElementById('a-ai-due-date').value,
+        cleanupBullDate: document.getElementById('a-cleanup-bull-date').value,
+        exposedBull: document.getElementById('a-exposed-bull').value.trim(),
+        exposedDate: document.getElementById('a-exposed-date').value,
+        exposedDueDate: document.getElementById('a-exposed-due-date').value,
+        calvingDiff: document.getElementById('a-calving-diff').value,
+        calvingNotes: document.getElementById('a-calving-notes').value.trim(),
+        nursingDiff: document.getElementById('a-nursing-diff').value,
+        nursingNotes: document.getElementById('a-nursing-notes').value.trim(),
+        wormers, vaccines, medications
+      };
+
+      const idx = state.animals.findIndex(x => x.id === id);
+      if (idx >= 0) state.animals[idx] = record; else state.animals.unshift(record);
+      saveState();
+      closeModal('pasture-modal');
+      renderAll();
+      showToast(`Saved pasture ${rec.name}.`);
+    }
+
+    // ================= EXPENSE MODALS (Leases, Day Work, Misc) =================
+    function updateLeaseTotalPreview() {
+      const aum = Number(document.getElementById('ls-aum-price').value) || 0;
+      const head = Number(document.getElementById('ls-head').value) || 0;
+      const months = Number(document.getElementById('ls-months').value) || 1;
+      document.getElementById('ls-total-amount').textContent = formatCurrency(aum * head * months);
+    }
+
+    function openLeaseModal(id = null) {
+      document.getElementById('ls-id').value = id || '';
+      document.getElementById('pasture-suggestions').innerHTML = (state.pastures || []).map(p => `<option value="${p.name}">`).join('');
+      if (id) {
+        const l = (state.leases || []).find(x => x.id === id);
+        if (!l) return;
+        document.getElementById('lease-modal-title').textContent = 'Edit Pasture Lease';
+        document.getElementById('ls-date').value = l.date || '';
+        document.getElementById('ls-pasture').value = l.pastureName || '';
+        document.getElementById('ls-aum-price').value = l.aumPrice || '';
+        document.getElementById('ls-head').value = l.headCount || '';
+        document.getElementById('ls-months').value = l.months || 1;
+        document.getElementById('ls-notes').value = l.notes || '';
+        document.getElementById('ls-delete-btn').classList.remove('hidden');
+      } else {
+        document.getElementById('lease-modal-title').textContent = 'Add Pasture Lease';
+        document.getElementById('ls-date').value = new Date().toISOString().split('T')[0];
+        document.getElementById('ls-pasture').value = '';
+        document.getElementById('ls-aum-price').value = '';
+        document.getElementById('ls-head').value = '';
+        document.getElementById('ls-months').value = '1';
+        document.getElementById('ls-notes').value = '';
+        document.getElementById('ls-delete-btn').classList.add('hidden');
+      }
+      updateLeaseTotalPreview();
+      document.getElementById('lease-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function saveLease(e) {
+      e.preventDefault();
+      state.leases = state.leases || [];
+      const id = document.getElementById('ls-id').value || uid('ls');
+      const rec = {
+        id,
+        date: document.getElementById('ls-date').value,
+        pastureName: document.getElementById('ls-pasture').value.trim(),
+        aumPrice: Number(document.getElementById('ls-aum-price').value) || 0,
+        headCount: Number(document.getElementById('ls-head').value) || 0,
+        months: Number(document.getElementById('ls-months').value) || 1,
+        notes: document.getElementById('ls-notes').value.trim(),
+      };
+      const idx = state.leases.findIndex(x => x.id === id);
+      if (idx >= 0) state.leases[idx] = rec; else state.leases.unshift(rec);
+      saveState();
+      closeModal('lease-modal');
+      renderAll();
+      showToast(`Saved lease for ${rec.pastureName}.`);
+    }
+
+    function deleteCurrentLease() {
+      const id = document.getElementById('ls-id').value;
+      if (!id) return;
+      state.leases = (state.leases || []).filter(x => x.id !== id);
+      saveState();
+      closeModal('lease-modal');
+      renderAll();
+      showToast('Pasture lease deleted.');
+    }
+
+    function openDayWorkModal(id = null) {
+      document.getElementById('dw-id').value = id || '';
+      if (id) {
+        const d = (state.dayWork || []).find(x => x.id === id);
+        if (!d) return;
+        document.getElementById('daywork-modal-title').textContent = 'Edit Day Work Paid';
+        document.getElementById('dw-date').value = d.date || '';
+        document.getElementById('dw-name').value = d.name || '';
+        document.getElementById('dw-price').value = d.price || '';
+        document.getElementById('dw-notes').value = d.notes || '';
+        document.getElementById('dw-delete-btn').classList.remove('hidden');
+      } else {
+        document.getElementById('daywork-modal-title').textContent = 'Add Day Work Paid';
+        document.getElementById('dw-date').value = new Date().toISOString().split('T')[0];
+        document.getElementById('dw-name').value = '';
+        document.getElementById('dw-price').value = '';
+        document.getElementById('dw-notes').value = '';
+        document.getElementById('dw-delete-btn').classList.add('hidden');
+      }
+      document.getElementById('daywork-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function saveDayWork(e) {
+      e.preventDefault();
+      state.dayWork = state.dayWork || [];
+      const id = document.getElementById('dw-id').value || uid('dw');
+      const rec = {
+        id,
+        date: document.getElementById('dw-date').value,
+        name: document.getElementById('dw-name').value.trim(),
+        price: Number(document.getElementById('dw-price').value) || 0,
+        notes: document.getElementById('dw-notes').value.trim(),
+      };
+      const idx = state.dayWork.findIndex(x => x.id === id);
+      if (idx >= 0) state.dayWork[idx] = rec; else state.dayWork.unshift(rec);
+      saveState();
+      closeModal('daywork-modal');
+      renderAll();
+      showToast(`Saved day work for ${rec.name}.`);
+    }
+
+    function deleteCurrentDayWork() {
+      const id = document.getElementById('dw-id').value;
+      if (!id) return;
+      state.dayWork = (state.dayWork || []).filter(x => x.id !== id);
+      saveState();
+      closeModal('daywork-modal');
+      renderAll();
+      showToast('Day work entry deleted.');
+    }
+
+    function openMiscExpenseModal(id = null) {
+      document.getElementById('mx-id').value = id || '';
+      if (id) {
+        const m = (state.miscExpenses || []).find(x => x.id === id);
+        if (!m) return;
+        document.getElementById('misc-modal-title').textContent = 'Edit Miscellaneous Expense';
+        document.getElementById('mx-date').value = m.date || '';
+        document.getElementById('mx-name').value = m.name || '';
+        document.getElementById('mx-desc').value = m.description || '';
+        document.getElementById('mx-price').value = m.price || '';
+        document.getElementById('mx-delete-btn').classList.remove('hidden');
+      } else {
+        document.getElementById('misc-modal-title').textContent = 'Add Miscellaneous Expense';
+        document.getElementById('mx-date').value = new Date().toISOString().split('T')[0];
+        document.getElementById('mx-name').value = '';
+        document.getElementById('mx-desc').value = '';
+        document.getElementById('mx-price').value = '';
+        document.getElementById('mx-delete-btn').classList.add('hidden');
+      }
+      document.getElementById('misc-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function saveMiscExpense(e) {
+      e.preventDefault();
+      state.miscExpenses = state.miscExpenses || [];
+      const id = document.getElementById('mx-id').value || uid('mx');
+      const rec = {
+        id,
+        date: document.getElementById('mx-date').value,
+        name: document.getElementById('mx-name').value.trim(),
+        description: document.getElementById('mx-desc').value.trim(),
+        price: Number(document.getElementById('mx-price').value) || 0,
+      };
+      const idx = state.miscExpenses.findIndex(x => x.id === id);
+      if (idx >= 0) state.miscExpenses[idx] = rec; else state.miscExpenses.unshift(rec);
+      saveState();
+      closeModal('misc-modal');
+      renderAll();
+      showToast(`Saved expense: ${rec.name}.`);
+    }
+
+    function deleteCurrentMiscExpense() {
+      const id = document.getElementById('mx-id').value;
+      if (!id) return;
+      state.miscExpenses = (state.miscExpenses || []).filter(x => x.id !== id);
+      saveState();
+      closeModal('misc-modal');
+      renderAll();
+      showToast('Expense deleted.');
+    }
+
+    // ================= EXPORT BACKUPS =================
+    function exportDataJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `sunrise-cattle-backup-${new Date().toISOString().split('T')[0]}.json`;
+      a.click();
+      showToast('Exported JSON backup.');
+    }
+
+    function exportDataCSV() {
+      const headers = ['TagColor','TagNumber','Sex','Color','Description','Pasture','Status','SalvageNotes','SoldNotes','HighPerformer','Notes','Medications'];
+      const rows = state.animals.map(a => {
+        const medsText = (a.medications || []).map(m => `${m.date} ${m.type} ($${Number(m.price||0).toFixed(2)}) - ${m.notes||''}`).join(' | ');
+        return [
+          a.tagColor, a.tagNumber, a.sex, a.color, a.description,
+          getPastureName(a.pastureId), getAnimalStatus(a).label,
+          `"${(a.salvageNotes||'').replace(/"/g,'""')}"`,
+          `"${(a.soldNotes||'').replace(/"/g,'""')}"`,
+          a.highPerformer?'Yes':'No',
+          `"${(a.appearanceNotes||'').replace(/"/g,'""')}"`,
+          `"${medsText.replace(/"/g,'""')}"`
+        ].join(',');
+      });
+      const blob = new Blob([[headers.join(','), ...rows].join('\n')], { type: 'text/csv' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `sunrise-cattle-herd-${new Date().toISOString().split('T')[0]}.csv`;
+      a.click();
+
+      // Also export operating expenses CSV
+      const expHeaders = ['Category','Date','NameOrPasture','Details','AUMPrice','HeadCount','Months','TotalPrice'];
+      const expRows = [
+        ...(state.leases || []).map(l => ['Pasture Lease', l.date, `"${(l.pastureName||'').replace(/"/g,'""')}"`, `"${(l.notes||'').replace(/"/g,'""')}"`, l.aumPrice, l.headCount, l.months||1, calcLeaseTotal(l).toFixed(2)].join(',')),
+        ...(state.dayWork || []).map(d => ['Day Work', d.date, `"${(d.name||'').replace(/"/g,'""')}"`, `"${(d.notes||'').replace(/"/g,'""')}"`, '', '', '', Number(d.price||0).toFixed(2)].join(',')),
+        ...(state.miscExpenses || []).map(m => ['Miscellaneous', m.date, `"${(m.name||'').replace(/"/g,'""')}"`, `"${(m.description||'').replace(/"/g,'""')}"`, '', '', '', Number(m.price||0).toFixed(2)].join(',')),
+      ];
+      const expBlob = new Blob([[expHeaders.join(','), ...expRows].join('\n')], { type: 'text/csv' });
+      const b = document.createElement('a');
+      b.href = URL.createObjectURL(expBlob);
+      b.download = `sunrise-cattle-expenses-${new Date().toISOString().split('T')[0]}.csv`;
+      b.click();
+      showToast('Exported Herd & Expenses CSVs.');
+    }
+
+    // ================= BATCH ACTIONS MODAL =================
+    function openBatchModal() {
+      if (selectedAnimalIds.size === 0) {
+        showToast('Select at least one animal from the Herd Directory first.', 'error');
+        return;
+      }
+      document.getElementById('batch-modal-subtitle').textContent = `Applying to ${selectedAnimalIds.size} selected animal(s)`;
+      document.getElementById('b-pasture').innerHTML = state.pastures.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+      toggleBatchFields();
+      document.getElementById('batch-modal').classList.remove('hidden');
+    }
+
+    function toggleBatchFields() {
+      const t = document.getElementById('b-action-type').value;
+      document.querySelectorAll('.b-field-group').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`b-fields-${t}`).classList.remove('hidden');
+    }
+
+    function applyBatchAction(e) {
+      e.preventDefault();
+      const type = document.getElementById('b-action-type').value;
+      const targets = state.animals.filter(a => selectedAnimalIds.has(a.id));
+      targets.forEach(a => {
+        if (type === 'pasture') {
+          a.pastureId = document.getElementById('b-pasture').value;
+          const to = document.getElementById('b-turnout').value, rm = document.getElementById('b-removed').value;
+          if (to) a.turnoutDate = to; if (rm) a.removedDate = rm;
+        } else if (type === 'wormer') {
+          a.wormers = a.wormers || []; a.wormers.push({ date: document.getElementById('b-wormer-date').value, type: document.getElementById('b-wormer-type').value, price: Number(document.getElementById('b-wormer-price').value)||0 });
+        } else if (type === 'vaccine') {
+          a.vaccines = a.vaccines || []; a.vaccines.push({ date: document.getElementById('b-vac-date').value, type: document.getElementById('b-vac-type').value, price: Number(document.getElementById('b-vac-price').value)||0, booster: document.getElementById('b-vac-booster').value });
+        } else if (type === 'medication') {
+          a.medications = a.medications || []; a.medications.push({ date: document.getElementById('b-med-date').value, type: document.getElementById('b-med-type').value, price: Number(document.getElementById('b-med-price').value)||0, notes: document.getElementById('b-med-notes').value.trim() });
+        } else if (type === 'breeding') {
+          a.exposedBull = document.getElementById('b-breed-bull').value;
+          const d = document.getElementById('b-breed-date').value;
+          a.exposedDate = d; a.exposedDueDate = addDays(d, 283);
+        } else if (type === 'attributes') {
+          const tc = document.getElementById('b-attr-tagcolor').value, c = document.getElementById('b-attr-color').value, ds = document.getElementById('b-attr-desc').value;
+          if (tc) a.tagColor = tc; if (c) a.color = c; if (ds) a.description = ds;
+        } else if (type === 'status') {
+          const st = document.getElementById('b-status-type').value, pr = Number(document.getElementById('b-status-price').value)||0, nt = document.getElementById('b-status-notes').value.trim();
+          if (st === 'sold') { a.sold = true; a.soldPrice = pr; if (nt) a.soldNotes = nt; }
+          if (st === 'salvage') { a.salvage = true; a.salvagePrice = pr; if (nt) a.salvageNotes = nt; }
+          if (st === 'deathLoss') { a.deathLoss = true; a.deathLossPrice = pr; }
+        } else if (type === 'high-performer') {
+          a.highPerformer = document.getElementById('b-hp-val').value === 'true';
+        }
+      });
+      saveState(); selectedAnimalIds.clear(); closeModal('batch-modal'); renderAll();
+      showToast(`Batch updated ${targets.length} animal(s)!`);
+    }
+
+    // ================= PASTURE MODAL =================
+    function openPastureModal(id = null) {
+      document.getElementById('pasture-form').reset();
+      document.getElementById('p-id').value = id || '';
+      if (id) {
+        const p = state.pastures.find(x => x.id === id);
+        document.getElementById('pasture-modal-title').textContent = 'Edit Pasture';
+        document.getElementById('p-name').value = p.name; document.getElementById('p-location').value = p.location;
+        document.getElementById('p-acres').value = p.acres || ''; document.getElementById('p-notes').value = p.notes || '';
+      } else {
+        document.getElementById('pasture-modal-title').textContent = 'Add Pasture';
+      }
+      document.getElementById('pasture-modal').classList.remove('hidden');
+    }
+
+    function savePasture(e) {
+      e.preventDefault();
+      const id = document.getElementById('p-id').value || uid('p');
+      const rec = { id, name: document.getElementById('p-name').value.trim(), location: document.getElementById('p-location').value.trim(), acres: Number(document.getElementById('p-acres').value)||0, notes: document.getElementById('p-notes').value.trim() };
+      delete weatherCache[id];
+      const idx = state.pastures.findIndex(x => x.id === id);
+      if (idx >= 0) state.pastures[idx] = { ...state.pastures[idx], ...rec }; else state.pastures.push(rec);
+      saveState(); closeModal('pasture-modal'); renderAll();
+      showToast(`Saved pasture ${rec.name}.`);
+    }
+
+    // ================= EXPORT BACKUPS =================
+    function exportDataJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+      a.download = `sunrise-cattle-backup-${new Date().toISOString().split('T')[0]}.json`; a.click();
+      showToast('Exported JSON backup (includes supplements & feed).');
+    }
+
+    function exportDataCSV() {
+      const headers = ['Category','TagOrType','Sex','Color','Date','PriceOrValue','Status','SalvageNotes','SoldNotes','NotesOrMedications'];
+      const rows = [];
+      state.animals.forEach(a => {
+        const medsText = (a.medications || []).map(m => `${m.date} ${m.type} ($${Number(m.price||0).toFixed(2)}) - ${m.notes||''}`).join(' | ');
+        rows.push(['Animal', `${a.tagColor} #${a.tagNumber}`, a.sex, a.color, a.purchaseDate||'', a.purchasePrice||0, getAnimalStatus(a).label, `"${(a.salvageNotes||'').replace(/"/g,'""')}"`, `"${(a.soldNotes||'').replace(/"/g,'""')}"`, `"${((a.appearanceNotes||'') + (medsText?' | Meds: '+medsText:'')).replace(/"/g,'""')}"`].join(','));
+      });
+      state.calves.forEach(c => {
+        const val = c.retained && c.sex === 'Heifer' ? (c.retainedPrice||0) : (c.soldPrice||c.salvagePrice||0);
+        rows.push(['Calf', `${c.tagColor} #${c.tagNumber}`, c.sex, c.color, c.dob||'', val, c.retained?'Retained':(c.sold?'Sold':(c.salvaged?'Salvaged':'On Ground')), `"${(c.salvageNotes||'').replace(/"/g,'""')}"`, `"${(c.soldNotes||'').replace(/"/g,'""')}"`, `"${(c.appearanceNotes||'').replace(/"/g,'""')}"`].join(','));
+      });
+      (state.supplements || []).forEach(s => rows.push(['Supplement', `"${s.type}"`, '', '', s.date, s.price, 'Expense', '', '', `"${(s.notes||'').replace(/"/g,'""')}"`].join(',')));
+      (state.feed || []).forEach(f => rows.push(['Feed', `"${f.type}"`, '', '', f.date, f.price, 'Expense', '', '', `"${(f.notes||'').replace(/"/g,'""')}"`].join(',')));
+
+      const blob = new Blob([[headers.join(','), ...rows].join('\n')], { type: 'text/csv' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+      a.download = `sunrise-cattle-full-${new Date().toISOString().split('T')[0]}.csv`; a.click();
+      showToast('Exported full CSV.');
+    }
+
+    window.onload = function() { renderAll(); };
+  </script>
+</body>
+</html>
