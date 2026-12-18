@@ -659,7 +659,10 @@
           <button type="button" onclick="copyAppsScript()" class="px-3 py-1 rounded-lg bg-forest-800 hover:bg-forest-700 text-white font-semibold">Copy Apps Script Code</button>
         </div>
         <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-cream-200">
-          <button type="button" onclick="resetSheetsConnection()" class="px-3 py-2 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-semibold">Reset Connection</button>
+          <div class="flex gap-2">
+            <button type="button" onclick="resetSheetsConnection()" class="px-3 py-2 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-semibold">Reset Connection</button>
+            <button type="button" onclick="testSheetsConnection()" class="px-3 py-2 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-xs font-semibold">Test URL</button>
+          </div>
           <div class="flex gap-2">
             <button type="button" onclick="saveSheetsSettings(false)" class="px-3 py-2 rounded-lg bg-cream-200 hover:bg-cream-300 text-xs font-medium">Save Settings</button>
             <button type="button" onclick="saveSheetsSettings(true)" class="px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-semibold">Save &amp; Sync Now</button>
@@ -1990,8 +1993,58 @@
       sheetsSettings.autosave = document.getElementById('sheets-autosave-toggle').checked;
       localStorage.setItem(SHEETS_SETTINGS_KEY, JSON.stringify(sheetsSettings));
       updateSheetsStatusUI(sheetsSettings.autosave && sheetsSettings.url ? 'Ready' : 'Off');
-      if (syncNow) scheduleGoogleSheetsAutosave();
+      if (syncNow) {
+        if (!sheetsSettings.url) {
+          showToast('Please paste your Google Apps Script /exec URL first.', 'error');
+          return;
+        }
+        syncToGoogleSheetsNow();
+      }
       closeModal('sheets-modal');
+    }
+    function testSheetsConnection() {
+      const url = document.getElementById('sheets-url-input').value.trim();
+      if (!url) return showToast('Paste your Web App /exec URL first.', 'error');
+      window.open(url, '_blank', 'noopener');
+    }
+    async function syncToGoogleSheetsNow() {
+      if (!sheetsSettings.url) return;
+      updateSheetsStatusUI('Syncing...');
+      try {
+        const payload = {
+          ...state,
+          animals: (state.animals || []).map(({ photo, regPhoto, ...rest }) => rest),
+          calves: (state.calves || []).map(({ photo, ...rest }) => rest)
+        };
+        await fetch(sheetsSettings.url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        sheetsSettings.lastSaved = new Date().toLocaleTimeString();
+        localStorage.setItem(SHEETS_SETTINGS_KEY, JSON.stringify(sheetsSettings));
+        updateSheetsStatusUI(`Saved ${sheetsSettings.lastSaved}`);
+        showToast('Sent sync payload to Google Sheets!');
+      } catch (err) {
+        updateSheetsStatusUI('Sync Error');
+        showToast('Sync failed: ' + err.message, 'error');
+      }
+    }
+    function resetSheetsConnection() {
+      clearTimeout(sheetsAutosaveTimer);
+      sheetsSettings = { url: '', autosave: false, lastSaved: '' };
+      localStorage.removeItem(SHEETS_SETTINGS_KEY);
+      document.getElementById('sheets-url-input').value = '';
+      document.getElementById('sheets-autosave-toggle').checked = false;
+      updateSheetsStatusUI('Off');
+      showToast('Google Sheets connection reset');
+    }
+    function scheduleGoogleSheetsAutosave() {
+      if (!sheetsSettings.autosave || !sheetsSettings.url) return;
+      clearTimeout(sheetsAutosaveTimer);
+      updateSheetsStatusUI('Syncing...');
+      sheetsAutosaveTimer = setTimeout(() => syncToGoogleSheetsNow(), 1500);
     }
     function resetSheetsConnection() {
       clearTimeout(sheetsAutosaveTimer);
