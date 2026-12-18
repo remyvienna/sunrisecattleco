@@ -2107,10 +2107,36 @@
  * Sunrise Cattle Co — Google Sheets Autosave Backend (Code.gs)
  * SETUP: Extensions > Apps Script > Paste > Deploy > Web app (Execute as: Me, Access: Anyone)
  */
-function doGet() {
-  return ContentService
-    .createTextOutput(JSON.stringify({ status: 'ok', message: 'Sunrise Cattle Co Google Sheets sync is live.' }))
-    .setMimeType(ContentService.MimeType.JSON);
+function doGet(e) {
+  try {
+    if (e && e.parameter && e.parameter.action === 'pull') {
+      const ss = SpreadsheetApp.getActiveSpreadsheet();
+      const rawSheet = ss.getSheetByName('Raw_Backup');
+      if (!rawSheet) {
+        return ContentService
+          .createTextOutput(JSON.stringify({ status: 'error', message: 'No Raw_Backup sheet found yet. Sync to Sheets first.' }))
+          .setMimeType(ContentService.MimeType.JSON);
+      }
+      const lastSynced = rawSheet.getRange('A2').getValue();
+      const jsonStr = rawSheet.getRange('B2').getValue();
+      if (!jsonStr) {
+        return ContentService
+          .createTextOutput(JSON.stringify({ status: 'error', message: 'Raw_Backup is empty.' }))
+          .setMimeType(ContentService.MimeType.JSON);
+      }
+      return ContentService
+        .createTextOutput(JSON.stringify({ status: 'ok', lastSynced: lastSynced, data: JSON.parse(jsonStr) }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+
+    return ContentService
+      .createTextOutput(JSON.stringify({ status: 'ok', message: 'Sunrise Cattle Co Google Sheets sync is live.' }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService
+      .createTextOutput(JSON.stringify({ status: 'error', message: err.message }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
 }
 
 function doPost(e) {
