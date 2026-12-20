@@ -400,6 +400,8 @@
       <div class="sidebar-footer no-print">
         <button class="side-util-btn" onclick="openExcelSheetsModal('export')">📊 Excel / Sheets</button>
         <button class="side-util-btn" onclick="exportBackup()">⬇ Export JSON Backup</button>
+        <button class="side-util-btn" onclick="triggerRestoreBackup()">⬆ Restore JSON Backup</button>
+        <input type="file" id="restore-backup-input" accept=".json,application/json" class="hidden" onchange="handleRestoreBackupFile(this)" />
         <button class="side-util-btn" onclick="window.print()">🖨 Print Current View</button>
         <button class="side-util-btn" onclick="confirmResetData()">↺ Reset Sample Data</button>
       </div>
@@ -2412,6 +2414,71 @@
       a.href = url; a.download = `sunrise-cattle-backup-${todayStr()}.json`;
       a.click(); URL.revokeObjectURL(url);
       showToast('Backup JSON downloaded.');
+    }
+    let pendingRestoreState = null;
+    function triggerRestoreBackup() {
+      const inp = document.getElementById('restore-backup-input');
+      if (inp) {
+        inp.value = '';
+        inp.click();
+      }
+    }
+    function handleRestoreBackupFile(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const parsed = JSON.parse(String(e.target.result || ''));
+          if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.animals) || !Array.isArray(parsed.pastures)) {
+            showToast('Invalid backup file. Choose a Sunrise Cattle JSON backup.', 'error');
+            return;
+          }
+          pendingRestoreState = {
+            pastures: parsed.pastures || [],
+            animals: parsed.animals || [],
+            calves: Array.isArray(parsed.calves) ? parsed.calves : [],
+            beefSales: Array.isArray(parsed.beefSales) ? parsed.beefSales : [],
+            healthRecords: Array.isArray(parsed.healthRecords) ? parsed.healthRecords : [],
+            expenses: Array.isArray(parsed.expenses) ? parsed.expenses : [],
+            movementHistory: Array.isArray(parsed.movementHistory) ? parsed.movementHistory : []
+          };
+          openModal(`
+            <div class="modal-head"><h3>Restore from Backup?</h3><button class="modal-close" onclick="pendingRestoreState=null;closeModal()">×</button></div>
+            <div class="modal-body">
+              <p class="mb-2">Replace your current data with <strong>${esc(file.name)}</strong>?</p>
+              <div class="form-section" style="margin-bottom:0">
+                <div class="small">
+                  <div>🐄 <strong>${pendingRestoreState.animals.length}</strong> breeding animals</div>
+                  <div>🐮 <strong>${pendingRestoreState.calves.length}</strong> calves</div>
+                  <div>🌾 <strong>${pendingRestoreState.pastures.length}</strong> pastures</div>
+                  <div>💉 <strong>${pendingRestoreState.healthRecords.length}</strong> health records</div>
+                  <div>💵 <strong>${pendingRestoreState.expenses.length}</strong> expenses</div>
+                  <div>🥩 <strong>${pendingRestoreState.beefSales.length}</strong> beef sales</div>
+                </div>
+              </div>
+              <div class="modal-foot" style="margin:18px -20px -20px;">
+                <button class="btn btn-outline" onclick="pendingRestoreState=null;closeModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="confirmRestoreBackup()">Yes, Restore Backup</button>
+              </div>
+            </div>
+          `, true);
+        } catch (err) {
+          showToast('Could not read JSON backup file.', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+    function confirmRestoreBackup() {
+      if (!pendingRestoreState) return;
+      state = pendingRestoreState;
+      pendingRestoreState = null;
+      selectedHerdIds.clear();
+      selectedCalfIds.clear();
+      saveState();
+      closeModal();
+      render();
+      showToast('Backup restored successfully.');
     }
     function confirmResetData() {
       openModal(`
