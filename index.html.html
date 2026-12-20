@@ -682,6 +682,13 @@
       if (!a) return 'Unknown';
       return (a.earTagColor ? a.earTagColor + ' ' : '') + '#' + (a.earTagNumber || '?');
     }
+    function sortByTagNumber(a, b) {
+      const ta = String(a.earTagNumber || '').trim();
+      const tb = String(b.earTagNumber || '').trim();
+      const cmp = ta.localeCompare(tb, undefined, { numeric: true, sensitivity: 'base' });
+      if (cmp !== 0) return cmp;
+      return String(a.earTagColor || '').localeCompare(String(b.earTagColor || ''));
+    }
 
     // ============================================================
     // NAVIGATION & RENDER
@@ -922,7 +929,7 @@
             || getPastureName(a.pastureId).toLowerCase().includes(q);
         }
         return true;
-      });
+      }).sort(sortByTagNumber);
       const ids = filtered.map(a => a.id);
       const allSel = ids.length > 0 && ids.every(id => selectedHerdIds.has(id));
       const idsStr = JSON.stringify(ids).replace(/"/g, "'");
@@ -1028,7 +1035,7 @@
 
     function openAnimalModal(id) {
       const a = id ? state.animals.find(x => x.id === id) : {
-        id: '', earTagColor: 'Yellow', earTagNumber: '', sex: 'Cow', color: 'Black', description: 'White Face',
+        id: '', earTagColor: 'Yellow', earTagNumber: '', sex: 'Cow', color: 'Black', description: 'Solid',
         appearanceNotes: '', photo: '', purchaseDate: '', purchaseSeller: '', purchasePrice: '',
         salvage: false, salvagePrice: '', deathLoss: false, deathLossPrice: '', sold: false, soldPrice: '',
         bullName: '', bullBirthDate: '', bullRegNumber: '', bullRegPhoto: '',
@@ -1369,7 +1376,7 @@
             || (c.description || '').toLowerCase().includes(q);
         }
         return true;
-      });
+      }).sort(sortByTagNumber);
       const ids = filtered.map(c => c.id);
       const allSel = ids.length > 0 && ids.every(id => selectedCalfIds.has(id));
       const idsStr = JSON.stringify(ids).replace(/"/g, "'");
@@ -1480,13 +1487,13 @@
     function openCalfModal(id, presetDamId = '') {
       const c = id ? state.calves.find(x => x.id === id) : {
         id: '', damId: presetDamId, earTagColor: 'White', earTagNumber: '', sex: 'Heifer', color: 'Black',
-        description: 'White Face', appearanceNotes: '', photo: '',
+        description: 'Solid', appearanceNotes: '', photo: '',
         birthDate: todayStr(), birthWeight: '', weanWeight: '',
         salvage: false, salvagePrice: '', deathLoss: false, deathLossPrice: '', sold: false, soldPrice: '',
         retained: false, movedToBeefSales: false, beefSalePrice: '', pastureId: state.pastures[0]?.id || ''
       };
       modalPhotoData = c.photo || '';
-      const dams = state.animals.filter(a => a.sex === 'Cow' || a.sex === 'Heifer');
+      const dams = state.animals.filter(a => a.sex === 'Cow' || a.sex === 'Heifer').sort(sortByTagNumber);
 
       openModal(`
         <div class="modal-head">
@@ -1914,7 +1921,7 @@
       `;
     }
     function openHealthModal(defaultType = 'Vaccination') {
-      const all = [...state.animals, ...state.calves];
+      const all = [...state.animals, ...state.calves].sort(sortByTagNumber);
       openModal(`
         <div class="modal-head"><h3>Log ${esc(defaultType)} / Treatment</h3><button class="modal-close" onclick="closeModal()">×</button></div>
         <form class="modal-body" onsubmit="saveHealth(event)">
@@ -2904,7 +2911,7 @@
             earTagNumber: tagNum,
             sex: pickVal(r, ['Sex'], 'Cow'),
             color: pickVal(r, ['Color', 'Coat Color'], 'Black'),
-            description: pickVal(r, ['Description'], 'White Face'),
+            description: pickVal(r, ['Description'], 'Solid'),
             appearanceNotes: pickVal(r, ['Appearance Notes', 'Notes'], ''),
             photo: '',
             purchaseDate: pickVal(r, ['Purchase Date'], ''),
@@ -2964,7 +2971,7 @@
             earTagNumber: tagNum,
             sex: pickVal(r, ['Sex'], 'Heifer'),
             color: pickVal(r, ['Color'], 'Black'),
-            description: pickVal(r, ['Description'], 'White Face'),
+            description: pickVal(r, ['Description'], 'Solid'),
             appearanceNotes: pickVal(r, ['Appearance Notes', 'Notes'], ''),
             photo: '',
             birthDate: pickVal(r, ['Birth Date'], ''),
