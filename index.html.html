@@ -2386,8 +2386,16 @@
     }
 
     function openSheetsModal() {
-      openModal('Excel & Google Sheets Export', `
+      openModal('Excel, Sheets & Backups', `
         <div class="modal-body">
+          <div class="section-box">
+            <div class="section-title">JSON Backup &amp; Restore</div>
+            <div class="flex gap-2 flex-wrap">
+              <button class="btn btn-primary btn-sm" onclick="exportJsonBackup()">⬇ Export JSON Backup</button>
+              <button class="btn btn-sky btn-sm" onclick="document.getElementById('restoreFileInput').click()">⬆ Restore JSON Backup</button>
+            </div>
+            <div class="small muted mt-2">Save a full copy of your ranch data or restore a previously saved <code>.json</code> backup on mobile or desktop.</div>
+          </div>
           <div class="section-box">
             <div class="section-title">Export CSV Files (UTF-8 for Excel &amp; Google Sheets)</div>
             <div class="flex gap-2 flex-wrap">
