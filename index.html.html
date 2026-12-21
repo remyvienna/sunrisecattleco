@@ -1344,7 +1344,18 @@
       };
       if (id) {
         const idx = state.animals.findIndex(x => x.id === id);
-        if (idx >= 0) { data.favorite = state.animals[idx].favorite; state.animals[idx] = data; }
+        if (idx >= 0) {
+          const prevPastureId = state.animals[idx].pastureId;
+          data.favorite = state.animals[idx].favorite;
+          state.animals[idx] = data;
+          if (data.pastureId && data.pastureId !== prevPastureId) {
+            state.calves.forEach(c => {
+              if (c.damId === data.id && !c.sold && !c.salvage && !c.deathLoss && !c.movedToBeefSales) {
+                c.pastureId = data.pastureId;
+              }
+            });
+          }
+        }
         showToast('Animal updated.');
       } else {
         data.favorite = false;
@@ -1363,6 +1374,199 @@
       });
     }
 
+    function openBatchModal(target, initialTab = 'pasture') {
+      const set = target === 'herd' ? selectedHerdIds : selectedCalfIds;
+      const list = target === 'herd' ? state.animals : state.calves;
+      const selected = list.filter(x => set.has(x.id)).sort(sortByTagNumber);
+      if (!selected.length) {
+        showToast('Select at least one animal first.', 'error');
+        return;
+      }
+      currentBatchTab = initialTab || 'pasture';
+      const tagsPreview = selected.slice(0, 12).map(a => `<span class="tag-chip tag-${esc(a.earTagColor)}">#${esc(a.earTagNumber)}</span>`).join(' ')
+        + (selected.length > 12 ? ` <span class="small muted">+${selected.length - 12} more</span>` : '');
+
+      const tabs = [
+        { id: 'pasture', label: '📍 Pasture' },
+        { id: 'vaccination', label: '💉 Vaccination' },
+        { id: 'wormer', label: '🛡 Wormer' },
+        { id: 'medication', label: '💊 Medication' },
+        { id: 'sales', label: '💲 Sale / Disp.' },
+        { id: 'more', label: '⚙ More Edits' }
+      ];
+
+      openModal(`
+        <div class="modal-head">
+          <h3>Batch Edit (${selected.length} ${target === 'herd' ? 'Animal' : 'Calf'}${selected.length === 1 ? '' : 's'})</h3>
+          <button class="modal-close" onclick="closeModal()">×</button>
+        </div>
+        <div class="subtabs" style="padding:0 16px;margin:0;background:#fff">
+          ${tabs.map(t => `<button type="button" class="subtab batch-tab ${currentBatchTab === t.id ? 'active' : ''}" data-tab="${t.id}" onclick="switchBatchTab('${t.id}')">${t.label}</button>`).join('')}
+        </div>
+        <form class="modal-body" onsubmit="applyBatch(event, '${target}')">
+          <input type="hidden" name="activeTab" id="batchActiveTab" value="${currentBatchTab}" />
+          <div class="mb-3" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+            <span class="small bold muted">Selected:</span>
+            ${tagsPreview}
+          </div>
+
+          <!-- PASTURE MOVEMENT -->
+          <div id="batch-panel-pasture" class="form-section ${currentBatchTab === 'pasture' ? '' : 'hidden'}">
+            <div class="form-section-title">Batch Pasture Movement</div>
+            <div class="form-grid">
+              <div class="field full">
+                <label>Destination Pasture</label>
+                <select class="select" name="destPastureId">
+                  <option value="">— Keep Current Pasture —</option>
+                  ${state.pastures.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join('')}
+                </select>
+              </div>
+              <div class="field"><label>Date Turned Out</label><input class="input" type="date" name="moveOut" value="${todayStr()}" /></div>
+              <div class="field"><label>Date Removed (optional)</label><input class="input" type="date" name="moveRem" /></div>
+            </div>
+          </div>
+
+          <!-- VACCINATION -->
+          <div id="batch-panel-vaccination" class="form-section sky ${currentBatchTab === 'vaccination' ? '' : 'hidden'}">
+            <div class="form-section-title">Batch Vaccination</div>
+            <div class="form-grid">
+              <div class="field full"><label>Vaccine Product / Type</label><input class="input" name="vacType" placeholder="e.g. Vision 7, Bovi-Shield GOLD FP 5 L5" /></div>
+              <div class="field"><label>Date</label><input class="input" type="date" name="vacDate" value="${todayStr()}" /></div>
+              <div class="field"><label>Price ($)</label><input class="input" type="number" step="0.01" name="vacPrice" placeholder="0.00" /></div>
+              <div class="field full">
+                <label>Cost Mode</label>
+                <div class="flex gap-3 flex-wrap">
+                  <label class="check-row small"><input type="radio" name="vacMode" value="perHead" checked /> Price per head</label>
+                  <label class="check-row small"><input type="radio" name="vacMode" value="split" /> Total cost split evenly</label>
+                </div>
+              </div>
+              <div class="field"><label class="check-row"><input type="checkbox" name="vacBooster" /> Booster Needed</label></div>
+              <div class="field"><label>Booster Date</label><input class="input" type="date" name="vacBoosterDate" /></div>
+              <div class="field full"><label>Notes</label><input class="input" name="vacNotes" placeholder="Optional batch notes" /></div>
+            </div>
+          </div>
+
+          <!-- WORMER -->
+          <div id="batch-panel-wormer" class="form-section teal ${currentBatchTab === 'wormer' ? '' : 'hidden'}">
+            <div class="form-section-title">Batch Worming</div>
+            <div class="form-grid">
+              <div class="field full"><label>Wormer Product / Type</label><input class="input" name="wormType" placeholder="e.g. Ivermectin Pour-On, Safeguard" /></div>
+              <div class="field"><label>Date</label><input class="input" type="date" name="wormDate" value="${todayStr()}" /></div>
+              <div class="field"><label>Price ($)</label><input class="input" type="number" step="0.01" name="wormPrice" placeholder="0.00" /></div>
+              <div class="field full">
+                <label>Cost Mode</label>
+                <div class="flex gap-3 flex-wrap">
+                  <label class="check-row small"><input type="radio" name="wormMode" value="perHead" checked /> Price per head</label>
+                  <label class="check-row small"><input type="radio" name="wormMode" value="split" /> Total cost split evenly</label>
+                </div>
+              </div>
+              <div class="field full"><label>Notes</label><input class="input" name="wormNotes" placeholder="Optional batch notes" /></div>
+            </div>
+          </div>
+
+          <!-- MEDICATION -->
+          <div id="batch-panel-medication" class="form-section teal ${currentBatchTab === 'medication' ? '' : 'hidden'}">
+            <div class="form-section-title">Batch Medication</div>
+            <datalist id="medList">${MED_SUGGESTIONS.map(m => `<option value="${m}"></option>`).join('')}</datalist>
+            <div class="form-grid">
+              <div class="field full"><label>Medication Name / Type</label><input class="input" list="medList" name="medType" placeholder="e.g. Penicillin, Draxxin, Nuflor" /></div>
+              <div class="field"><label>Date</label><input class="input" type="date" name="medDate" value="${todayStr()}" /></div>
+              <div class="field"><label>Time</label><input class="input" type="time" name="medTime" value="08:00" /></div>
+              <div class="field"><label>Cause / Reason</label><input class="input" name="medCause" placeholder="e.g. Pinkeye, Foot rot, Pneumonia" /></div>
+              <div class="field"><label>Price ($)</label><input class="input" type="number" step="0.01" name="medPrice" placeholder="0.00" /></div>
+              <div class="field full">
+                <label>Cost Mode</label>
+                <div class="flex gap-3 flex-wrap">
+                  <label class="check-row small"><input type="radio" name="medMode" value="perHead" checked /> Price per head</label>
+                  <label class="check-row small"><input type="radio" name="medMode" value="split" /> Total cost split evenly</label>
+                </div>
+              </div>
+              <div class="field full"><label>Notes</label><input class="input" name="medNotes" placeholder="Optional dosage / withdrawal notes" /></div>
+            </div>
+          </div>
+
+          <!-- SALES / DISPOSITION -->
+          <div id="batch-panel-sales" class="form-section amber ${currentBatchTab === 'sales' ? '' : 'hidden'}">
+            <div class="form-section-title">Batch Sale / Disposition</div>
+            <div class="form-grid">
+              <div class="field">
+                <label>Status</label>
+                <select class="select" name="saleStatus">
+                  <option value="Sold">Sold</option>
+                  <option value="Salvage">Salvage</option>
+                  <option value="Death Loss">Death Loss</option>
+                </select>
+              </div>
+              <div class="field"><label>Date</label><input class="input" type="date" name="saleDate" value="${todayStr()}" /></div>
+              <div class="field"><label>Price ($)</label><input class="input" type="number" step="0.01" name="salePrice" placeholder="0.00" /></div>
+              <div class="field full">
+                <label>Price Mode</label>
+                <div class="flex gap-3 flex-wrap">
+                  <label class="check-row small"><input type="radio" name="saleMode" value="perHead" checked /> Price per head</label>
+                  <label class="check-row small"><input type="radio" name="saleMode" value="split" /> Total lot price (split evenly)</label>
+                </div>
+              </div>
+              <div class="field full"><label>Note (appended to appearance notes)</label><input class="input" name="saleNote" placeholder="Buyer, sale barn, or reason..." /></div>
+            </div>
+          </div>
+
+          <!-- MORE EDITS -->
+          <div id="batch-panel-more" class="form-section ${currentBatchTab === 'more' ? '' : 'hidden'}">
+            <div class="form-section-title">Batch Field Edits (leave blank to keep existing)</div>
+            <div class="form-grid">
+              <div class="field">
+                <label>Color</label>
+                <select class="select" name="color">
+                  <option value="">— No Change —</option>
+                  ${COAT_COLORS.map(c => `<option>${c}</option>`).join('')}
+                </select>
+              </div>
+              <div class="field">
+                <label>Description</label>
+                <select class="select" name="description">
+                  <option value="">— No Change —</option>
+                  ${DESCRIPTIONS.map(d => `<option>${d}</option>`).join('')}
+                </select>
+              </div>
+              ${target === 'herd' ? `
+                <div class="field">
+                  <label>BCS at Breeding</label>
+                  <select class="select" name="bcsBreeding">
+                    ${BCS_OPTIONS.map(o => `<option value="${o.value}">${o.value ? o.label : '— No Change —'}</option>`).join('')}
+                  </select>
+                </div>
+                <div class="field">
+                  <label>BCS at Calving</label>
+                  <select class="select" name="bcsCalving">
+                    ${BCS_OPTIONS.map(o => `<option value="${o.value}">${o.value ? o.label : '— No Change —'}</option>`).join('')}
+                  </select>
+                </div>
+              ` : ''}
+              <div class="field full"><label>Appearance Notes</label><input class="input" name="appearanceNotes" placeholder="Leave blank to keep existing notes" /></div>
+            </div>
+          </div>
+
+          <div class="modal-foot" style="margin:0 -20px -20px;">
+            <button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button>
+            <button type="submit" class="btn btn-primary">Apply to ${selected.length} Selected</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function switchBatchTab(tab) {
+      currentBatchTab = tab;
+      const inp = document.getElementById('batchActiveTab');
+      if (inp) inp.value = tab;
+      ['pasture', 'vaccination', 'wormer', 'medication', 'sales', 'more'].forEach(t => {
+        const panel = document.getElementById('batch-panel-' + t);
+        if (panel) panel.classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.batch-tab').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tab);
+      });
+    }
+
     function applyBatch(e, target) {
       e.preventDefault();
       const fd = new FormData(e.target);
@@ -1378,12 +1582,21 @@
         const dest = fd.get('destPastureId');
         const out = fd.get('moveOut');
         const rem = fd.get('moveRem');
+        let syncedCalves = 0;
         selected.forEach(item => {
           if (dest) item.pastureId = dest;
           if (out) item.dateTurnedOut = out;
           if (rem) item.dateRemoved = rem;
+          if (target === 'herd' && dest) {
+            state.calves.forEach(c => {
+              if (c.damId === item.id && !c.sold && !c.salvage && !c.deathLoss && !c.movedToBeefSales && c.pastureId !== dest) {
+                c.pastureId = dest;
+                syncedCalves++;
+              }
+            });
+          }
         });
-        msg = `Moved ${count} to ${dest ? getPastureName(dest) : 'updated dates'}.`;
+        msg = `Moved ${count} to ${dest ? getPastureName(dest) : 'updated dates'}${syncedCalves ? ` (+${syncedCalves} calf/calves with dam)` : ''}.`;
       } else if (tab === 'vaccination') {
         const type = (fd.get('vacType') || '').trim();
         if (!type) { showToast('Enter a vaccine product.', 'error'); return; }
@@ -1598,13 +1811,14 @@
     }
 
     function openCalfModal(id = '', defaultDamId = '') {
+      const defaultDam = defaultDamId ? state.animals.find(x => x.id === defaultDamId) : null;
       const c = id ? state.calves.find(x => x.id === id) : {
         id: '', damId: defaultDamId || '', earTagColor: 'White', earTagNumber: '',
         sex: 'Heifer', color: 'Black', description: 'Solid', appearanceNotes: '', photo: '',
         birthDate: todayStr(), birthWeight: '', weanWeight: '',
         salvage: false, salvagePrice: '', deathLoss: false, deathLossPrice: '',
         sold: false, soldPrice: '', retained: false, movedToBeefSales: false, beefSalePrice: '',
-        pastureId: state.pastures[0]?.id || ''
+        pastureId: (defaultDam && defaultDam.pastureId) ? defaultDam.pastureId : (state.pastures[0]?.id || '')
       };
       modalPhotoData = c.photo || '';
       const dams = state.animals.filter(a => a.sex === 'Cow' || a.sex === 'Heifer').sort(sortByTagNumber);
@@ -1628,7 +1842,7 @@
             <div class="form-grid">
               <div class="field">
                 <label>Dam (Mother)</label>
-                <select class="select" name="damId">
+                <select class="select" name="damId" onchange="syncCalfPastureToDam(this.value)">
                   <option value="">— Unknown / Unlinked —</option>
                   ${dams.map(d => `<option value="${d.id}" ${c.damId===d.id?'selected':''}>#${esc(d.earTagNumber)} (${esc(d.earTagColor)} ${esc(d.sex)})</option>`).join('')}
                 </select>
@@ -1662,7 +1876,7 @@
               <div class="field"><label>Wean Weight (lb)</label><input class="input" type="number" step="0.1" name="weanWeight" value="${esc(c.weanWeight)}" /></div>
               <div class="field">
                 <label>Pasture</label>
-                <select class="select" name="pastureId">
+                <select class="select" name="pastureId" id="calfPastureSelect">
                   <option value="">— Unassigned —</option>
                   ${state.pastures.map(p => `<option value="${p.id}" ${c.pastureId===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}
                 </select>
@@ -1740,12 +1954,24 @@
       `);
     }
 
+    function syncCalfPastureToDam(damId) {
+      if (!damId) return;
+      const dam = state.animals.find(a => a.id === damId);
+      const sel = document.getElementById('calfPastureSelect');
+      if (dam && dam.pastureId && sel) {
+        sel.value = dam.pastureId;
+      }
+    }
+
     function saveCalf(e, id = '') {
       e.preventDefault();
       const fd = new FormData(e.target);
+      const damId = fd.get('damId') || '';
+      const dam = damId ? state.animals.find(a => a.id === damId) : null;
+      const pastureId = fd.get('pastureId') || (dam && dam.pastureId ? dam.pastureId : '');
       const data = {
         id: id || uid('cf'),
-        damId: fd.get('damId') || '',
+        damId,
         earTagColor: fd.get('earTagColor'),
         earTagNumber: (fd.get('earTagNumber') || '').trim(),
         sex: fd.get('sex'),
@@ -1756,7 +1982,7 @@
         birthDate: fd.get('birthDate') || '',
         birthWeight: Number(fd.get('birthWeight')) || 0,
         weanWeight: Number(fd.get('weanWeight')) || 0,
-        pastureId: fd.get('pastureId') || '',
+        pastureId,
         salvage: fd.get('salvage') === 'on',
         salvagePrice: Number(fd.get('salvagePrice')) || 0,
         deathLoss: fd.get('deathLoss') === 'on',
@@ -3029,7 +3255,7 @@
             retained: toBool(pickVal(r, ['Retained'], false)),
             movedToBeefSales: toBool(pickVal(r, ['Moved To Beef Sales', 'Beef Sales'], false)),
             beefSalePrice: toNum(pickVal(r, ['Beef Sale Price'], 0)),
-            pastureId: resolvePastureId(pickVal(r, ['Pasture', 'Pasture Name'], '')) || state.pastures[0]?.id || ''
+            pastureId: resolvePastureId(pickVal(r, ['Pasture', 'Pasture Name'], '')) || (dam && dam.pastureId ? dam.pastureId : '') || state.pastures[0]?.id || ''
           };
           const idx = mode === 'merge' ? state.calves.findIndex(c => (rowId && c.id === rowId) || (tagNum && c.earTagNumber === tagNum)) : -1;
           if (idx >= 0) {
