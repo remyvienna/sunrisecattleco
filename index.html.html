@@ -1354,790 +1354,12 @@
       saveState(); closeModal(); render();
     }
     function deleteAnimal(id) {
-      state.animals = state.animals.filter(a => a.id !== id);
-      selectedHerdIds.delete(id);
-      saveState(); render(); showToast('Animal removed.');
-    }
-
-    // ============================================================
-    // 3. CALVES & BEEF SALES
-    // ============================================================
-    function renderCalves() {
-      const beefTotal = state.beefSales.reduce((s, b) => s + (Number(b.price) || 0), 0);
-      const filtered = state.calves.filter(c => {
-        if (calfFilter === 'Retained' && !c.retained) return false;
-        if (calfFilter === 'Sold' && !c.sold) return false;
-        if (calfFilter === 'Salvage' && !c.salvage) return false;
-        if (calfFilter === 'Death Loss' && !c.deathLoss) return false;
-        if (calfFilter === 'Beef Sales' && !c.movedToBeefSales) return false;
-        if (calfSearch.trim()) {
-          const q = calfSearch.toLowerCase();
-          return (c.earTagNumber || '').toLowerCase().includes(q)
-            || (c.earTagColor || '').toLowerCase().includes(q)
-            || (c.color || '').toLowerCase().includes(q)
-            || (c.description || '').toLowerCase().includes(q);
-        }
-        return true;
-      }).sort(sortByTagNumber);
-      const ids = filtered.map(c => c.id);
-      const allSel = ids.length > 0 && ids.every(id => selectedCalfIds.has(id));
-      const idsStr = JSON.stringify(ids).replace(/"/g, "'");
-
-      return `
-        <div class="page-header">
-          <div>
-            <h1 class="page-title">Calves &amp; Beef Sales</h1>
-            <p class="page-sub">Track calves from birth to weaning, retain replacements, or move to beef sales.</p>
-          </div>
-          <button class="btn btn-amber no-print" onclick="openCalfModal()">+ Add Calf</button>
-        </div>
-
-        <div class="subtabs no-print">
-          <button class="subtab ${calfTab==='calves'?'active':''}" onclick="calfTab='calves';render()">All Calves (${state.calves.length})</button>
-          <button class="subtab ${calfTab==='beef'?'active':''}" onclick="calfTab='beef';render()">Beef Sales (${state.beefSales.length}) &middot; ${fmtMoney(beefTotal)}</button>
-        </div>
-
-        ${calfTab === 'calves' ? `
-          ${renderBatchBar('calves', ids)}
-          <div class="card mb-3 no-print">
-            <div class="toolbar" style="margin-bottom:10px">
-              <input class="input search-box" placeholder="Search calves by tag #, color, description..." value="${esc(calfSearch)}" oninput="calfSearch=this.value;render();" />
-            </div>
-            <div class="pill-row" style="margin-bottom:0">
-              ${['All','Retained','Sold','Salvage','Death Loss','Beef Sales'].map(f => `<button class="pill amber ${calfFilter===f?'active':''}" onclick="calfFilter='${f}';render();">${f}</button>`).join('')}
-            </div>
-          </div>
-
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th class="no-print" style="width:38px"><input type="checkbox" ${allSel?'checked':''} onchange="toggleAll('calves', this.checked, ${idsStr})" /></th>
-                  <th>Calf / Tag</th>
-                  <th>Dam</th>
-                  <th>Birth / Wean</th>
-                  <th>Status</th>
-                  <th class="no-print">Retained Actions / Edit</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${filtered.length ? filtered.map(c => {
-                  const dam = state.animals.find(a => a.id === c.damId);
-                  return `
-                    <tr>
-                      <td class="no-print"><input type="checkbox" ${selectedCalfIds.has(c.id)?'checked':''} onchange="toggleOne('calves','${c.id}',this.checked)" /></td>
-                      <td>
-                        <div class="row-animal">
-                          ${c.photo ? `<img class="thumb" src="${c.photo}" />` : `<div class="thumb">🐮</div>`}
-                          <div>
-                            <span class="tag-chip tag-${esc(c.earTagColor)}">#${esc(c.earTagNumber)}</span>
-                            <div class="small muted">${esc(c.sex)} &middot; ${esc(c.color)} &middot; ${esc(c.description)}</div>
-                          </div>
-                        </div>
-                      </td>
-                      <td class="small">${dam ? `<span class="tag-chip tag-${esc(dam.earTagColor)}">#${esc(dam.earTagNumber)}</span>` : '—'}</td>
-                      <td class="small">
-                        <div>Born: ${esc(c.birthDate || '—')} (${c.birthWeight || '—'} lb)</div>
-                        <div class="bold">Wean: ${c.weanWeight || '—'} lb</div>
-                      </td>
-                      <td>
-                        ${c.movedToBeefSales ? `<span class="badge b-amber">Beef Sale ${fmtMoney(c.beefSalePrice)}</span>`
-                          : c.deathLoss ? `<span class="badge b-red">Death Loss ${c.deathLossPrice?'('+fmtMoney(c.deathLossPrice)+')':''}</span>`
-                          : c.sold ? `<span class="badge b-sky">Sold ${c.soldPrice?'('+fmtMoney(c.soldPrice)+')':''}</span>`
-                          : c.salvage ? `<span class="badge b-gray">Salvage ${c.salvagePrice?'('+fmtMoney(c.salvagePrice)+')':''}</span>`
-                          : c.retained ? `<span class="badge b-green">Retained</span>`
-                          : `<span class="badge b-gray">Active</span>`}
-                      </td>
-                      <td class="no-print">
-                        <div class="flex gap-2 flex-wrap">
-                          ${c.retained && !c.movedToBeefSales && c.sex==='Heifer' ? `<button class="btn btn-primary btn-sm" onclick="promoteCalfToHerd('${c.id}','Cow')">→ Cow Herd</button>` : ''}
-                          ${c.retained && !c.movedToBeefSales && c.sex==='Bull' ? `<button class="btn btn-sky btn-sm" onclick="promoteCalfToHerd('${c.id}','Bull')">→ Bull Herd</button>` : ''}
-                          ${c.retained && !c.movedToBeefSales ? `<button class="btn btn-amber btn-sm" onclick="openBeefSaleModal('${c.id}')">→ Beef Sales</button>` : ''}
-                          <button class="btn btn-outline btn-sm" onclick="openCalfModal('${c.id}')">Edit</button>
-                          <button class="btn btn-danger btn-sm" onclick="deleteCalf('${c.id}')">✕</button>
-                        </div>
-                      </td>
-                    </tr>
-                  `;
-                }).join('') : `<tr><td colspan="6"><div class="empty">No calves match this filter.</div></td></tr>`}
-              </tbody>
-            </table>
-          </div>
-        ` : `
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr><th>Date</th><th>Tag</th><th>Sex</th><th>Sale Price</th><th>Notes</th></tr>
-              </thead>
-              <tbody>
-                ${state.beefSales.length ? state.beefSales.map(b => `
-                  <tr>
-                    <td>${esc(b.date)}</td>
-                    <td><span class="tag-chip tag-${esc(b.earTagColor)}">#${esc(b.earTagNumber)}</span></td>
-                    <td>${esc(b.sex)}</td>
-                    <td class="bold">${fmtMoney(b.price)}</td>
-                    <td class="small muted">${esc(b.notes || '')}</td>
-                  </tr>
-                `).join('') : `<tr><td colspan="5"><div class="empty">No beef sales recorded yet.</div></td></tr>`}
-              </tbody>
-            </table>
-          </div>
-        `}
-      `;
-    }
-
-    function openCalfModal(id, presetDamId = '') {
-      const c = id ? state.calves.find(x => x.id === id) : {
-        id: '', damId: presetDamId, earTagColor: 'White', earTagNumber: '', sex: 'Heifer', color: 'Black',
-        description: 'Solid', appearanceNotes: '', photo: '',
-        birthDate: todayStr(), birthWeight: '', weanWeight: '',
-        salvage: false, salvagePrice: '', deathLoss: false, deathLossPrice: '', sold: false, soldPrice: '',
-        retained: false, movedToBeefSales: false, beefSalePrice: '', pastureId: state.pastures[0]?.id || ''
-      };
-      modalPhotoData = c.photo || '';
-      const dams = state.animals.filter(a => a.sex === 'Cow' || a.sex === 'Heifer').sort(sortByTagNumber);
-
-      openModal(`
-        <div class="modal-head">
-          <h3>${c.id ? 'Edit Calf #' + esc(c.earTagNumber) : 'Add Calf'}</h3>
-          <button class="modal-close" onclick="closeModal()">×</button>
-        </div>
-        <form class="modal-body" onsubmit="saveCalf(event, '${c.id}')">
-          <div class="form-section">
-            <div class="photo-box mb-3">
-              <div class="photo-preview" id="calfPhotoPreview">${modalPhotoData ? `<img src="${modalPhotoData}" />` : '🐮'}</div>
-              <div>
-                <div class="small bold mb-2">Calf Picture</div>
-                <input type="file" accept="image/*" onchange="handlePhotoUpload(this, 'calf')" />
-              </div>
-            </div>
-            <div class="form-grid">
-              <div class="field"><label>Dam (Mother)</label><select class="select" name="damId"><option value="">— Select Dam —</option>${dams.map(d => `<option value="${d.id}" ${c.damId===d.id?'selected':''}>${esc(d.earTagColor)} #${esc(d.earTagNumber)} (${d.sex})</option>`).join('')}</select></div>
-              <div class="field"><label>Ear Tag Color</label><select class="select" name="earTagColor">${TAG_COLORS.map(t => `<option ${c.earTagColor===t?'selected':''}>${t}</option>`).join('')}</select></div>
-              <div class="field"><label>Ear Tag Number *</label><input class="input" name="earTagNumber" required value="${esc(c.earTagNumber)}" /></div>
-              <div class="field"><label>Sex</label><select class="select" name="sex">${CALF_SEXES.map(s => `<option ${c.sex===s?'selected':''}>${s}</option>`).join('')}</select></div>
-              <div class="field"><label>Color</label><select class="select" name="color">${COAT_COLORS.map(t => `<option ${c.color===t?'selected':''}>${t}</option>`).join('')}</select></div>
-              <div class="field"><label>Description</label><select class="select" name="description">${DESCRIPTIONS.map(t => `<option ${c.description===t?'selected':''}>${t}</option>`).join('')}</select></div>
-              <div class="field"><label>Birth Date</label><input class="input" type="date" name="birthDate" value="${esc(c.birthDate)}" /></div>
-              <div class="field"><label>Birth Weight (lb)</label><input class="input" type="number" name="birthWeight" value="${esc(c.birthWeight)}" /></div>
-              <div class="field"><label>Wean Weight (lb)</label><input class="input" type="number" name="weanWeight" value="${esc(c.weanWeight)}" /></div>
-              <div class="field full"><label>Appearance Notes</label><input class="input" name="appearanceNotes" value="${esc(c.appearanceNotes)}" /></div>
-            </div>
-          </div>
-
-          <div class="form-section amber">
-            <div class="form-section-title">Disposition</div>
-            <div class="form-grid">
-              <div><label class="check-row"><input type="checkbox" name="salvage" ${c.salvage?'checked':''} /> Salvage</label><input class="input mt-2" type="number" step="0.01" name="salvagePrice" placeholder="Price ($)" value="${esc(c.salvagePrice || '')}" /></div>
-              <div><label class="check-row"><input type="checkbox" name="deathLoss" ${c.deathLoss?'checked':''} /> Death Loss</label><input class="input mt-2" type="number" step="0.01" name="deathLossPrice" placeholder="Price ($)" value="${esc(c.deathLossPrice || '')}" /></div>
-              <div><label class="check-row"><input type="checkbox" name="sold" ${c.sold?'checked':''} /> Sold</label><input class="input mt-2" type="number" step="0.01" name="soldPrice" placeholder="Price ($)" value="${esc(c.soldPrice || '')}" /></div>
-              <div><label class="check-row"><input type="checkbox" name="retained" ${c.retained?'checked':''} /> Retained</label></div>
-            </div>
-          </div>
-
-          ${c.id ? (() => {
-            const calfMeds = state.healthRecords.filter(r => r.recordType === 'Medication' && (r.animalIds || []).includes(c.id));
-            return `
-              <div class="form-section teal">
-                <div class="flex items-center justify-between mb-2">
-                  <div class="form-section-title" style="margin:0">Medications (${calfMeds.length})</div>
-                  <button type="button" class="btn btn-outline btn-sm" onclick="toggleInlineMedForm('calf')">+ Add Medication</button>
-                </div>
-                <div id="inlineMedForm_calf" class="hidden" style="background:#fff;border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:10px;">
-                  <div class="form-grid">
-                    <div class="field"><label>Date</label><input class="input" type="date" id="im_date_calf" value="${todayStr()}" /></div>
-                    <div class="field"><label>Time</label><input class="input" type="time" id="im_time_calf" value="08:00" /></div>
-                    <div class="field"><label>Medication Name / Type</label><input class="input" list="medList" id="im_type_calf" placeholder="e.g. Penicillin, Nuflor" /></div>
-                    <div class="field"><label>Price ($)</label><input class="input" type="number" step="0.01" id="im_price_calf" placeholder="0.00" /></div>
-                    <div class="field full"><label>Cause / Reason</label><input class="input" id="im_cause_calf" placeholder="e.g. Scours, Pneumonia, Pinkeye" /></div>
-                    <div class="field full"><label>Notes</label><input class="input" id="im_notes_calf" placeholder="Optional notes" /></div>
-                  </div>
-                  <div class="flex gap-2 mt-2">
-                    <button type="button" class="btn btn-primary btn-sm" onclick="saveInlineMedication('${c.id}', 'calf')">Save Medication</button>
-                    <button type="button" class="btn btn-outline btn-sm" onclick="toggleInlineMedForm('calf')">Cancel</button>
-                  </div>
-                </div>
-                <datalist id="medList">${MED_SUGGESTIONS.map(m => `<option value="${m}"></option>`).join('')}</datalist>
-                ${calfMeds.length ? calfMeds.map(r => `
-                  <div class="flex items-center justify-between" style="padding:6px 0;border-bottom:1px solid #e2e8f0;">
-                    <div class="small">
-                      <strong>${esc(r.treatmentType)}</strong> &middot; ${esc(r.date)}${r.time ? ' ' + esc(r.time) : ''}
-                      <div class="muted">${r.cause ? 'Cause: ' + esc(r.cause) + ' &middot; ' : ''}${fmtMoney(r.price)}${r.notes ? ' &middot; ' + esc(r.notes) : ''}</div>
-                    </div>
-                    <button type="button" class="btn btn-danger btn-sm" onclick="deleteInlineMedication('${r.id}', '${c.id}', 'calf')">✕</button>
-                  </div>
-                `).join('') : '<div class="small muted">No medications recorded for this calf.</div>'}
-              </div>
-            `;
-          })() : ''}
-
-          <div class="modal-foot" style="margin:0 -20px -20px;">
-            <button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button>
-            <button type="submit" class="btn btn-amber">${c.id ? 'Save Calf' : 'Add Calf'}</button>
-          </div>
-        </form>
-      `);
-    }
-
-    function saveCalf(e, id) {
-      e.preventDefault();
-      const fd = new FormData(e.target);
-      const existing = id ? state.calves.find(x => x.id === id) : null;
-      const data = {
-        id: id || uid('cf'),
-        damId: fd.get('damId') || '',
-        earTagColor: fd.get('earTagColor'),
-        earTagNumber: (fd.get('earTagNumber') || '').trim(),
-        sex: fd.get('sex'),
-        color: fd.get('color'),
-        description: fd.get('description'),
-        appearanceNotes: fd.get('appearanceNotes'),
-        photo: modalPhotoData,
-        birthDate: fd.get('birthDate') || '',
-        birthWeight: Number(fd.get('birthWeight')) || 0,
-        weanWeight: Number(fd.get('weanWeight')) || 0,
-        salvage: fd.get('salvage') === 'on',
-        salvagePrice: Number(fd.get('salvagePrice')) || 0,
-        deathLoss: fd.get('deathLoss') === 'on',
-        deathLossPrice: Number(fd.get('deathLossPrice')) || 0,
-        sold: fd.get('sold') === 'on',
-        soldPrice: Number(fd.get('soldPrice')) || 0,
-        retained: fd.get('retained') === 'on',
-        movedToBeefSales: existing ? existing.movedToBeefSales : false,
-        beefSalePrice: existing ? existing.beefSalePrice : 0,
-        pastureId: existing ? existing.pastureId : (state.pastures[0]?.id || '')
-      };
-      if (id) {
-        const idx = state.calves.findIndex(x => x.id === id);
-        if (idx >= 0) state.calves[idx] = data;
-        showToast('Calf updated.');
-      } else {
-        state.calves.unshift(data);
-        showToast('Calf added.');
-      }
-      saveState(); closeModal(); render();
-    }
-    function deleteCalf(id) {
-      state.calves = state.calves.filter(c => c.id !== id);
-      selectedCalfIds.delete(id);
-      saveState(); render(); showToast('Calf removed.');
-    }
-    function promoteCalfToHerd(calfId, targetSex) {
-      const c = state.calves.find(x => x.id === calfId);
-      if (!c) return;
-      state.animals.unshift({
-        id: uid('an'), earTagColor: c.earTagColor, earTagNumber: c.earTagNumber, sex: targetSex,
-        color: c.color, description: c.description, appearanceNotes: c.appearanceNotes, photo: c.photo,
-        purchaseDate: c.birthDate, purchaseSeller: 'Home Raised (Retained Calf)', purchasePrice: 0,
-        salvage: false, salvagePrice: 0, deathLoss: false, deathLossPrice: 0, sold: false, soldPrice: 0,
-        bullName: targetSex==='Bull' ? 'Bull #' + c.earTagNumber : '', bullBirthDate: targetSex==='Bull' ? c.birthDate : '',
-        bullRegNumber: '', bullRegPhoto: '', pastureId: c.pastureId || '', dateTurnedOut: todayStr(), dateRemoved: '',
-        useAI: false, hormones: [], dateInseminated: '', aiBullName: '', cleanUpBullDate: '',
-        dateBullExposed: '', bullExposedName: '', predictedDueDate: '', calvingDifficulties: '', nursingDifficulties: '', favorite: false
-      });
-      state.calves = state.calves.filter(x => x.id !== calfId);
-      saveState(); render();
-      showToast(`Moved calf #${c.earTagNumber} to ${targetSex} Herd.`);
-    }
-    function openBeefSaleModal(calfId) {
-      const c = state.calves.find(x => x.id === calfId);
-      if (!c) return;
-      openModal(`
-        <div class="modal-head"><h3>Move #${esc(c.earTagNumber)} to Beef Sales</h3><button class="modal-close" onclick="closeModal()">×</button></div>
-        <form class="modal-body" onsubmit="confirmBeefSale(event, '${c.id}')">
-          <div class="form-grid">
-            <div class="field"><label>Sale Date</label><input class="input" type="date" name="date" value="${todayStr()}" required /></div>
-            <div class="field"><label>Beef Sale Price ($)</label><input class="input" type="number" step="0.01" name="price" required placeholder="e.g. 3200" /></div>
-            <div class="field full"><label>Buyer / Notes</label><input class="input" name="notes" placeholder="Direct customer, processor..." /></div>
-          </div>
-          <div class="modal-foot" style="margin:16px -20px -20px;">
-            <button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button>
-            <button type="submit" class="btn btn-amber">Confirm Beef Sale</button>
-          </div>
-        </form>
-      `, true);
-    }
-    function confirmBeefSale(e, calfId) {
-      e.preventDefault();
-      const fd = new FormData(e.target);
-      const c = state.calves.find(x => x.id === calfId);
-      if (!c) return;
-      const price = Number(fd.get('price')) || 0;
-      c.movedToBeefSales = true; c.beefSalePrice = price;
-      state.beefSales.unshift({
-        id: uid('bs'), calfId: c.id, earTagColor: c.earTagColor, earTagNumber: c.earTagNumber,
-        sex: c.sex, damId: c.damId, date: fd.get('date'), price, notes: fd.get('notes') || ''
-      });
-      saveState(); closeModal(); render(); showToast(`Moved #${c.earTagNumber} to Beef Sales.`);
-    }
-
-    // ============================================================
-    // 4. PASTURES & LIVE WEATHER
-    // ============================================================
-    function weatherCodeLabel(code) {
-      if (code === 0) return 'Clear';
-      if (code <= 3) return 'Partly Cloudy';
-      if (code <= 48) return 'Fog';
-      if (code <= 67) return 'Rain';
-      if (code <= 77) return 'Snow';
-      if (code <= 82) return 'Showers';
-      return 'Storm';
-    }
-
-    async function fetchPastureWeather(pastureId) {
-      const p = state.pastures.find(x => x.id === pastureId);
-      if (!p) return;
-      if (!p.lat || !p.lon) {
-        showToast('Add latitude/longitude for ' + p.name + ' first.', 'error');
-        return;
-      }
-      try {
-        const url = `https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(p.lat)}&longitude=${encodeURIComponent(p.lon)}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto&forecast_days=3`;
-        const res = await fetch(url);
-        if (!res.ok) throw new Error('Weather API error');
-        const data = await res.json();
-        weatherCache[p.id] = {
-          updatedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-          current: {
-            temp: Math.round(data.current.temperature_2m),
-            humidity: Math.round(data.current.relative_humidity_2m),
-            wind: Math.round(data.current.wind_speed_10m),
-            condition: weatherCodeLabel(data.current.weather_code)
-          },
-          daily: (data.daily.time || []).slice(0, 3).map((d, i) => ({
-            date: d.slice(5),
-            hi: Math.round(data.daily.temperature_2m_max[i]),
-            lo: Math.round(data.daily.temperature_2m_min[i]),
-            precip: data.daily.precipitation_probability_max[i] ?? 0
-          })),
-          offline: false
-        };
-        showToast(`Weather updated for ${p.name}.`);
-      } catch (err) {
-        weatherCache[p.id] = {
-          updatedAt: 'Offline preview',
-          current: { temp: 72, humidity: 35, wind: 6, condition: 'Clear (offline est.)' },
-          daily: [
-            { date: 'Day 1', hi: 74, lo: 48, precip: 0 },
-            { date: 'Day 2', hi: 76, lo: 50, precip: 10 },
-            { date: 'Day 3', hi: 71, lo: 46, precip: 20 }
-          ],
-          offline: true
-        };
-        showToast(`Could not reach weather API for ${p.name}; showing offline estimate.`, 'error');
-      }
-      render();
-    }
-
-    async function fetchAllPastureWeather() {
-      for (const p of state.pastures) {
-        await fetchPastureWeather(p.id);
-      }
-    }
-
-    function renderPastures() {
-      return `
-        <div class="page-header">
-          <div>
-            <h1 class="page-title">Pastures &amp; Weather</h1>
-            <p class="page-sub">Manage grazing locations, head counts, and live 3-day forecasts.</p>
-          </div>
-          <div class="flex gap-2 flex-wrap no-print">
-            <button class="btn btn-sky" onclick="fetchAllPastureWeather()">↻ Refresh All Weather</button>
-            <button class="btn btn-primary" onclick="openPastureModal()">+ Add Pasture</button>
-          </div>
-        </div>
-
-        <div class="grid-3">
-          ${state.pastures.length ? state.pastures.map(p => {
-            const headCount = state.animals.filter(a => a.pastureId === p.id && !a.sold && !a.salvage && !a.deathLoss).length;
-            const calfCount = state.calves.filter(c => c.pastureId === p.id && !c.sold && !c.salvage && !c.deathLoss && !c.movedToBeefSales).length;
-            const w = weatherCache[p.id];
-            return `
-              <div class="card">
-                <div class="flex items-center justify-between mb-2">
-                  <div>
-                    <h3 class="bold" style="color:var(--ranch-dark)">${esc(p.name)}</h3>
-                    <div class="small muted">${esc(p.location || 'No location')} &middot; ${p.acreage || '—'} ac</div>
-                  </div>
-                  <span class="badge b-green">${headCount} hd${calfCount ? ' + ' + calfCount + ' cf' : ''}</span>
-                </div>
-                ${p.notes ? `<div class="small muted mb-2">${esc(p.notes)}</div>` : ''}
-
-                <div style="background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:10px;margin:10px 0;">
-                  ${w && w.current ? `
-                    <div class="flex items-center justify-between">
-                      <div>
-                        <div class="bold" style="font-size:18px;color:var(--ranch-dark)">${w.current.temp}°F <span class="small muted">${esc(w.current.condition)}</span></div>
-                        <div class="small muted">💧 ${w.current.humidity}% &middot; 💨 ${w.current.wind} mph</div>
-                      </div>
-                      <div class="small muted" style="text-align:right">${esc(w.updatedAt)}</div>
-                    </div>
-                    <div class="forecast-strip">
-                      ${w.daily.map(d => `
-                        <div class="forecast-day">
-                          <div class="bold">${esc(d.date)}</div>
-                          <div>${d.hi}° / ${d.lo}°</div>
-                          <div class="muted">☔ ${d.precip}%</div>
-                        </div>
-                      `).join('')}
-                    </div>
-                  ` : `<div class="small muted">No weather loaded yet. Click <strong>Refresh</strong> to fetch live forecast.</div>`}
-                </div>
-
-                <div class="flex gap-2 flex-wrap no-print">
-                  <button class="btn btn-sky btn-sm" onclick="fetchPastureWeather('${p.id}')">↻ Weather</button>
-                  <button class="btn btn-outline btn-sm" onclick="openPastureModal('${p.id}')">Edit</button>
-                  <button class="btn btn-danger btn-sm" onclick="deletePasture('${p.id}')">✕</button>
-                </div>
-              </div>
-            `;
-          }).join('') : `<div class="card empty"><div class="big">🌾</div>No pastures added yet.</div>`}
-        </div>
-      `;
-    }
-
-    function openPastureModal(id) {
-      const p = id ? state.pastures.find(x => x.id === id) : {
-        id: '', name: '', location: '', lat: 33.7475, lon: -116.9719, acreage: '', notes: ''
-      };
-      openModal(`
-        <div class="modal-head"><h3>${p.id ? 'Edit Pasture' : 'Add Pasture'}</h3><button class="modal-close" onclick="closeModal()">×</button></div>
-        <form class="modal-body" onsubmit="savePasture(event, '${p.id}')">
-          <div class="form-grid">
-            <div class="field full"><label>Pasture Name *</label><input class="input" name="name" required value="${esc(p.name)}" placeholder="e.g. North Meadow" /></div>
-            <div class="field full"><label>Location (City, State)</label><input class="input" name="location" value="${esc(p.location)}" placeholder="e.g. Hemet, CA" /></div>
-            <div class="field"><label>Acreage</label><input class="input" type="number" name="acreage" value="${esc(p.acreage)}" placeholder="e.g. 320" /></div>
-            <div class="field"><label>Latitude</label><input class="input" type="number" step="0.0001" name="lat" value="${esc(p.lat)}" placeholder="33.7475" /></div>
-            <div class="field"><label>Longitude</label><input class="input" type="number" step="0.0001" name="lon" value="${esc(p.lon)}" placeholder="-116.9719" /></div>
-            <div class="field full"><label>Notes</label><input class="input" name="notes" value="${esc(p.notes)}" placeholder="Water source, forage type, fencing..." /></div>
-          </div>
-          <div class="modal-foot" style="margin:16px -20px -20px;">
-            <button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button>
-            <button type="submit" class="btn btn-primary">${p.id ? 'Save Pasture' : 'Add Pasture'}</button>
-          </div>
-        </form>
-      `, true);
-    }
-
-    function savePasture(e, id) {
-      e.preventDefault();
-      const fd = new FormData(e.target);
-      const data = {
-        id: id || uid('pas'),
-        name: (fd.get('name') || '').trim(),
-        location: (fd.get('location') || '').trim(),
-        acreage: Number(fd.get('acreage')) || 0,
-        lat: parseFloat(fd.get('lat')) || 33.7475,
-        lon: parseFloat(fd.get('lon')) || -116.9719,
-        notes: (fd.get('notes') || '').trim()
-      };
-      if (id) {
-        const idx = state.pastures.findIndex(x => x.id === id);
-        if (idx >= 0) state.pastures[idx] = data;
-        showToast('Pasture updated.');
-      } else {
-        state.pastures.push(data);
-        showToast('Pasture added.');
-      }
-      saveState(); closeModal(); render();
-    }
-
-    function deletePasture(id) {
-      state.pastures = state.pastures.filter(p => p.id !== id);
-      delete weatherCache[id];
-      saveState(); render(); showToast('Pasture removed.');
-    }
-
-    // ============================================================
-    // 5. HEALTH RECORDS (WORMER, VACCINATIONS & MEDICATIONS)
-    // ============================================================
-    function toggleInlineMedForm(ctx) {
-      const el = document.getElementById('inlineMedForm_' + ctx);
-      if (el) el.classList.toggle('hidden');
-    }
-    function saveInlineMedication(animalId, ctx) {
-      const type = (document.getElementById('im_type_' + ctx).value || '').trim();
-      const date = document.getElementById('im_date_' + ctx).value || todayStr();
-      const time = document.getElementById('im_time_' + ctx).value || '';
-      const price = Number(document.getElementById('im_price_' + ctx).value) || 0;
-      const cause = (document.getElementById('im_cause_' + ctx).value || '').trim();
-      const notes = (document.getElementById('im_notes_' + ctx).value || '').trim();
-      if (!type && !cause) { showToast('Enter a medication name or cause.', 'error'); return; }
-      state.healthRecords.unshift({
-        id: uid('hr'), recordType: 'Medication', animalIds: [animalId],
-        date, time, treatmentType: type || 'Medication', cause, price,
-        boosterNeeded: false, boosterDate: '', notes
-      });
-      saveState();
-      showToast('Medication saved.');
-      if (ctx === 'animal') openAnimalModal(animalId); else openCalfModal(animalId);
-    }
-    function deleteInlineMedication(recId, animalId, ctx) {
-      const rec = state.healthRecords.find(r => r.id === recId);
-      if (rec) {
-        rec.animalIds = (rec.animalIds || []).filter(id => id !== animalId);
-        if (!rec.animalIds.length) state.healthRecords = state.healthRecords.filter(r => r.id !== recId);
-      }
-      saveState();
-      showToast('Medication removed.');
-      if (ctx === 'animal') openAnimalModal(animalId); else openCalfModal(animalId);
-    }
-
-    function renderHealth() {
-      const filtered = state.healthRecords.filter(r => healthFilter === 'All' || r.recordType === healthFilter);
-      return `
-        <div class="page-header">
-          <div>
-            <h1 class="page-title">Health Records</h1>
-            <p class="page-sub">Unified vaccination, wormer, and medication logs with booster tracking.</p>
-          </div>
-          <div class="flex gap-2 flex-wrap no-print">
-            <button class="btn btn-outline" onclick="openHealthModal('Medication')">💊 + Log Medication</button>
-            <button class="btn btn-primary" onclick="openHealthModal('Vaccination')">+ Log Treatment</button>
-          </div>
-        </div>
-        <div class="pill-row no-print">
-          ${['All','Vaccination','Wormer','Medication'].map(f => `<button class="pill ${healthFilter===f?'active':''}" onclick="healthFilter='${f}';render()">${f === 'All' ? 'All' : f + 's'}</button>`).join('')}
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr><th>Date / Time</th><th>Type</th><th>Product / Medication</th><th>Animals</th><th>Cause / Reason</th><th>Price/hd</th><th>Booster / Notes</th></tr>
-            </thead>
-            <tbody>
-              ${filtered.length ? filtered.map(r => `
-                <tr>
-                  <td><div>${esc(r.date)}</div><div class="small muted">${esc(r.time || '')}</div></td>
-                  <td><span class="badge ${r.recordType==='Vaccination'?'b-sky':r.recordType==='Medication'?'b-amber':'b-teal'}">${esc(r.recordType)}</span></td>
-                  <td class="bold">${esc(r.treatmentType)}</td>
-                  <td class="small">${r.animalIds.length} animal(s)</td>
-                  <td class="small">${esc(r.cause || '—')}</td>
-                  <td>${fmtMoney(r.price)}</td>
-                  <td class="small">${r.boosterNeeded && r.boosterDate ? `<span class="badge b-amber">${esc(r.boosterDate)}</span> ` : ''}<span class="muted">${esc(r.notes || '')}</span></td>
-                </tr>
-              `).join('') : `<tr><td colspan="7"><div class="empty">No health records yet.</div></td></tr>`}
-            </tbody>
-          </table>
-        </div>
-      `;
-    }
-    function openHealthModal(defaultType = 'Vaccination') {
-      const all = [...state.animals, ...state.calves].sort(sortByTagNumber);
-      openModal(`
-        <div class="modal-head"><h3>Log ${esc(defaultType)} / Treatment</h3><button class="modal-close" onclick="closeModal()">×</button></div>
-        <form class="modal-body" onsubmit="saveHealth(event)">
-          <div class="form-grid mb-3">
-            <div class="field">
-              <label>Record Type</label>
-              <select class="select" name="recordType" onchange="document.getElementById('healthCauseWrap').classList.toggle('hidden', this.value!=='Medication')">
-                <option ${defaultType==='Vaccination'?'selected':''}>Vaccination</option>
-                <option ${defaultType==='Wormer'?'selected':''}>Wormer</option>
-                <option ${defaultType==='Medication'?'selected':''}>Medication</option>
-              </select>
-            </div>
-            <div class="field"><label>Date</label><input class="input" type="date" name="date" value="${todayStr()}" required /></div>
-            <div class="field"><label>Time</label><input class="input" type="time" name="time" value="08:00" /></div>
-            <div class="field"><label>Product / Medication *</label><input class="input" list="medList" name="treatmentType" required placeholder="e.g. Penicillin / Ivermectin / Vision 7" /></div>
-            <div class="field"><label>Price per Head ($)</label><input class="input" type="number" step="0.01" name="price" placeholder="0.00" /></div>
-            <div class="field ${defaultType==='Medication'?'':'hidden'}" id="healthCauseWrap"><label>Cause / Reason</label><input class="input" name="cause" placeholder="e.g. Foot rot, Pinkeye, Pneumonia, Scours" /></div>
-            <div class="field"><label class="check-row"><input type="checkbox" name="boosterNeeded" /> Booster Needed</label></div>
-            <div class="field"><label>Booster Date</label><input class="input" type="date" name="boosterDate" /></div>
-            <div class="field full"><label>Notes</label><input class="input" name="notes" /></div>
-          </div>
-          <datalist id="medList">${MED_SUGGESTIONS.map(m => `<option value="${m}"></option>`).join('')}</datalist>
-          <div class="small bold mb-2">Select Animals (Breeding Herd &amp; Calves):</div>
-          <div style="max-height:160px;overflow-y:auto;border:1px solid var(--border);border-radius:10px;padding:10px;display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px;">
-            ${all.map(a => `<label class="check-row small"><input type="checkbox" name="animalIds" value="${a.id}" /> #${esc(a.earTagNumber)} (${esc(a.sex)})</label>`).join('')}
-          </div>
-          <div class="modal-foot" style="margin:16px -20px -20px;">
-            <button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button>
-            <button type="submit" class="btn btn-primary">Save Record</button>
-          </div>
-        </form>
-      `);
-    }
-    function saveHealth(e) {
-      e.preventDefault();
-      const fd = new FormData(e.target);
-      const ids = fd.getAll('animalIds');
-      if (!ids.length) { showToast('Select at least one animal.', 'error'); return; }
-      state.healthRecords.unshift({
-        id: uid('hr'), recordType: fd.get('recordType'), animalIds: ids,
-        date: fd.get('date'), time: fd.get('time') || '',
-        treatmentType: fd.get('treatmentType'), cause: (fd.get('cause') || '').trim(),
-        price: Number(fd.get('price')) || 0, boosterNeeded: fd.get('boosterNeeded') === 'on',
-        boosterDate: fd.get('boosterDate') || '', notes: fd.get('notes') || ''
-      });
-      saveState(); closeModal(); render(); showToast('Health record logged.');
-    }
-
-    // ============================================================
-    // 6. BATCH ACTION EDITS MODAL
-    // ============================================================
-    function openBatchModal(target, initialTab = 'pasture') {
-      currentBatchTab = initialTab;
-      const set = target === 'herd' ? selectedHerdIds : selectedCalfIds;
-      const list = target === 'herd' ? state.animals : state.calves;
-      const selected = list.filter(x => set.has(x.id));
-      const count = selected.length;
-      if (!count) { showToast('Select at least one animal.', 'error'); return; }
-
-      const tabs = [
-        { id: 'pasture', label: '📍 Pasture Movement' },
-        { id: 'vaccination', label: '💉 Vaccinations' },
-        { id: 'wormer', label: '🛡 Worming' },
-        { id: 'medication', label: '💊 Medication' },
-        { id: 'sales', label: '💲 Sales / Disposition' },
-        { id: 'more', label: '⚙ More Edits' }
-      ];
-
-      openModal(`
-        <div class="modal-head">
-          <h3>Batch Edit (${count} ${target === 'herd' ? 'Animal' : 'Calf'}${count===1?'':'s'})</h3>
-          <button class="modal-close" onclick="closeModal()">×</button>
-        </div>
-        <div style="padding:10px 20px;background:#f8fafc;border-bottom:1px solid var(--border);display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
-          <span class="small bold muted">Selected:</span>
-          ${selected.map(x => `<span class="tag-chip tag-${esc(x.earTagColor)}">#${esc(x.earTagNumber)}</span>`).join('')}
-        </div>
-        <div class="subtabs" style="padding:0 16px;margin:0;background:#fff">
-          ${tabs.map(t => `<button type="button" class="subtab batch-tab ${currentBatchTab===t.id?'active':''}" data-tab="${t.id}" onclick="switchBatchTab('${t.id}')">${t.label}</button>`).join('')}
-        </div>
-        <form class="modal-body" onsubmit="applyBatch(event, '${target}')">
-          <input type="hidden" name="activeTab" id="batchTabInput" value="${currentBatchTab}" />
-
-          <div id="bp-pasture" class="${currentBatchTab==='pasture'?'':'hidden'}">
-            <div class="form-section">
-              <div class="form-section-title">Move Selected to Pasture</div>
-              <div class="form-grid">
-                <div class="field full">
-                  <label>Destination Pasture</label>
-                  <select class="select" name="destPastureId">
-                    <option value="">— Keep Current Pasture —</option>
-                    ${state.pastures.map(p => `<option value="${p.id}">${esc(p.name)} (${esc(p.location)})</option>`).join('')}
-                  </select>
-                </div>
-                <div class="field"><label>Date Turned Out</label><input class="input" type="date" name="moveOut" value="${todayStr()}" /></div>
-                <div class="field"><label>Date Removed (optional)</label><input class="input" type="date" name="moveRem" /></div>
-              </div>
-            </div>
-          </div>
-
-          <div id="bp-vaccination" class="${currentBatchTab==='vaccination'?'':'hidden'}">
-            <div class="form-section sky">
-              <div class="form-section-title">Log Batch Vaccination</div>
-              <div class="form-grid">
-                <div class="field"><label>Date</label><input class="input" type="date" name="vacDate" value="${todayStr()}" /></div>
-                <div class="field"><label>Vaccine Product</label><input class="input" name="vacType" placeholder="e.g. Bovi-Shield GOLD FP 5 L5" /></div>
-                <div class="field"><label>Price ($)</label><input class="input" type="number" step="0.01" name="vacPrice" placeholder="0.00" /></div>
-                <div class="field">
-                  <label>Price Mode</label>
-                  <label class="check-row small"><input type="radio" name="vacMode" value="perHead" checked /> Per head</label>
-                  <label class="check-row small"><input type="radio" name="vacMode" value="split" /> Total split evenly (${count} hd)</label>
-                </div>
-                <div class="field"><label class="check-row"><input type="checkbox" name="vacBooster" /> Booster Needed</label></div>
-                <div class="field"><label>Booster Date</label><input class="input" type="date" name="vacBoosterDate" /></div>
-                <div class="field full"><label>Booster Type / Notes</label><input class="input" name="vacNotes" /></div>
-              </div>
-            </div>
-          </div>
-
-          <div id="bp-wormer" class="${currentBatchTab==='wormer'?'':'hidden'}">
-            <div class="form-section teal">
-              <div class="form-section-title">Log Batch Worming</div>
-              <div class="form-grid">
-                <div class="field"><label>Date</label><input class="input" type="date" name="wormDate" value="${todayStr()}" /></div>
-                <div class="field"><label>Wormer Product</label><input class="input" name="wormType" placeholder="e.g. Ivermectin Pour-On" /></div>
-                <div class="field"><label>Price ($)</label><input class="input" type="number" step="0.01" name="wormPrice" placeholder="0.00" /></div>
-                <div class="field">
-                  <label>Price Mode</label>
-                  <label class="check-row small"><input type="radio" name="wormMode" value="perHead" checked /> Per head</label>
-                  <label class="check-row small"><input type="radio" name="wormMode" value="split" /> Total split evenly (${count} hd)</label>
-                </div>
-                <div class="field full"><label>Notes</label><input class="input" name="wormNotes" /></div>
-              </div>
-            </div>
-          </div>
-
-          <div id="bp-medication" class="${currentBatchTab==='medication'?'':'hidden'}">
-            <div class="form-section teal">
-              <div class="form-section-title">Log Batch Medication</div>
-              <div class="form-grid">
-                <div class="field"><label>Date</label><input class="input" type="date" name="medDate" value="${todayStr()}" /></div>
-                <div class="field"><label>Time</label><input class="input" type="time" name="medTime" value="08:00" /></div>
-                <div class="field"><label>Medication Name / Type</label><input class="input" list="batchMedList" name="medType" placeholder="e.g. Penicillin, Draxxin" /></div>
-                <div class="field"><label>Cause / Reason</label><input class="input" name="medCause" placeholder="e.g. Foot rot, Pinkeye, Scours" /></div>
-                <div class="field"><label>Price ($)</label><input class="input" type="number" step="0.01" name="medPrice" placeholder="0.00" /></div>
-                <div class="field">
-                  <label>Price Mode</label>
-                  <label class="check-row small"><input type="radio" name="medMode" value="perHead" checked /> Per head</label>
-                  <label class="check-row small"><input type="radio" name="medMode" value="split" /> Total split evenly (${count} hd)</label>
-                </div>
-                <div class="field full"><label>Notes</label><input class="input" name="medNotes" /></div>
-              </div>
-              <datalist id="batchMedList">${MED_SUGGESTIONS.map(m => `<option value="${m}"></option>`).join('')}</datalist>
-            </div>
-          </div>
-
-          <div id="bp-sales" class="${currentBatchTab==='sales'?'':'hidden'}">
-            <div class="form-section amber">
-              <div class="form-section-title">Batch Sale / Disposition</div>
-              <div class="form-grid">
-                <div class="field">
-                  <label>Status</label>
-                  <select class="select" name="saleStatus">
-                    <option>Sold</option>
-                    <option>Salvage</option>
-                    <option>Death Loss</option>
-                    ${target === 'calves' ? `<option>Retained</option><option>Beef Sales</option>` : ''}
-                  </select>
-                </div>
-                <div class="field"><label>Date</label><input class="input" type="date" name="saleDate" value="${todayStr()}" /></div>
-                <div class="field"><label>Price ($)</label><input class="input" type="number" step="0.01" name="salePrice" placeholder="0.00" /></div>
-                <div class="field">
-                  <label>Price Mode</label>
-                  <label class="check-row small"><input type="radio" name="saleMode" value="perHead" checked /> Per head</label>
-                  <label class="check-row small"><input type="radio" name="saleMode" value="split" /> Total lot split evenly</label>
-                </div>
-                <div class="field full"><label>Buyer / Notes</label><input class="input" name="saleNote" /></div>
-              </div>
-            </div>
-          </div>
-
-          <div id="bp-more" class="${currentBatchTab==='more'?'':'hidden'}">
-            <div class="form-section">
-              <div class="form-section-title">More Batch Edits</div>
-              <div class="form-grid">
-                <div class="field"><label>Color</label><select class="select" name="color"><option value="">— No Change —</option>${COAT_COLORS.map(c=>`<option>${c}</option>`).join('')}</select></div>
-                <div class="field"><label>Description</label><select class="select" name="description"><option value="">— No Change —</option>${DESCRIPTIONS.map(d=>`<option>${d}</option>`).join('')}</select></div>
-                ${target === 'herd' ? `
-                  <div class="field"><label>Bull Exposure Date (+283d Due)</label><input class="input" type="date" name="dateBullExposed" /></div>
-                  <div class="field"><label>Bull Exposed Name</label><input class="input" name="bullExposedName" /></div>
-                  <div class="field"><label>BCS at Breeding</label><select class="select" name="bcsBreeding"><option value="">— No Change —</option>${BCS_OPTIONS.filter(o=>o.value!=='').map(o=>`<option value="${o.value}">${o.label}</option>`).join('')}</select></div>
-                  <div class="field"><label>BCS at Calving</label><select class="select" name="bcsCalving"><option value="">— No Change —</option>${BCS_OPTIONS.filter(o=>o.value!=='').map(o=>`<option value="${o.value}">${o.label}</option>`).join('')}</select></div>
-                ` : ''}
-                <div class="field full"><label>Appearance Notes</label><input class="input" name="appearanceNotes" /></div>
-              </div>
-            </div>
-          </div>
-
-          <div class="modal-foot" style="margin:12px -20px -20px;">
-            <button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button>
-            <button type="submit" class="btn btn-primary">Apply to ${count} Selected</button>
-          </div>
-        </form>
-      `);
-    }
-
-    function switchBatchTab(tabId) {
-      currentBatchTab = tabId;
-      document.getElementById('batchTabInput').value = tabId;
-      ['pasture','vaccination','wormer','medication','sales','more'].forEach(t => {
-        document.getElementById('bp-' + t).classList.toggle('hidden', t !== tabId);
-      });
-      document.querySelectorAll('.batch-tab').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.tab === tabId);
+      const a = state.animals.find(x => x.id === id);
+      const label = a ? getTagLabel(a) : 'this animal';
+      confirmDelete(`Delete breeding animal <strong>${esc(label)}</strong>? This action cannot be undone.`, () => {
+        state.animals = state.animals.filter(x => x.id !== id);
+        selectedHerdIds.delete(id);
+        saveState(); render(); showToast('Animal removed.');
       });
     }
 
@@ -2205,31 +1427,342 @@
         const unit = fd.get('saleMode') === 'split' ? +(raw / count).toFixed(2) : raw;
         const note = fd.get('saleNote') || '';
         selected.forEach(item => {
-          if (status === 'Sold') { item.sold = true; item.soldPrice = unit; item.salvage = false; item.deathLoss = false; }
-          else if (status === 'Salvage') { item.salvage = true; item.salvagePrice = unit; item.sold = false; item.deathLoss = false; }
-          else if (status === 'Death Loss') { item.deathLoss = true; item.deathLossPrice = unit; item.sold = false; item.salvage = false; }
-          else if (status === 'Retained' && target === 'calves') { item.retained = true; }
-          else if (status === 'Beef Sales' && target === 'calves') {
-            item.retained = true; item.movedToBeefSales = true; item.beefSalePrice = unit;
-            state.beefSales.unshift({ id: uid('bs'), calfId: item.id, earTagColor: item.earTagColor, earTagNumber: item.earTagNumber, sex: item.sex, damId: item.damId, date, price: unit, notes: note || 'Batch beef sale' });
-          }
+          item.sold = status === 'Sold';
+          item.salvage = status === 'Salvage';
+          item.deathLoss = status === 'Death Loss';
+          if (status === 'Sold') item.soldPrice = unit;
+          else if (status === 'Salvage') item.salvagePrice = unit;
+          else if (status === 'Death Loss') item.deathLossPrice = unit;
+          if (note) item.appearanceNotes = item.appearanceNotes ? item.appearanceNotes + ' | ' + note : note;
         });
         msg = `Recorded "${status}" for ${count} animal(s).`;
       } else if (tab === 'more') {
         selected.forEach(item => {
           if (fd.get('color')) item.color = fd.get('color');
           if (fd.get('description')) item.description = fd.get('description');
+          if (fd.get('bcsBreeding')) item.bcsBreeding = fd.get('bcsBreeding');
+          if (fd.get('bcsCalving')) item.bcsCalving = fd.get('bcsCalving');
           if (fd.get('appearanceNotes')) item.appearanceNotes = fd.get('appearanceNotes');
-          if (target === 'herd') {
-            if (fd.get('dateBullExposed')) { item.dateBullExposed = fd.get('dateBullExposed'); item.predictedDueDate = addDays(fd.get('dateBullExposed'), 283); }
-            if (fd.get('bullExposedName')) item.bullExposedName = fd.get('bullExposedName');
-            if (fd.get('bcsBreeding')) item.bcsBreeding = fd.get('bcsBreeding');
-            if (fd.get('bcsCalving')) item.bcsCalving = fd.get('bcsCalving');
-          }
         });
+        msg = `Updated ${count} animal(s).`;
       }
 
       saveState(); closeModal(); set.clear(); render(); showToast(msg);
+    }
+
+    function deleteCalf(id) {
+      const c = state.calves.find(x => x.id === id);
+      const label = c ? getTagLabel(c) : 'this calf';
+      confirmDelete(`Delete calf <strong>${esc(label)}</strong>? This action cannot be undone.`, () => {
+        state.calves = state.calves.filter(x => x.id !== id);
+        selectedCalfIds.delete(id);
+        saveState(); render(); showToast('Calf removed.');
+      });
+    }
+
+    function deletePasture(id) {
+      const p = state.pastures.find(x => x.id === id);
+      const label = p ? p.name : 'this pasture';
+      confirmDelete(`Delete pasture <strong>${esc(label)}</strong>? Animals assigned to it will become unassigned.`, () => {
+        state.pastures = state.pastures.filter(x => x.id !== id);
+        delete weatherCache[id];
+        saveState(); render(); showToast('Pasture removed.');
+      });
+    }
+
+    // ============================================================
+    // 4. PASTURES & WEATHER
+    // ============================================================
+    function renderPastures() {
+      return `
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Pastures &amp; Weather</h1>
+            <p class="page-sub">Track pasture assignments, acreage, and live 3-day forecasts via Open-Meteo.</p>
+          </div>
+          <div class="flex gap-2 flex-wrap no-print">
+            <button class="btn btn-sky" onclick="fetchAllWeather()">↻ Refresh Weather</button>
+            <button class="btn btn-primary" onclick="openPastureModal()">+ Add Pasture</button>
+          </div>
+        </div>
+        <div class="grid-3">
+          ${state.pastures.length ? state.pastures.map(p => {
+            const headCount = state.animals.filter(a => a.pastureId === p.id && !a.sold && !a.salvage && !a.deathLoss).length;
+            const calfCount = state.calves.filter(c => c.pastureId === p.id && !c.sold && !c.salvage && !c.deathLoss && !c.movedToBeefSales).length;
+            const w = weatherCache[p.id];
+            return `
+              <div class="card">
+                <div class="flex items-center justify-between mb-2">
+                  <div>
+                    <div class="bold" style="font-size:16px;color:var(--ranch-dark)">${esc(p.name)}</div>
+                    <div class="small muted">${esc(p.location || 'No location')} &middot; ${p.acreage ? p.acreage + ' ac' : '—'}</div>
+                  </div>
+                  <div class="flex gap-2 no-print">
+                    <button class="btn btn-outline btn-sm" onclick="openPastureModal('${p.id}')">Edit</button>
+                    <button class="btn btn-danger btn-sm" onclick="deletePasture('${p.id}')">✕</button>
+                  </div>
+                </div>
+                <div class="flex gap-2 mb-2 flex-wrap">
+                  <span class="badge b-green">${headCount} Active Herd</span>
+                  <span class="badge b-amber">${calfCount} Active Calves</span>
+                </div>
+                ${p.notes ? `<div class="small muted mb-2">${esc(p.notes)}</div>` : ''}
+                <div style="border-top:1px solid var(--border);padding-top:10px;margin-top:8px;">
+                  ${w && w.current ? `
+                    <div class="flex items-center justify-between small">
+                      <span>🌡 <strong>${w.current.temp}°F</strong> &middot; 💨 ${w.current.wind} mph</span>
+                      <span class="muted">${esc(w.source || 'Live')}</span>
+                    </div>
+                    <div class="forecast-strip">
+                      ${(w.daily || []).map(d => `
+                        <div class="forecast-day">
+                          <div class="bold">${esc(d.day)}</div>
+                          <div>${d.high}° / ${d.low}°</div>
+                          <div class="muted">${d.rain}"</div>
+                        </div>
+                      `).join('')}
+                    </div>
+                  ` : `
+                    <div class="flex items-center justify-between">
+                      <span class="small muted">Weather not loaded yet.</span>
+                      <button class="btn btn-outline btn-sm no-print" onclick="fetchPastureWeather('${p.id}')">Load</button>
+                    </div>
+                  `}
+                </div>
+              </div>
+            `;
+          }).join('') : `<div class="card"><div class="empty"><div class="big">🌾</div>No pastures added yet.</div></div>`}
+        </div>
+      `;
+    }
+
+    function openPastureModal(id = '') {
+      const p = id ? state.pastures.find(x => x.id === id) : {
+        id: '', name: '', location: '', acreage: '', lat: 33.7475, lon: -116.9719, notes: ''
+      };
+      openModal(`
+        <div class="modal-head"><h3>${p.id ? 'Edit Pasture' : 'Add Pasture'}</h3><button class="modal-close" onclick="closeModal()">×</button></div>
+        <form class="modal-body" onsubmit="savePasture(event, '${p.id}')">
+          <div class="form-grid">
+            <div class="field full"><label>Pasture Name *</label><input class="input" name="name" required value="${esc(p.name)}" placeholder="e.g. North Meadow" /></div>
+            <div class="field"><label>Location (City, State)</label><input class="input" name="location" value="${esc(p.location)}" placeholder="e.g. Hemet, CA" /></div>
+            <div class="field"><label>Acreage</label><input class="input" type="number" step="0.1" name="acreage" value="${esc(p.acreage)}" placeholder="e.g. 320" /></div>
+            <div class="field"><label>Latitude</label><input class="input" type="number" step="any" name="lat" value="${esc(p.lat)}" placeholder="33.7475" /></div>
+            <div class="field"><label>Longitude</label><input class="input" type="number" step="any" name="lon" value="${esc(p.lon)}" placeholder="-116.9719" /></div>
+            <div class="field full"><label>Notes</label><input class="input" name="notes" value="${esc(p.notes)}" placeholder="Forage type, water source, fencing..." /></div>
+          </div>
+          <div class="modal-foot" style="margin:16px -20px -20px;">
+            <button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button>
+            <button type="submit" class="btn btn-primary">${p.id ? 'Save Changes' : 'Add Pasture'}</button>
+          </div>
+        </form>
+      `, true);
+    }
+
+    function savePasture(e, id = '') {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const data = {
+        id: id || uid('pas'),
+        name: (fd.get('name') || '').trim(),
+        location: (fd.get('location') || '').trim(),
+        acreage: Number(fd.get('acreage')) || 0,
+        lat: Number(fd.get('lat')) || 33.7475,
+        lon: Number(fd.get('lon')) || -116.9719,
+        notes: (fd.get('notes') || '').trim()
+      };
+      if (id) {
+        const idx = state.pastures.findIndex(x => x.id === id);
+        if (idx >= 0) state.pastures[idx] = data;
+        showToast('Pasture updated.');
+      } else {
+        state.pastures.push(data);
+        showToast('Pasture added.');
+      }
+      saveState(); closeModal(); render();
+    }
+
+    async function fetchPastureWeather(pastureId) {
+      const p = state.pastures.find(x => x.id === pastureId);
+      if (!p) return;
+      const lat = p.lat || 33.7475;
+      const lon = p.lon || -116.9719;
+      try {
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true&daily=temperature_2m_max,temperature_2m_min,precipitation_sum&temperature_unit=fahrenheit&windspeed_unit=mph&precipitation_unit=inch&timezone=auto&forecast_days=3`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const json = await res.json();
+        const cw = json.current_weather || {};
+        const d = json.daily || {};
+        weatherCache[p.id] = {
+          source: 'Open-Meteo Live',
+          current: { temp: Math.round(cw.temperature || 0), wind: Math.round(cw.windspeed || 0) },
+          daily: (d.time || []).slice(0, 3).map((t, i) => ({
+            day: t.slice(5),
+            high: Math.round((d.temperature_2m_max || [])[i] || 0),
+            low: Math.round((d.temperature_2m_min || [])[i] || 0),
+            rain: Number((d.precipitation_sum || [])[i] || 0).toFixed(2)
+          }))
+        };
+        showToast(`Weather updated for ${p.name}.`);
+      } catch (err) {
+        weatherCache[p.id] = {
+          source: 'Offline fallback',
+          current: { temp: 72, wind: 8 },
+          daily: [
+            { day: 'Day 1', high: 75, low: 52, rain: '0.00' },
+            { day: 'Day 2', high: 77, low: 54, rain: '0.00' },
+            { day: 'Day 3', high: 73, low: 50, rain: '0.05' }
+          ]
+        };
+        showToast(`Offline mode: showing sample weather for ${p.name}.`);
+      }
+      if (currentView === 'pastures' || currentView === 'dashboard') render();
+    }
+
+    async function fetchAllWeather() {
+      for (const p of state.pastures) {
+        await fetchPastureWeather(p.id);
+      }
+    }
+
+    function deleteInlineMedication(recId, animalId, ctx) {
+      const rec = state.healthRecords.find(r => r.id === recId);
+      const label = rec ? rec.treatmentType : 'this medication';
+      confirmDelete(`Remove medication <strong>${esc(label)}</strong> from this animal?`, () => {
+        const targetRec = state.healthRecords.find(r => r.id === recId);
+        if (targetRec) {
+          targetRec.animalIds = (targetRec.animalIds || []).filter(id => id !== animalId);
+          if (!targetRec.animalIds.length) state.healthRecords = state.healthRecords.filter(r => r.id !== recId);
+        }
+        saveState();
+        showToast('Medication removed.');
+        if (ctx === 'animal') openAnimalModal(animalId); else openCalfModal(animalId);
+      }, () => {
+        if (ctx === 'animal') openAnimalModal(animalId); else openCalfModal(animalId);
+      });
+    }
+
+    function renderHealth() {
+      const filtered = state.healthRecords.filter(r => healthFilter === 'All' || r.recordType === healthFilter);
+      return `
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Health Records</h1>
+            <p class="page-sub">Unified vaccination, wormer, and medication logs with booster tracking.</p>
+          </div>
+          <div class="flex gap-2 flex-wrap no-print">
+            <button class="btn btn-outline" onclick="openHealthModal('Medication')">💊 + Log Medication</button>
+            <button class="btn btn-primary" onclick="openHealthModal('Vaccination')">+ Log Treatment</button>
+          </div>
+        </div>
+        <div class="pill-row no-print">
+          ${['All','Vaccination','Wormer','Medication'].map(f => `<button class="pill ${healthFilter===f?'active':''}" onclick="healthFilter='${f}';render()">${f === 'All' ? 'All' : f + 's'}</button>`).join('')}
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Date / Time</th><th>Type</th><th>Product / Medication</th><th>Animals</th><th>Cause / Reason</th><th>Price/hd</th><th>Booster / Notes</th><th class="no-print">Actions</th></tr>
+            </thead>
+            <tbody>
+              ${filtered.length ? filtered.map(r => `
+                <tr>
+                  <td><div>${esc(r.date)}</div><div class="small muted">${esc(r.time || '')}</div></td>
+                  <td><span class="badge ${r.recordType==='Vaccination'?'b-sky':r.recordType==='Medication'?'b-amber':'b-teal'}">${esc(r.recordType)}</span></td>
+                  <td class="bold">${esc(r.treatmentType)}</td>
+                  <td class="small">${r.animalIds.length} animal(s)</td>
+                  <td class="small">${esc(r.cause || '—')}</td>
+                  <td>${fmtMoney(r.price)}</td>
+                  <td class="small">${r.boosterNeeded && r.boosterDate ? `<span class="badge b-amber">${esc(r.boosterDate)}</span> ` : ''}<span class="muted">${esc(r.notes || '')}</span></td>
+                  <td class="no-print">
+                    <div class="flex gap-2">
+                      <button class="btn btn-outline btn-sm" onclick="openHealthModal('${esc(r.recordType)}', '${r.id}')">Edit</button>
+                      <button class="btn btn-danger btn-sm" onclick="deleteHealthRecord('${r.id}')">✕</button>
+                    </div>
+                  </td>
+                </tr>
+              `).join('') : `<tr><td colspan="8"><div class="empty">No health records yet.</div></td></tr>`}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+    function openHealthModal(defaultType = 'Vaccination', id = '') {
+      const existing = id ? state.healthRecords.find(x => x.id === id) : null;
+      const r = existing || {
+        id: '', recordType: defaultType, date: todayStr(), time: '08:00',
+        treatmentType: '', price: '', cause: '',
+        boosterNeeded: false, boosterDate: '', notes: '', animalIds: []
+      };
+      const all = [...state.animals, ...state.calves].sort(sortByTagNumber);
+      openModal(`
+        <div class="modal-head"><h3>${r.id ? 'Edit ' + esc(r.recordType) : 'Log ' + esc(r.recordType) + ' / Treatment'}</h3><button class="modal-close" onclick="closeModal()">×</button></div>
+        <form class="modal-body" onsubmit="saveHealth(event, '${r.id}')">
+          <div class="form-grid mb-3">
+            <div class="field">
+              <label>Record Type</label>
+              <select class="select" name="recordType" onchange="document.getElementById('healthCauseWrap').classList.toggle('hidden', this.value!=='Medication')">
+                <option ${r.recordType==='Vaccination'?'selected':''}>Vaccination</option>
+                <option ${r.recordType==='Wormer'?'selected':''}>Wormer</option>
+                <option ${r.recordType==='Medication'?'selected':''}>Medication</option>
+              </select>
+            </div>
+            <div class="field"><label>Date</label><input class="input" type="date" name="date" value="${esc(r.date || todayStr())}" required /></div>
+            <div class="field"><label>Time</label><input class="input" type="time" name="time" value="${esc(r.time || '')}" /></div>
+            <div class="field"><label>Product / Medication *</label><input class="input" list="medList" name="treatmentType" required value="${esc(r.treatmentType)}" placeholder="e.g. Penicillin / Ivermectin / Vision 7" /></div>
+            <div class="field"><label>Price per Head ($)</label><input class="input" type="number" step="0.01" name="price" value="${esc(r.price !== '' && r.price != null ? r.price : '')}" placeholder="0.00" /></div>
+            <div class="field ${r.recordType==='Medication'?'':'hidden'}" id="healthCauseWrap"><label>Cause / Reason</label><input class="input" name="cause" value="${esc(r.cause || '')}" placeholder="e.g. Foot rot, Pinkeye, Pneumonia, Scours" /></div>
+            <div class="field"><label class="check-row"><input type="checkbox" name="boosterNeeded" ${r.boosterNeeded?'checked':''} /> Booster Needed</label></div>
+            <div class="field"><label>Booster Date</label><input class="input" type="date" name="boosterDate" value="${esc(r.boosterDate || '')}" /></div>
+            <div class="field full"><label>Notes</label><input class="input" name="notes" value="${esc(r.notes || '')}" /></div>
+          </div>
+          <datalist id="medList">${MED_SUGGESTIONS.map(m => `<option value="${m}"></option>`).join('')}</datalist>
+          <div class="small bold mb-2">Select Animals (Breeding Herd &amp; Calves):</div>
+          <div style="max-height:160px;overflow-y:auto;border:1px solid var(--border);border-radius:10px;padding:10px;display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px;">
+            ${all.map(a => `<label class="check-row small"><input type="checkbox" name="animalIds" value="${a.id}" ${(r.animalIds || []).includes(a.id)?'checked':''} /> #${esc(a.earTagNumber)} (${esc(a.sex)})</label>`).join('')}
+          </div>
+          <div class="modal-foot" style="margin:16px -20px -20px;">
+            <button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button>
+            <button type="submit" class="btn btn-primary">${r.id ? 'Save Changes' : 'Save Record'}</button>
+          </div>
+        </form>
+      `);
+    }
+    function saveHealth(e, id = '') {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const ids = fd.getAll('animalIds');
+      if (!ids.length) { showToast('Select at least one animal.', 'error'); return; }
+      const data = {
+        id: id || uid('hr'),
+        recordType: fd.get('recordType'),
+        animalIds: ids,
+        date: fd.get('date'),
+        time: fd.get('time') || '',
+        treatmentType: fd.get('treatmentType'),
+        cause: (fd.get('cause') || '').trim(),
+        price: Number(fd.get('price')) || 0,
+        boosterNeeded: fd.get('boosterNeeded') === 'on',
+        boosterDate: fd.get('boosterDate') || '',
+        notes: fd.get('notes') || ''
+      };
+      if (id) {
+        const idx = state.healthRecords.findIndex(x => x.id === id);
+        if (idx >= 0) state.healthRecords[idx] = data;
+        showToast('Health record updated.');
+      } else {
+        state.healthRecords.unshift(data);
+        showToast('Health record logged.');
+      }
+      saveState(); closeModal(); render();
+    }
+    function deleteHealthRecord(id) {
+      const r = state.healthRecords.find(x => x.id === id);
+      const label = r ? `${r.recordType}: ${r.treatmentType}` : 'this health record';
+      confirmDelete(`Delete <strong>${esc(label)}</strong>? This action cannot be undone.`, () => {
+        state.healthRecords = state.healthRecords.filter(x => x.id !== id);
+        saveState(); render(); showToast('Health record deleted.');
+      });
     }
 
     // ============================================================
@@ -2391,8 +1924,49 @@
       saveState(); closeModal(); render(); showToast('Expense saved.');
     }
     function deleteExpense(id) {
-      state.expenses = state.expenses.filter(x => x.id !== id);
-      saveState(); render(); showToast('Expense removed.');
+      const ex = state.expenses.find(x => x.id === id);
+      const label = ex ? `${ex.description} (${fmtMoney(ex.amount)})` : 'this expense';
+      confirmDelete(`Delete expense <strong>${esc(label)}</strong>? This action cannot be undone.`, () => {
+        state.expenses = state.expenses.filter(x => x.id !== id);
+        saveState(); render(); showToast('Expense removed.');
+      });
+    }
+
+    // ============================================================
+    // MODAL & BACKUP UTILITIES
+    // ============================================================
+    let pendingConfirmAction = null;
+    let pendingCancelAction = null;
+    function confirmDelete(messageHtml, onConfirm, onCancel = null) {
+      pendingConfirmAction = onConfirm;
+      pendingCancelAction = onCancel;
+      openModal(`
+        <div class="modal-head" style="background:#7f1d1d;">
+          <h3>⚠ Confirm Delete</h3>
+          <button class="modal-close" onclick="runCancelDelete()">×</button>
+        </div>
+        <div class="modal-body">
+          <p>${messageHtml}</p>
+          <div class="modal-foot" style="margin:18px -20px -20px;">
+            <button type="button" class="btn btn-outline" onclick="runCancelDelete()">Cancel</button>
+            <button type="button" class="btn btn-danger" style="background:#b91c1c;color:#fff;" onclick="runConfirmDelete()">Yes, Delete</button>
+          </div>
+        </div>
+      `, true);
+    }
+    function runConfirmDelete() {
+      const fn = pendingConfirmAction;
+      pendingConfirmAction = null;
+      pendingCancelAction = null;
+      closeModal();
+      if (typeof fn === 'function') fn();
+    }
+    function runCancelDelete() {
+      const fn = pendingCancelAction;
+      pendingConfirmAction = null;
+      pendingCancelAction = null;
+      closeModal();
+      if (typeof fn === 'function') fn();
     }
 
     // ============================================================
