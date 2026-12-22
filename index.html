@@ -96,8 +96,9 @@
     }
     .bottom-nav button {
       font-family: var(--font-western);
-      background: none; border: 0; color: rgba(244,239,230,0.75); font-size: 10px;
-      display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 6px; cursor: pointer;
+      background: none; border: 0; color: rgba(244,239,230,0.75); font-size: 9.5px;
+      display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 3px; cursor: pointer;
+      min-width: 44px;
     }
     .bottom-nav button.active { color: #FFF; }
     .bottom-nav span.ico { font-size: 17px; }
@@ -199,6 +200,7 @@
     .tag-Orange { background: #E08238; color: #FFF; }
     .tag-Black { background: #222831; color: #FFF; }
     .tag-Pink { background: #EC6B99; color: #FFF; }
+    .tag-Purple { background: #7C5AA6; color: #FFF; }
 
     .row-animal { display: flex; align-items: center; gap: 10px; }
     .thumb {
@@ -277,6 +279,33 @@
     .empty .big { font-size: 32px; margin-bottom: 6px; }
     .hidden { display: none !important; }
 
+    /* Sync Dot & Banners */
+    .sync-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #94A3B8; flex-shrink: 0; }
+    .sync-dot.ok { background: #4ADE80; }
+    .sync-dot.busy { background: #FBBF24; }
+    .sync-dot.err { background: #F87171; }
+    .sync-pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 700; background: #ECE9E2; color: var(--slate); border: 1px solid var(--tan-border); cursor: pointer;
+    }
+    .sync-pill:hover { background: #E4DFD4; }
+    .banner {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 10px 14px; border-radius: 10px; margin-bottom: 14px; font-size: 13px;
+      background: var(--amber-soft); border: 1px solid #EED096; color: #744D0A;
+    }
+    .banner.danger { background: var(--red-soft); border-color: #F2C4BF; color: var(--red); }
+    .banner.ok { background: var(--sage-soft); border-color: #BFD2C2; color: var(--sage); }
+    .code-box {
+      width: 100%; max-height: 220px; overflow: auto; background: #1E293B; color: #E2E8F0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11.5px; line-height: 1.45; padding: 10px 12px; border-radius: 8px; white-space: pre;
+    }
+    .card { transition: box-shadow 0.15s ease, transform 0.15s ease; }
+    .card:hover { box-shadow: 0 4px 14px rgba(34, 43, 51, 0.09); }
+    .star-btn { background: none; border: 0; font-size: 16px; cursor: pointer; line-height: 1; padding: 2px 4px; border-radius: 6px; }
+    .star-btn:hover { background: var(--amber-soft); }
+
     /* Weather Card */
     .weather-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
     .weather-day { background: var(--tan-bg); border: 1px solid var(--tan-border); border-radius: 8px; padding: 6px; text-align: center; font-size: 11.5px; }
@@ -293,6 +322,8 @@
       .content { padding: 14px 12px 92px; }
       .grid-2, .grid-3, .form-grid { grid-template-columns: 1fr; }
       .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .btn { min-height: 38px; }
+      .btn-sm { min-height: 34px; }
       .toast { bottom: 76px; right: 12px; left: 12px; text-align: center; }
     }
     @media print {
@@ -325,7 +356,10 @@
       </nav>
 
       <div class="side-footer">
-        <button class="side-util-btn" onclick="openSheetsModal()">📊 Excel / Sheets</button>
+        <button class="side-util-btn" onclick="openSheetsModal()" style="display:flex;align-items:center;justify-content:space-between;gap:6px">
+          <span>📊 Excel / Sheets</span>
+          <span class="sync-dot" id="sidebarSyncDot" title="Sync status"></span>
+        </button>
         <button class="side-util-btn" onclick="exportJsonBackup()">⬇ Export JSON Backup</button>
         <button class="side-util-btn" onclick="document.getElementById('restoreFileInput').click()">⬆ Restore JSON Backup</button>
         <input type="file" id="restoreFileInput" accept=".json" class="hidden" onchange="handleRestoreFile(event)" />
@@ -342,7 +376,7 @@
           <div class="brand-logo" style="width:32px;height:32px;border-radius:7px" id="mobileLogo"></div>
           <span style="font-size:14px;font-weight:800">SUNRISE CATTLE CO.</span>
         </div>
-        <button class="btn btn-sm" style="background:rgba(255,255,255,0.16);color:#FFF" onclick="openSheetsModal()">📊</button>
+        <button class="btn btn-sm" style="background:rgba(255,255,255,0.16);color:#FFF;gap:6px" onclick="openSheetsModal()"><span class="sync-dot" id="mobileSyncDot"></span>📊</button>
       </header>
 
       <main class="content" id="viewRoot"></main>
@@ -356,6 +390,7 @@
     <button data-view="calves" onclick="go('calves')"><span class="ico">🐮</span>Calves</button>
     <button data-view="pastures" onclick="go('pastures')"><span class="ico">🌤</span>Pastures</button>
     <button data-view="health" onclick="go('health')"><span class="ico">💉</span>Health</button>
+    <button data-view="performers" onclick="go('performers')"><span class="ico">⭐</span>Stars</button>
     <button data-view="expenses" onclick="go('expenses')"><span class="ico">💵</span>Costs</button>
   </nav>
 
@@ -442,13 +477,22 @@
     // CONSTANTS & STATE
     // ============================================================
     const STORAGE_KEY = 'sunrise_cattle_company_v2';
-    const SCHEMA_VERSION = 3;
+    const SHEETS_URL_KEY = 'sunrise_cattle_sheets_url';
+    const SHEETS_META_KEY = 'sunrise_cattle_sheets_meta';
+    const SCHEMA_VERSION = 4;
     const SAFE_ID = /^[A-Za-z0-9_-]{1,64}$/;
-    const TAG_COLORS = ['White', 'Yellow', 'Red', 'Green', 'Blue', 'Orange', 'Black', 'Pink'];
-    const CALF_TAG_COLORS = ['Pink', 'Blue', 'White', 'Yellow', 'Red', 'Green', 'Orange', 'Black'];
+    const TAG_COLORS = ['White', 'Yellow', 'Red', 'Green', 'Blue', 'Orange', 'Black', 'Pink', 'Purple'];
+    const CALF_TAG_COLORS = ['Pink', 'Blue', 'White', 'Yellow', 'Red', 'Green', 'Orange', 'Black', 'Purple'];
+    const TAG_TYPES = ['Large', 'Small', 'EID', 'Lost', 'Button'];
     const COAT_COLORS = ['Black', 'Red', 'White', 'Gray', 'Yellow'];
     const DESCRIPTIONS = ['Solid', 'White Face', 'Mot', 'Star', 'White Belly'];
     const EXPENSE_CATS = ['Day Work', 'Pasture Lease (AUM)', 'Supplement', 'Feed', 'Miscellaneous'];
+    let syncStatus = 'idle'; // idle | busy | ok | err
+    let syncErrorMsg = '';
+    let autoPushTimer = null;
+    let loadCorruptWarn = false;
+    let storageFullWarn = false;
+    let backupBannerDismissed = false;
 
     let state = loadState();
     let currentView = 'dashboard';
@@ -527,22 +571,73 @@
       const p = (state.pastures || []).find(x => x.id === id);
       return p ? p.name : 'Unassigned';
     }
+    function logPastureMovement(fromId, toId, tagsArr, notes = '') {
+      if (!toId || fromId === toId) return;
+      if (!Array.isArray(state.pastureMovements)) state.pastureMovements = [];
+      state.pastureMovements.unshift({
+        id: uid('pm'),
+        date: todayStr(),
+        from: fromId ? getPastureName(fromId) : 'Unassigned',
+        to: getPastureName(toId),
+        count: tagsArr.length,
+        tags: tagsArr.slice(0, 12).join(', ') + (tagsArr.length > 12 ? ` +${tagsArr.length - 12} more` : ''),
+        notes: notes || ''
+      });
+    }
 
-    let saveFailedWarned = false;
-    function saveState() {
+    function saveState(skipAutoSync = false) {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        saveFailedWarned = false;
+        storageFullWarn = false;
+        if (!skipAutoSync) scheduleAutoPush();
         return true;
       } catch (err) {
-        showToast('NOT SAVED: phone storage is full.');
-        if (!saveFailedWarned) {
-          saveFailedWarned = true;
-          alert('⚠ YOUR LAST CHANGE WAS NOT SAVED.\n\nThe phone\'s storage for this app is full (usually from large photos). ' +
-                'Changes will be lost when the page reloads.\n\nTap "Export JSON Backup" now, then remove some photos.');
-        }
+        storageFullWarn = true;
+        showToast('NOT SAVED: device storage is full. Export a JSON backup.');
         return false;
       }
+    }
+
+    function getSheetsUrl() {
+      try { return (localStorage.getItem(SHEETS_URL_KEY) || '').trim(); } catch { return ''; }
+    }
+    function setSheetsUrl(url) {
+      try {
+        const clean = String(url || '').trim();
+        if (clean) localStorage.setItem(SHEETS_URL_KEY, clean);
+        else localStorage.removeItem(SHEETS_URL_KEY);
+      } catch {}
+      updateSyncDots();
+    }
+    function getSheetsMeta() {
+      try { return JSON.parse(localStorage.getItem(SHEETS_META_KEY) || '{}') || {}; } catch { return {}; }
+    }
+    function saveSheetsMeta(patch) {
+      const m = { ...getSheetsMeta(), ...patch };
+      try { localStorage.setItem(SHEETS_META_KEY, JSON.stringify(m)); } catch {}
+      return m;
+    }
+    function updateSyncDots() {
+      const url = getSheetsUrl();
+      let cls = '';
+      let title = 'Google Sheets not connected';
+      if (url) {
+        if (syncStatus === 'busy') { cls = 'busy'; title = 'Syncing with Google Sheets...'; }
+        else if (syncStatus === 'ok') { cls = 'ok'; title = 'Synced with Google Sheets'; }
+        else if (syncStatus === 'err') { cls = 'err'; title = syncErrorMsg || 'Sync error'; }
+        else { cls = 'ok'; title = 'Connected to Google Sheets'; }
+      }
+      ['sidebarSyncDot', 'mobileSyncDot'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) { el.className = 'sync-dot ' + cls; el.title = title; }
+      });
+    }
+    function scheduleAutoPush() {
+      const url = getSheetsUrl();
+      const meta = getSheetsMeta();
+      if (!url || !meta.autoSync) return;
+      clearTimeout(autoPushTimer);
+      autoPushTimer = setTimeout(() => pushToSheets(true), 1200);
     }
 
     function defaultData() {
@@ -638,6 +733,9 @@
           { id: 'e_3', date: '2026-04-10', category: 'Supplement', description: 'Mineral tubs & trace salt blocks', amount: 420, head: 0, months: 0, rate: 0, vendor: 'Valley Feed' },
           { id: 'e_4', date: '2026-04-22', category: 'Feed', description: 'Grass hay bales (2 tons)', amount: 560, head: 0, months: 0, rate: 0, vendor: 'Valley Feed' }
         ],
+        pastureMovements: [
+          { id: 'pm_1', date: '2026-03-01', from: 'North Ridge', to: 'Home Meadow', count: 2, tags: 'White #101, Yellow #208', notes: 'Spring turnout' }
+        ],
         beefSales: []
       };
     }
@@ -653,7 +751,7 @@
       const d = raw && typeof raw === 'object' ? raw : {};
       const arr = k => Array.isArray(d[k]) ? d[k].filter(x => x && typeof x === 'object') : [];
       const out = { schemaVersion: SCHEMA_VERSION, pastures: arr('pastures'), animals: arr('animals'), calves: arr('calves'),
-                    health: arr('health'), expenses: arr('expenses'), beefSales: arr('beefSales') };
+                    health: arr('health'), expenses: arr('expenses'), beefSales: arr('beefSales'), pastureMovements: arr('pastureMovements') };
 
       // Make every id safe to put in the page; remap any unsafe ones and the links that use them
       const remap = {};
@@ -722,6 +820,69 @@
         e.category = str(e.category) || 'Miscellaneous';
       });
 
+      // Support alternate Sunrise Google Sheet field names (e.g. Raw_Backup / Herd / Calves tabs)
+      const findPastureByName = name => {
+        const q = str(name).trim().toLowerCase();
+        if (!q) return '';
+        const found = out.pastures.find(p => str(p.name).trim().toLowerCase() === q);
+        return found ? found.id : '';
+      };
+      out.animals.forEach(a => {
+        if (!a.earTagColor && a.tagColor) a.earTagColor = str(a.tagColor);
+        if (!a.earTagNumber && a.tagNum) a.earTagNumber = str(a.tagNum);
+        if (!a.tagType) a.tagType = str(a.tag_type || 'Large');
+        if (!a.description && a.desc) a.description = str(a.desc);
+        if (!a.appearanceNotes && a.notes) a.appearanceNotes = str(a.notes);
+        if (!a.pastureId && a.pasture) a.pastureId = findPastureByName(a.pasture);
+        if (!a.dateTurnedOut && a.dateIn) a.dateTurnedOut = str(a.dateIn);
+        if (!a.dateRemoved && a.dateOut) a.dateRemoved = str(a.dateOut);
+        if (!a.purchaseDate && a.purchDate) a.purchaseDate = str(a.purchDate);
+        if (!a.purchaseSeller && a.purchSeller) a.purchaseSeller = str(a.purchSeller);
+        if (!a.purchasePrice && a.purchPrice !== undefined) a.purchasePrice = num(a.purchPrice);
+        if (!a.deathLoss && a.death) a.deathLoss = !!a.death;
+        if (!a.deathLossPrice && a.deathPrice !== undefined) a.deathLossPrice = num(a.deathPrice);
+        if (!a.bullRegNumber && a.regNum) a.bullRegNumber = str(a.regNum);
+        if (!a.dateInseminated && a.aiDate) a.dateInseminated = str(a.aiDate);
+        if (!a.aiBullName && a.aiBull) a.aiBullName = str(a.aiBull);
+        if (!a.cleanUpBullDate && a.cleanupDate) a.cleanUpBullDate = str(a.cleanupDate);
+        if (!a.dateBullExposed && a.exposedDate) a.dateBullExposed = str(a.exposedDate);
+        if (!a.predictedDueDate && a.dueDate) a.predictedDueDate = str(a.dueDate);
+        a.bcsBreedingDate = str(a.bcsBreedingDate || '');
+        a.bcsCalvingDate = str(a.bcsCalvingDate || '');
+        if (!a.predictedDueDate && (a.dateInseminated || a.dateBullExposed)) {
+          a.predictedDueDate = addDays(a.dateInseminated || a.dateBullExposed, 283);
+        }
+      });
+      out.calves.forEach(c => {
+        if (!c.earTagColor && c.tagColor) c.earTagColor = str(c.tagColor);
+        if (!c.earTagNumber && c.tagNum) c.earTagNumber = str(c.tagNum);
+        if (!c.tagType) c.tagType = str(c.tag_type || 'Large');
+        if (!c.description && c.desc) c.description = str(c.desc);
+        if (!c.appearanceNotes && c.notes) c.appearanceNotes = str(c.notes);
+        if (!c.birthWeight && c.birthWt !== undefined) c.birthWeight = num(c.birthWt);
+        if (!c.weanWeight && c.weanWt !== undefined) c.weanWeight = num(c.weanWt);
+        c.weanDate = str(c.weanDate || '');
+        if (!c.damId && c.damTag) {
+          const dam = out.animals.find(a => String(a.earTagNumber).trim() === String(c.damTag).trim());
+          if (dam) c.damId = dam.id;
+        }
+        if (c.outcome) {
+          const oc = str(c.outcome).toLowerCase();
+          if (oc === 'sold') c.sold = true;
+          else if (oc === 'salvage') c.salvage = true;
+          else if (oc === 'death' || oc === 'death loss') c.deathLoss = true;
+          else if (oc === 'retained') c.retained = true;
+        }
+      });
+      out.pastureMovements.forEach(m => {
+        fixId(m, 'pm');
+        m.date = str(m.date);
+        m.from = str(m.from || m.fromPasture);
+        m.to = str(m.to || m.toPasture);
+        m.count = num(m.count || m.headCount);
+        m.tags = str(m.tags || m.animalTags);
+        m.notes = str(m.notes);
+      });
       out.beefSales.forEach(b => { b.price = num(b.price); });
       return out;
     }
@@ -742,7 +903,7 @@
         return normalizeState(parsed);
       } catch {
         // Never silently replace real data with sample data
-        alert('Your saved ranch data could not be read. Nothing has been deleted. Please restore your latest JSON backup.');
+        loadCorruptWarn = true;
         return normalizeState({});
       }
     }
@@ -790,8 +951,15 @@
       ['sold', 'salvage', 'deathLoss'].forEach(n => { if (n !== t.name && t.form.elements[n]) t.form.elements[n].checked = false; });
     });
     document.getElementById('confirmYesBtn').addEventListener('click', () => {
-      if (typeof pendingConfirmCb === 'function') pendingConfirmCb();
+      const cb = pendingConfirmCb;
       closeConfirm();
+      if (typeof cb === 'function') cb();
+    });
+    document.addEventListener('keydown', ev => {
+      if (ev.key === 'Escape') {
+        if (document.getElementById('confirmBackdrop').classList.contains('open')) closeConfirm();
+        else if (document.getElementById('modalBackdrop').classList.contains('open')) closeModal();
+      }
     });
 
     function readImageAsDataUrl(input, targetHiddenId, targetPreviewId) {
@@ -869,6 +1037,14 @@
       const salesTotal = state.animals.reduce((s, a) => s + (a.sold ? Number(a.soldPrice)||0 : 0) + (a.salvage ? Number(a.salvagePrice)||0 : 0), 0)
         + state.calves.reduce((s, c) => s + (c.sold ? Number(c.soldPrice)||0 : 0) + (c.salvage ? Number(c.salvagePrice)||0 : 0), 0)
         + beefTotal;
+      const netCash = salesTotal - expenseTotal;
+      const lostTags = activeHerd.filter(a => a.tagType === 'Lost').length + state.calves.filter(c => isCalfActive(c) && c.tagType === 'Lost').length;
+      const lowBcsCount = activeHerd.filter(a => a.sex !== 'Bull' && ((a.bcsBreeding && Number(a.bcsBreeding) <= 4) || (a.bcsCalving && Number(a.bcsCalving) <= 4))).length;
+      const overdueBoosters = state.health.filter(h => h.hasBooster && h.boosterDate && h.boosterDate < todayStr()).length;
+      let lastBackup = ''; try { lastBackup = localStorage.getItem(STORAGE_KEY + '_last_backup') || ''; } catch {}
+      const needsBackupBanner = !backupBannerDismissed && (!lastBackup || lastBackup < addDays(todayStr(), -7));
+      const sheetsConnected = !!getSheetsUrl();
+      const sMeta = getSheetsMeta();
 
       const upcomingDue = activeHerd
         .filter(a => a.sex !== 'Bull' && !a.isDry && a.predictedDueDate)
@@ -887,19 +1063,37 @@
             <h1 class="page-title">Ranch Dashboard</h1>
             <p class="page-sub">Live overview for Sunrise Cattle Company.</p>
           </div>
-          <div class="flex gap-2 flex-wrap no-print">
-            <button class="btn btn-outline" onclick="openSheetsModal()">📊 Excel / Sheets</button>
+          <div class="flex gap-2 flex-wrap items-center no-print">
+            <button class="sync-pill" onclick="openSheetsModal()">
+              <span class="sync-dot ${sheetsConnected ? (syncStatus==='err'?'err':syncStatus==='busy'?'busy':'ok') : ''}"></span>
+              ${sheetsConnected ? (sMeta.lastSynced ? 'Synced ' + esc(sMeta.lastSynced.slice(5,16).replace('T',' ')) : 'Sheets Connected') : 'Connect Sheets'}
+            </button>
             <button class="btn btn-primary" onclick="openAnimalModal()">+ Add Animal</button>
             <button class="btn btn-amber" onclick="openCalfModal()">+ Add Calf</button>
           </div>
         </div>
 
+        ${loadCorruptWarn ? `<div class="banner danger no-print"><span>⚠ Saved browser data could not be read. Nothing was erased. Restore a JSON backup or pull from Google Sheets.</span><button class="btn btn-danger btn-sm" onclick="openSheetsModal()">Open Backup</button></div>` : ''}
+        ${storageFullWarn ? `<div class="banner danger no-print"><span>⚠ Device storage is full — recent changes may not save locally. Export a JSON backup and remove large photos.</span><button class="btn btn-danger btn-sm" onclick="exportJsonBackup()">Export Backup</button></div>` : ''}
+        ${needsBackupBanner ? `<div class="banner no-print"><span>${lastBackup ? `Last JSON backup was <strong>${esc(lastBackup)}</strong>.` : 'No local JSON backup saved yet.'} Save a copy or connect Google Sheets.</span><div class="flex gap-2"><button class="btn btn-outline btn-sm" onclick="exportJsonBackup()">Backup Now</button><button class="btn btn-outline btn-sm" onclick="backupBannerDismissed=true;render()">Dismiss</button></div></div>` : ''}
+
         <div class="grid-4 mb-3">
           <div class="kpi"><div class="kpi-label">Active Herd</div><div class="kpi-val">${activeHerd.length}</div><div class="kpi-sub">${cows} Cows &middot; ${heifers} Heifers &middot; ${bulls} Bulls</div></div>
           <div class="kpi slate"><div class="kpi-label">Active Calves</div><div class="kpi-val">${activeCalves}</div><div class="kpi-sub">${state.calves.filter(c=>c.retained && isCalfActive(c)).length} Retained</div></div>
-          <div class="kpi tan"><div class="kpi-label">Total Sales / Beef</div><div class="kpi-val">${fmtMoney(salesTotal)}</div><div class="kpi-sub">Beef Sales: ${fmtMoney(beefTotal)}</div></div>
-          <div class="kpi red"><div class="kpi-label">Total Expenses</div><div class="kpi-val">${fmtMoney(expenseTotal)}</div><div class="kpi-sub">Incl. health &amp; feed</div></div>
+          <div class="kpi tan"><div class="kpi-label">Sales / Net Cash</div><div class="kpi-val">${fmtMoney(salesTotal)}</div><div class="kpi-sub">Net: <strong style="color:${netCash>=0?'var(--sage)':'var(--red)'}">${fmtMoney(netCash)}</strong> &middot; Beef: ${fmtMoney(beefTotal)}</div></div>
+          <div class="kpi red"><div class="kpi-label">Total Expenses</div><div class="kpi-val">${fmtMoney(expenseTotal)}</div><div class="kpi-sub">${overdueBoosters ? overdueBoosters + ' overdue booster(s)' : 'Incl. health &amp; feed'}</div></div>
         </div>
+
+        ${(lostTags || lowBcsCount || overdueBoosters) ? `
+          <div class="card mb-3" style="padding:12px 16px;background:#FCFAF6">
+            <div class="flex flex-wrap gap-3 items-center small">
+              <strong style="color:var(--slate)">Ranch Attention:</strong>
+              ${lostTags ? `<button class="badge b-amber" style="border:0;cursor:pointer" onclick="herdStatusFilter='Active';go('herd')">⚠ ${lostTags} Lost Tag(s)</button>` : ''}
+              ${lowBcsCount ? `<button class="badge b-red" style="border:0;cursor:pointer" onclick="go('performers')">BCS ≤4: ${lowBcsCount} cow(s)</button>` : ''}
+              ${overdueBoosters ? `<button class="badge b-red" style="border:0;cursor:pointer" onclick="healthFilter='Vaccination';go('health')">💉 ${overdueBoosters} Overdue Booster(s)</button>` : ''}
+            </div>
+          </div>
+        ` : ''}
 
         <div class="grid-2">
           <div class="card">
@@ -1032,7 +1226,8 @@
                     <div class="flex items-center gap-2">
                       <input type="checkbox" class="no-print" ${selectedHerdIds.has(a.id)?'checked':''} onchange="toggleOne('herd','${a.id}',this.checked)" />
                       <span class="tag-chip tag-${esc(a.earTagColor)}">#${esc(a.earTagNumber)}</span>
-                      ${a.favorite ? '<span>⭐</span>' : ''}
+                      ${a.tagType==='Lost' ? '<span class="badge b-red">Lost Tag</span>' : ''}
+                      <button class="star-btn no-print" title="Toggle High Performer star" onclick="toggleFavorite('${a.id}')">${a.favorite ? '⭐' : '☆'}</button>
                     </div>
                     ${statusBadge}
                   </div>
@@ -1091,7 +1286,8 @@
                           <div>
                             <div class="flex items-center gap-2">
                               <span class="tag-chip tag-${esc(a.earTagColor)}">#${esc(a.earTagNumber)}</span>
-                              ${a.favorite ? '<span title="High performer star">⭐</span>' : ''}
+                              ${a.tagType==='Lost' ? '<span class="badge b-red">Lost</span>' : (a.tagType && a.tagType !== 'Large' ? `<span class="badge b-gray">${esc(a.tagType)}</span>` : '')}
+                              <button class="star-btn no-print" title="Toggle High Performer star" onclick="toggleFavorite('${a.id}')">${a.favorite ? '⭐' : '☆'}</button>
                             </div>
                             <div class="small muted">${a.sex==='Bull' && a.bullName ? esc(a.bullName) : esc(a.description || '')} ${calvesCount ? '&middot; ' + calvesCount + ' calf(s)' : ''}</div>
                           </div>
@@ -1130,14 +1326,14 @@
 
     function openAnimalModal(id) {
       const a = id ? state.animals.find(x => x.id === id) : {
-        id: '', earTagColor: 'White', earTagNumber: '', sex: 'Cow', color: 'Black', description: 'Solid',
+        id: '', earTagColor: 'White', earTagNumber: '', tagType: 'Large', sex: 'Cow', color: 'Black', description: 'Solid',
         appearanceNotes: '', photo: '', purchaseDate: '', purchaseSeller: '', purchasePrice: '',
         salvage: false, salvagePrice: '', deathLoss: false, deathLossPrice: '', sold: false, soldPrice: '',
         saleDate: '', isDry: false, pastureId: state.pastures[0]?.id || '', dateTurnedOut: '', dateRemoved: '',
         bullName: '', bullBirthDate: '', bullRegNumber: '', bullRegPhoto: '',
         useAI: false, aiHormones: [], dateInseminated: '', aiBullName: '', cleanUpBullDate: '',
         dateBullExposed: '', bullExposedName: '', bullPulledDate: '', predictedDueDate: '', extendedDueDate: '',
-        bcsBreeding: '', bcsCalving: '', calvingDifficulties: '', nursingDifficulties: '', favorite: false
+        bcsBreeding: '', bcsBreedingDate: '', bcsCalving: '', bcsCalvingDate: '', calvingDifficulties: '', nursingDifficulties: '', favorite: false
       };
       const hormones = Array.isArray(a.aiHormones) ? a.aiHormones : [];
       const linkedCalves = a.id ? state.calves.filter(c => c.damId === a.id) : [];
@@ -1163,6 +1359,10 @@
                   <select class="select" name="earTagColor">${TAG_COLORS.map(t => `<option ${a.earTagColor===t?'selected':''}>${t}</option>`).join('')}</select>
                 </div>
                 <div class="field"><label>Ear Tag Number *</label><input class="input" required name="earTagNumber" value="${esc(a.earTagNumber)}" /></div>
+                <div class="field">
+                  <label>Tag Type</label>
+                  <select class="select" name="tagType">${TAG_TYPES.map(t => `<option ${((a.tagType||'Large')===t)?'selected':''}>${t}</option>`).join('')}</select>
+                </div>
                 <div class="field">
                   <label>Sex</label>
                   <select class="select" name="sex" id="animalSexSel" onchange="toggleAnimalSexFields(this.value)">
@@ -1258,6 +1458,7 @@
                     ${[1,2,3,4,5,6,7,8,9].map(n => `<option value="${n}" ${String(a.bcsBreeding)===String(n)?'selected':''}>${n}</option>`).join('')}
                   </select>
                 </div>
+                <div class="field"><label>BCS Breeding Date</label><input class="input" type="date" name="bcsBreedingDate" value="${esc(a.bcsBreedingDate || '')}" /></div>
                 <div class="field">
                   <label>Body Score (BCS) at Calving</label>
                   <select class="select" name="bcsCalving">
@@ -1265,6 +1466,7 @@
                     ${[1,2,3,4,5,6,7,8,9].map(n => `<option value="${n}" ${String(a.bcsCalving)===String(n)?'selected':''}>${n}</option>`).join('')}
                   </select>
                 </div>
+                <div class="field"><label>BCS Calving Date</label><input class="input" type="date" name="bcsCalvingDate" value="${esc(a.bcsCalvingDate || '')}" /></div>
                 <div class="field"><label>Calving Difficulties</label><input class="input" name="calvingDifficulties" value="${esc(a.calvingDifficulties)}" /></div>
                 <div class="field"><label>Nursing Difficulties</label><input class="input" name="nursingDifficulties" value="${esc(a.nursingDifficulties)}" /></div>
               </div>
@@ -1372,6 +1574,7 @@
         id: id || uid('a'),
         earTagColor: fd.get('earTagColor') || 'White',
         earTagNumber: String(fd.get('earTagNumber') || '').trim(),
+        tagType: fd.get('tagType') || 'Large',
         sex: fd.get('sex') || 'Cow',
         color: fd.get('color') || 'Black',
         description: fd.get('description') || 'Solid',
@@ -1406,36 +1609,43 @@
         predictedDueDate: fd.get('predictedDueDate') || '',
         extendedDueDate: fd.get('extendedDueDate') || '',
         bcsBreeding: fd.get('bcsBreeding') || '',
+        bcsBreedingDate: fd.get('bcsBreedingDate') || '',
         bcsCalving: fd.get('bcsCalving') || '',
+        bcsCalvingDate: fd.get('bcsCalvingDate') || '',
         calvingDifficulties: fd.get('calvingDifficulties') || '',
         nursingDifficulties: fd.get('nursingDifficulties') || '',
         favorite: id ? (state.animals.find(x => x.id === id)?.favorite || false) : false
       };
 
+      const commitSave = () => {
+        const prev = id ? state.animals.find(x => x.id === id) : null;
+        if (prev && prev.pastureId !== obj.pastureId && obj.pastureId) {
+          logPastureMovement(prev.pastureId, obj.pastureId, [tagLabel(obj)], 'Updated animal record');
+        }
+        if (id) {
+          const idx = state.animals.findIndex(x => x.id === id);
+          if (idx >= 0) state.animals[idx] = obj;
+        } else {
+          state.animals.push(obj);
+        }
+        if (obj.pastureId) {
+          state.calves.forEach(c => {
+            if (c.damId === obj.id && isCalfActive(c)) c.pastureId = obj.pastureId;
+          });
+        }
+        saveState();
+        closeModal();
+        render();
+        showToast(id ? `Updated #${obj.earTagNumber}` : `Added #${obj.earTagNumber}`);
+      };
+
       const dupA = state.animals.find(x => x.id !== obj.id && !x.sold && !x.salvage && !x.deathLoss &&
         x.earTagColor === obj.earTagColor && String(x.earTagNumber).trim() === obj.earTagNumber);
-      if (dupA && !confirm(`Another active animal already has tag ${obj.earTagColor} #${obj.earTagNumber}. Save anyway?`)) return;
-
-      if (id) {
-        const idx = state.animals.findIndex(x => x.id === id);
-        if (idx >= 0) state.animals[idx] = obj;
-      } else {
-        state.animals.push(obj);
+      if (dupA) {
+        confirmDelete(`Another active animal already has tag ${obj.earTagColor} #${obj.earTagNumber}. Save anyway?`, commitSave, 'Save Anyway', '⚠ Duplicate Tag');
+        return;
       }
-
-      // Move active calves with their dam automatically
-      if (obj.pastureId) {
-        state.calves.forEach(c => {
-          if (c.damId === obj.id && isCalfActive(c)) {
-            c.pastureId = obj.pastureId;
-          }
-        });
-      }
-
-      saveState();
-      closeModal();
-      render();
-      showToast(id ? `Updated #${obj.earTagNumber}` : `Added #${obj.earTagNumber}`);
+      commitSave();
     }
 
     function deleteAnimal(id) {
@@ -1485,6 +1695,7 @@
           <div class="flex gap-2 flex-wrap no-print">
             <button class="btn ${calfViewMode==='list'?'btn-sky':'btn-outline'} btn-sm" onclick="calfViewMode='list';render()">☰ List</button>
             <button class="btn ${calfViewMode==='grid'?'btn-sky':'btn-outline'} btn-sm" onclick="calfViewMode='grid';render()">⊞ Grid</button>
+            <button class="btn btn-sky" onclick="openBeefSaleModal()">+ Add Beef Sale</button>
             <button class="btn btn-amber" onclick="openCalfModal()">+ Add Calf</button>
           </div>
         </div>
@@ -1609,7 +1820,7 @@
                     <td class="small">${esc(b.sex)}</td>
                     <td class="bold">${fmtMoney(b.price)}</td>
                     <td class="small muted">${esc(b.notes || '')}</td>
-                    <td class="no-print"><button class="btn btn-danger btn-sm" onclick="deleteBeefSale('${b.id}')">✕</button></td>
+                    <td class="no-print"><div class="flex gap-2"><button class="btn btn-outline btn-sm" onclick="openBeefSaleModal('${b.id}')">Edit</button><button class="btn btn-danger btn-sm" onclick="deleteBeefSale('${b.id}')">✕</button></div></td>
                   </tr>
                 `).join('') : `<tr><td colspan="6"><div class="empty"><div class="big">🥩</div>No beef sales yet.</div></td></tr>`}
               </tbody>
@@ -1622,9 +1833,9 @@
     function openCalfModal(id, defaultDamId = '') {
       const defaultDam = defaultDamId ? state.animals.find(a => a.id === defaultDamId) : null;
       const c = id ? state.calves.find(x => x.id === id) : {
-        id: '', damId: defaultDamId || '', earTagColor: 'Pink', earTagNumber: '',
+        id: '', damId: defaultDamId || '', earTagColor: 'Pink', earTagNumber: '', tagType: 'Large',
         sex: 'Heifer', color: 'Black', description: 'Solid', appearanceNotes: '', photo: '',
-        birthDate: todayStr(), birthWeight: '', weanWeight: '',
+        birthDate: todayStr(), birthWeight: '', weanDate: '', weanWeight: '',
         salvage: false, salvagePrice: '', deathLoss: false, deathLossPrice: '',
         sold: false, soldPrice: '', saleDate: '', retained: false, movedToBeefSales: false, beefSalePrice: '',
         pastureId: (defaultDam && defaultDam.pastureId) ? defaultDam.pastureId : (state.pastures[0]?.id || '')
@@ -1667,6 +1878,10 @@
                 </div>
                 <div class="field"><label>Ear Tag Number *</label><input class="input" required name="earTagNumber" value="${esc(c.earTagNumber)}" /></div>
                 <div class="field">
+                  <label>Tag Type</label>
+                  <select class="select" name="tagType">${TAG_TYPES.map(t => `<option ${((c.tagType||'Large')===t)?'selected':''}>${t}</option>`).join('')}</select>
+                </div>
+                <div class="field">
                   <label>Sex</label>
                   <select class="select" name="sex">
                     <option ${c.sex==='Heifer'?'selected':''}>Heifer</option>
@@ -1685,6 +1900,7 @@
                 <div class="field"><label>Appearance Notes</label><input class="input" name="appearanceNotes" value="${esc(c.appearanceNotes)}" /></div>
                 <div class="field"><label>Birth Date</label><input class="input" type="date" name="birthDate" value="${esc(c.birthDate)}" /></div>
                 <div class="field"><label>Birth Weight (lb)</label><input class="input" type="number" name="birthWeight" value="${esc(c.birthWeight)}" /></div>
+                <div class="field"><label>Wean Date</label><input class="input" type="date" name="weanDate" value="${esc(c.weanDate || '')}" /></div>
                 <div class="field"><label>Wean Weight (lb)</label><input class="input" type="number" name="weanWeight" value="${esc(c.weanWeight)}" /></div>
               </div>
             </div>
@@ -1765,6 +1981,7 @@
         pastureId: fd.get('pastureId') || '',
         earTagColor: fd.get('earTagColor') || 'Pink',
         earTagNumber: String(fd.get('earTagNumber') || '').trim(),
+        tagType: fd.get('tagType') || 'Large',
         sex: fd.get('sex') || 'Heifer',
         color: fd.get('color') || 'Black',
         description: fd.get('description') || 'Solid',
@@ -1772,6 +1989,7 @@
         photo: fd.get('photo') || '',
         birthDate: fd.get('birthDate') || '',
         birthWeight: Number(fd.get('birthWeight')) || 0,
+        weanDate: fd.get('weanDate') || '',
         weanWeight: Number(fd.get('weanWeight')) || 0,
         salvage: fd.get('salvage') === 'on' && fd.get('sold') !== 'on',
         salvagePrice: Number(fd.get('salvagePrice')) || 0,
@@ -1785,20 +2003,25 @@
         promotedToHerd: id ? (state.calves.find(x => x.id === id)?.promotedToHerd || false) : false,
         beefSalePrice: Number(fd.get('beefSalePrice')) || 0
       };
+      const commitCalf = () => {
+        if (id) {
+          const idx = state.calves.findIndex(x => x.id === id);
+          if (idx >= 0) state.calves[idx] = obj;
+        } else {
+          state.calves.push(obj);
+        }
+        saveState();
+        closeModal();
+        render();
+        showToast(id ? `Updated calf #${obj.earTagNumber}` : `Added calf #${obj.earTagNumber}`);
+      };
       const dupC = state.calves.find(x => x.id !== obj.id && isCalfActive(x) &&
         x.earTagColor === obj.earTagColor && String(x.earTagNumber).trim() === obj.earTagNumber);
-      if (dupC && obj.earTagNumber && !confirm(`Another active calf already has tag ${obj.earTagColor} #${obj.earTagNumber}. Save anyway?`)) return;
-
-      if (id) {
-        const idx = state.calves.findIndex(x => x.id === id);
-        if (idx >= 0) state.calves[idx] = obj;
-      } else {
-        state.calves.push(obj);
+      if (dupC && obj.earTagNumber) {
+        confirmDelete(`Another active calf already has tag ${obj.earTagColor} #${obj.earTagNumber}. Save anyway?`, commitCalf, 'Save Anyway', '⚠ Duplicate Tag');
+        return;
       }
-      saveState();
-      closeModal();
-      render();
-      showToast(id ? `Updated calf #${obj.earTagNumber}` : `Added calf #${obj.earTagNumber}`);
+      commitCalf();
     }
 
     function deleteCalf(id) {
@@ -1851,6 +2074,47 @@
       closeModal();
       render();
       showToast(`Moved #${c.earTagNumber} to Beef Sales.`);
+    }
+
+    function openBeefSaleModal(id = '') {
+      const b = id ? state.beefSales.find(x => x.id === id) : { id: '', date: todayStr(), earTagColor: 'White', earTagNumber: '', sex: 'Steer', price: '', notes: '' };
+      if (!b) return;
+      openModal(b.id ? `Edit Beef Sale #${b.earTagNumber}` : 'Add Beef Sale', `
+        <form onsubmit="saveBeefSale(event, '${b.id}')">
+          <div class="modal-body">
+            <div class="form-grid">
+              <div class="field"><label>Sale Date</label><input class="input" type="date" name="date" value="${esc(b.date)}" /></div>
+              <div class="field"><label>Tag Color</label><select class="select" name="earTagColor">${TAG_COLORS.map(t => `<option ${b.earTagColor===t?'selected':''}>${t}</option>`).join('')}</select></div>
+              <div class="field"><label>Tag Number *</label><input class="input" required name="earTagNumber" value="${esc(b.earTagNumber)}" /></div>
+              <div class="field"><label>Sex / Cut</label><select class="select" name="sex"><option ${b.sex==='Steer'?'selected':''}>Steer</option><option ${b.sex==='Heifer'?'selected':''}>Heifer</option><option ${b.sex==='Cow'?'selected':''}>Cow</option><option ${b.sex==='Bull'?'selected':''}>Bull</option><option ${b.sex==='Box / Retail'?'selected':''}>Box / Retail</option></select></div>
+              <div class="field"><label>Sale Price ($) *</label><input class="input" type="number" step="0.01" required name="price" value="${esc(b.price)}" /></div>
+              <div class="field"><label>Notes / Buyer</label><input class="input" name="notes" placeholder="Direct whole beef, Ramona pickup..." value="${esc(b.notes || '')}" /></div>
+            </div>
+          </div>
+          <div class="modal-foot">
+            <button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button>
+            <button type="submit" class="btn btn-primary">Save Beef Sale</button>
+          </div>
+        </form>
+      `);
+    }
+    function saveBeefSale(e, id) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const obj = {
+        id: id || uid('bs'), date: fd.get('date') || todayStr(),
+        earTagColor: fd.get('earTagColor') || 'White', earTagNumber: String(fd.get('earTagNumber') || '').trim(),
+        sex: fd.get('sex') || 'Steer', price: Number(fd.get('price')) || 0, notes: fd.get('notes') || ''
+      };
+      if (id) {
+        const idx = state.beefSales.findIndex(x => x.id === id);
+        if (idx >= 0) state.beefSales[idx] = obj;
+      } else state.beefSales.unshift(obj);
+      saveState();
+      closeModal();
+      calfTab = 'beef';
+      render();
+      showToast('Beef sale saved.');
     }
 
     function deleteBeefSale(id) {
@@ -2006,7 +2270,11 @@
       if (tab === 'pasture') {
         const pid = fd.get('pastureId');
         const dt = fd.get('dateTurnedOut');
+        const fromCounts = {};
         selected.forEach(item => {
+          const old = item.pastureId || '';
+          fromCounts[old] = fromCounts[old] || [];
+          fromCounts[old].push(tagLabel(item));
           item.pastureId = pid;
           if (target === 'herd' && dt) item.dateTurnedOut = dt;
           if (target === 'herd') {
@@ -2014,6 +2282,9 @@
               if (c.damId === item.id && isCalfActive(c)) c.pastureId = pid;
             });
           }
+        });
+        Object.entries(fromCounts).forEach(([fromId, tags]) => {
+          logPastureMovement(fromId, pid, tags, 'Batch move');
         });
         msg = `Moved ${count} animal(s) to ${getPastureName(pid)}.`;
       } else if (tab === 'vaccine') {
@@ -2133,7 +2404,38 @@
             `;
           }).join('')}
         </div>
+
+        <div class="card mt-3">
+          <div class="section-title">Recent Pasture Movements (${(state.pastureMovements||[]).length})</div>
+          ${(state.pastureMovements||[]).length ? `
+            <div class="table-wrap" style="box-shadow:none;border:0">
+              <table>
+                <thead><tr><th>Date</th><th>From → To</th><th>Count</th><th>Tags</th><th>Notes</th><th class="no-print"></th></tr></thead>
+                <tbody>
+                  ${state.pastureMovements.slice(0, 20).map(m => `
+                    <tr>
+                      <td class="small">${esc(m.date)}</td>
+                      <td class="small bold">${esc(m.from || '—')} → ${esc(m.to || '—')}</td>
+                      <td class="small">${num(m.count)}</td>
+                      <td class="small muted">${esc(m.tags || '—')}</td>
+                      <td class="small muted">${esc(m.notes || '')}</td>
+                      <td class="no-print"><button class="btn btn-danger btn-sm" onclick="deleteMovement('${m.id}')">✕</button></td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          ` : `<div class="small muted">No movements logged yet. Moving an animal or using Batch Move records history here automatically.</div>`}
+        </div>
       `;
+    }
+    function deleteMovement(id) {
+      confirmDelete('Delete this movement history entry?', () => {
+        state.pastureMovements = (state.pastureMovements || []).filter(m => m.id !== id);
+        saveState();
+        render();
+        showToast('Movement removed.');
+      });
     }
 
     function openPastureModal(id) {
@@ -2395,9 +2697,17 @@
     function renderPerformers() {
       const cows = state.animals.filter(a => a.sex !== 'Bull').map(a => {
         const calves = state.calves.filter(c => c.damId === a.id);
+        const births = calves.filter(c => c.birthWeight > 0).map(c => c.birthWeight);
         const weans = calves.filter(c => c.weanWeight > 0).map(c => c.weanWeight);
+        const adgs = calves.map(c => {
+          if (!c.birthDate || !c.weanDate || !(c.weanWeight > 0) || !(c.birthWeight > 0)) return 0;
+          const days = Math.round((new Date(c.weanDate + 'T12:00:00') - new Date(c.birthDate + 'T12:00:00')) / 86400000);
+          return days > 0 ? (c.weanWeight - c.birthWeight) / days : 0;
+        }).filter(x => x > 0);
+        const avgBirth = births.length ? Math.round(births.reduce((s, n) => s + n, 0) / births.length) : 0;
         const avgWean = weans.length ? Math.round(weans.reduce((s, n) => s + n, 0) / weans.length) : 0;
-        return { ...a, calfCount: calves.length, avgWean };
+        const avgAdg = adgs.length ? (adgs.reduce((s, n) => s + n, 0) / adgs.length).toFixed(2) : '';
+        return { ...a, calfCount: calves.length, avgBirth, avgWean, avgAdg };
       }).sort((a, b) => (b.favorite - a.favorite) || (b.avgWean - a.avgWean));
 
       return `
@@ -2409,18 +2719,21 @@
         </div>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>Star</th><th>Tag</th><th>BCS (B / C)</th><th>Offspring</th><th>Avg Wean Wt</th><th>Pasture</th></tr></thead>
+            <thead><tr><th>Star</th><th>Tag</th><th>BCS (B / C)</th><th>Offspring</th><th>Avg Birth / Wean</th><th>Avg ADG</th><th>Pasture</th></tr></thead>
             <tbody>
-              ${cows.map(a => `
+              ${cows.length ? cows.map(a => {
+                const lowBcs = (a.bcsBreeding && Number(a.bcsBreeding) <= 4) || (a.bcsCalving && Number(a.bcsCalving) <= 4);
+                return `
                 <tr>
                   <td><button class="btn btn-sm ${a.favorite?'btn-amber':'btn-outline'}" onclick="toggleFavorite('${a.id}')">${a.favorite?'⭐':'☆'}</button></td>
                   <td><span class="tag-chip tag-${esc(a.earTagColor)}">#${esc(a.earTagNumber)}</span></td>
-                  <td><span class="badge b-teal">B:${esc(a.bcsBreeding||'—')} / C:${esc(a.bcsCalving||'—')}</span></td>
+                  <td><span class="badge ${lowBcs?'b-red':'b-teal'}">B:${esc(a.bcsBreeding||'—')} / C:${esc(a.bcsCalving||'—')}</span></td>
                   <td class="small">${a.calfCount}</td>
-                  <td class="bold">${a.avgWean ? a.avgWean + ' lb' : '—'}</td>
+                  <td class="small">${a.avgBirth ? a.avgBirth + ' lb' : '—'} / <strong>${a.avgWean ? a.avgWean + ' lb' : '—'}</strong></td>
+                  <td class="small bold">${a.avgAdg ? a.avgAdg + ' lb/d' : '—'}</td>
                   <td class="small">${esc(getPastureName(a.pastureId))}</td>
                 </tr>
-              `).join('')}
+              `; }).join('') : `<tr><td colspan="7"><div class="empty"><div class="big">⭐</div>No cows or heifers yet.</div></td></tr>`}
             </tbody>
           </table>
         </div>
@@ -2471,7 +2784,7 @@
                   <td class="small bold">${esc(e.description)}</td>
                   <td class="small muted">${esc(e.vendor || '—')}</td>
                   <td class="bold">${fmtMoney(e.amount)}</td>
-                  <td class="no-print"><button class="btn btn-danger btn-sm" onclick="deleteExpense('${e.id}')">✕</button></td>
+                  <td class="no-print"><div class="flex gap-2"><button class="btn btn-outline btn-sm" onclick="openExpenseModal('${e.id}')">Edit</button><button class="btn btn-danger btn-sm" onclick="deleteExpense('${e.id}')">✕</button></div></td>
                 </tr>
               `).join('') : `<tr><td colspan="6"><div class="empty"><div class="big">💵</div>No expenses recorded.</div></td></tr>`}
             </tbody>
@@ -2480,16 +2793,27 @@
       `;
     }
 
-    function openExpenseModal() {
-      openModal('Add Expense', `
-        <form onsubmit="saveExpense(event)">
+    function openExpenseModal(id = '') {
+      const ex = id ? state.expenses.find(x => x.id === id) : { id: '', date: todayStr(), category: 'Day Work', description: '', vendor: '', amount: '', head: '', months: '', rate: '' };
+      if (!ex) return;
+      const isAum = ex.category === 'Pasture Lease (AUM)';
+      openModal(ex.id ? 'Edit Expense' : 'Add Expense', `
+        <form onsubmit="saveExpense(event, '${ex.id}')">
           <div class="modal-body">
             <div class="form-grid">
-              <div class="field"><label>Date</label><input class="input" type="date" name="date" value="${todayStr()}" /></div>
-              <div class="field"><label>Category</label><select class="select" name="category">${EXPENSE_CATS.map(c => `<option>${c}</option>`).join('')}</select></div>
-              <div class="field full"><label>Description *</label><input class="input" required name="description" /></div>
-              <div class="field"><label>Vendor / Payee</label><input class="input" name="vendor" /></div>
-              <div class="field"><label>Amount ($) *</label><input class="input" type="number" step="0.01" required name="amount" /></div>
+              <div class="field"><label>Date</label><input class="input" type="date" name="date" value="${esc(ex.date)}" /></div>
+              <div class="field"><label>Category</label><select class="select" name="category" onchange="toggleAumBox(this.value)">${EXPENSE_CATS.map(c => `<option ${ex.category===c?'selected':''}>${c}</option>`).join('')}</select></div>
+              <div class="field full ${isAum?'':'hidden'}" id="aumCalcBox" style="background:#FCFAF6;border:1px solid var(--tan-border);border-radius:8px;padding:10px">
+                <div class="small bold mb-2" style="color:var(--slate)">Pasture Lease (AUM) Calculator</div>
+                <div class="grid-3">
+                  <div class="field"><label>Head</label><input class="input" type="number" step="1" name="head" id="aumHead" value="${esc(ex.head || '')}" oninput="recalcAum()" /></div>
+                  <div class="field"><label>Months</label><input class="input" type="number" step="0.5" name="months" id="aumMonths" value="${esc(ex.months || '')}" oninput="recalcAum()" /></div>
+                  <div class="field"><label>Rate ($/AUM)</label><input class="input" type="number" step="0.01" name="rate" id="aumRate" value="${esc(ex.rate || '')}" oninput="recalcAum()" /></div>
+                </div>
+              </div>
+              <div class="field full"><label>Description *</label><input class="input" required name="description" value="${esc(ex.description)}" /></div>
+              <div class="field"><label>Vendor / Payee</label><input class="input" name="vendor" value="${esc(ex.vendor || '')}" /></div>
+              <div class="field"><label>Amount ($) *</label><input class="input" type="number" step="0.01" required name="amount" id="expAmountInput" value="${esc(ex.amount)}" /></div>
             </div>
           </div>
           <div class="modal-foot">
@@ -2499,18 +2823,37 @@
         </form>
       `);
     }
+    function toggleAumBox(cat) {
+      const box = document.getElementById('aumCalcBox');
+      if (box) box.classList.toggle('hidden', cat !== 'Pasture Lease (AUM)');
+    }
+    function recalcAum() {
+      const h = Number(document.getElementById('aumHead')?.value) || 0;
+      const m = Number(document.getElementById('aumMonths')?.value) || 0;
+      const r = Number(document.getElementById('aumRate')?.value) || 0;
+      if (h > 0 && m > 0 && r > 0) {
+        const amt = document.getElementById('expAmountInput');
+        if (amt) amt.value = (h * m * r).toFixed(2);
+      }
+    }
 
-    function saveExpense(e) {
+    function saveExpense(e, id = '') {
       e.preventDefault();
       const fd = new FormData(e.target);
-      state.expenses.push({
-        id: uid('e'), date: fd.get('date') || todayStr(), category: fd.get('category'),
-        description: fd.get('description'), vendor: fd.get('vendor') || '', amount: Number(fd.get('amount')) || 0
-      });
+      const obj = {
+        id: id || uid('e'), date: fd.get('date') || todayStr(), category: fd.get('category'),
+        description: fd.get('description'), vendor: fd.get('vendor') || '',
+        amount: Number(fd.get('amount')) || 0,
+        head: Number(fd.get('head')) || 0, months: Number(fd.get('months')) || 0, rate: Number(fd.get('rate')) || 0
+      };
+      if (id) {
+        const idx = state.expenses.findIndex(x => x.id === id);
+        if (idx >= 0) state.expenses[idx] = obj;
+      } else state.expenses.push(obj);
       saveState();
       closeModal();
       render();
-      showToast('Expense saved.');
+      showToast(id ? 'Expense updated.' : 'Expense saved.');
     }
 
     function deleteExpense(id) {
@@ -2528,11 +2871,14 @@
     function exportJsonBackup() {
       try { localStorage.setItem(STORAGE_KEY + '_last_backup', todayStr()); } catch {}
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
+      a.href = url;
       a.download = `sunrise-cattle-backup-${todayStr()}.json`;
       a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
       showToast('Backup exported.');
+      render();
     }
 
     function handleRestoreFile(e) {
@@ -2561,46 +2907,279 @@
     }
 
     function confirmResetDemo() {
-      const typed = prompt('This ERASES every animal, calf, health record and expense and loads 5 made-up sample animals.\n\nA backup of your current data will download first.\n\nType RESET to continue:');
-      if (String(typed || '').trim().toUpperCase() !== 'RESET') { showToast('Reset cancelled. Nothing was changed.'); return; }
+      openModal('↺ Erase & Load Sample Data', `
+        <div class="modal-body">
+          <div class="banner danger"><span>This erases every animal, calf, health record, movement, and expense on this device and loads sample data. A JSON backup will download first.</span></div>
+          <div class="field">
+            <label>Type <strong>RESET</strong> to confirm</label>
+            <input class="input" id="resetConfirmInput" placeholder="RESET" autocomplete="off" />
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button>
+          <button type="button" class="btn btn-danger" onclick="executeResetDemo()">Erase &amp; Load Sample Data</button>
+        </div>
+      `);
+    }
+    function executeResetDemo() {
+      const val = String(document.getElementById('resetConfirmInput')?.value || '').trim().toUpperCase();
+      if (val !== 'RESET') { showToast('Type RESET exactly to continue.'); return; }
       exportJsonBackup();
-      {
-        state = normalizeState(defaultData());
-        selectedHerdIds.clear();
-        selectedCalfIds.clear();
-        saveState();
-        render();
-        showToast('Sample data loaded. Your backup was downloaded.');
+      state = normalizeState(defaultData());
+      selectedHerdIds.clear();
+      selectedCalfIds.clear();
+      saveState(true);
+      closeModal();
+      render();
+      showToast('Sample data loaded. Backup downloaded.');
+    }
+
+    const APPS_SCRIPT_CODE = `// Sunrise Cattle Co. — Single-Source-of-Truth Google Apps Script
+// Deploy as: Web app | Execute as: Me | Who has access: Anyone
+// When updating this script later, click Deploy -> Manage deployments -> Edit -> New version.
+
+const SHEET_DATA = 'Data';
+const CHUNK_SIZE = 45000;
+
+function doGet() {
+  const payload = readCanonicalJson_();
+  return ContentService
+    .createTextOutput(JSON.stringify(payload))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  try {
+    const raw = e && e.postData && e.postData.contents ? e.postData.contents : '{}';
+    const data = JSON.parse(raw);
+    if (!data || !Array.isArray(data.animals)) {
+      return jsonOut_({ ok: false, error: 'Missing animals array in payload' });
+    }
+    writeCanonicalJson_(data);
+    rebuildReadableTabs_(data);
+    return jsonOut_({ ok: true, lastSynced: new Date().toISOString() });
+  } catch (err) {
+    return jsonOut_({ ok: false, error: String(err) });
+  }
+}
+
+function jsonOut_(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function readCanonicalJson_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sh = ss.getSheetByName(SHEET_DATA);
+  if (!sh) return { ok: true, empty: true, animals: [], calves: [], pastures: [], health: [], expenses: [], beefSales: [], pastureMovements: [] };
+  const lastRow = sh.getLastRow();
+  if (lastRow < 2) return { ok: true, empty: true, animals: [], calves: [], pastures: [], health: [], expenses: [], beefSales: [], pastureMovements: [] };
+  const chunks = sh.getRange(2, 2, lastRow - 1, 1).getValues().map(r => r[0] || '').join('');
+  try { return JSON.parse(chunks); } catch (e) { return { ok: false, error: 'Corrupt Data tab JSON: ' + e }; }
+}
+
+function writeCanonicalJson_(data) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName(SHEET_DATA) || ss.insertSheet(SHEET_DATA);
+  sh.clearContents();
+  const now = new Date().toISOString();
+  const str = JSON.stringify(data);
+  const rows = [['Last Synced', 'JSON Chunk']];
+  for (let i = 0; i < str.length; i += CHUNK_SIZE) {
+    rows.push([i === 0 ? now : '', str.slice(i, i + CHUNK_SIZE)]);
+  }
+  sh.getRange(1, 1, rows.length, 2).setValues(rows);
+}
+
+function writeTable_(ss, name, headers, rows) {
+  let sh = ss.getSheetByName(name) || ss.insertSheet(name);
+  sh.clearContents();
+  sh.getRange(1, 1, 1, headers.length).setValues([headers]).setFontWeight('bold');
+  if (rows.length) {
+    // Keep exact column alignment — empty strings stay in place, no shifting
+    const safeRows = rows.map(r => headers.map((_, idx) => r[idx] === undefined || r[idx] === null ? '' : r[idx]));
+    sh.getRange(2, 1, safeRows.length, headers.length).setValues(safeRows);
+  }
+}
+
+function rebuildReadableTabs_(d) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const pMap = {};
+  (d.pastures || []).forEach(p => { pMap[p.id] = p.name || ''; });
+
+  writeTable_(ss, 'Herd',
+    ['id','earTagColor','earTagNumber','tagType','sex','color','description','appearanceNotes','pasture','dateTurnedOut','dateRemoved','purchaseDate','purchaseSeller','purchasePrice','sold','soldPrice','salvage','salvagePrice','deathLoss','deathLossPrice','saleDate','isDry','bullName','bullBirthDate','bullRegNumber','useAI','dateInseminated','aiBullName','cleanUpBullDate','dateBullExposed','bullExposedName','bullPulledDate','predictedDueDate','extendedDueDate','bcsBreeding','bcsBreedingDate','bcsCalving','bcsCalvingDate','calvingDifficulties','nursingDifficulties','favorite'],
+    (d.animals || []).map(a => [a.id,a.earTagColor,a.earTagNumber,a.tagType||'',a.sex,a.color,a.description,a.appearanceNotes,pMap[a.pastureId]||'',a.dateTurnedOut,a.dateRemoved,a.purchaseDate,a.purchaseSeller,a.purchasePrice||0,a.sold?'Yes':'No',a.soldPrice||0,a.salvage?'Yes':'No',a.salvagePrice||0,a.deathLoss?'Yes':'No',a.deathLossPrice||0,a.saleDate||'',a.isDry?'Yes':'No',a.bullName||'',a.bullBirthDate||'',a.bullRegNumber||'',a.useAI?'Yes':'No',a.dateInseminated||'',a.aiBullName||'',a.cleanUpBullDate||'',a.dateBullExposed||'',a.bullExposedName||'',a.bullPulledDate||'',a.predictedDueDate||'',a.extendedDueDate||'',a.bcsBreeding||'',a.bcsBreedingDate||'',a.bcsCalving||'',a.bcsCalvingDate||'',a.calvingDifficulties||'',a.nursingDifficulties||'',a.favorite?'Yes':'No'])
+  );
+
+  writeTable_(ss, 'Calves',
+    ['id','damId','earTagColor','earTagNumber','tagType','sex','color','description','appearanceNotes','pasture','birthDate','birthWeight','weanDate','weanWeight','sold','soldPrice','salvage','salvagePrice','deathLoss','deathLossPrice','retained','movedToBeefSales','beefSalePrice','saleDate'],
+    (d.calves || []).map(c => [c.id,c.damId||'',c.earTagColor,c.earTagNumber,c.tagType||'',c.sex,c.color,c.description,c.appearanceNotes,pMap[c.pastureId]||'',c.birthDate||'',c.birthWeight||0,c.weanDate||'',c.weanWeight||0,c.sold?'Yes':'No',c.soldPrice||0,c.salvage?'Yes':'No',c.salvagePrice||0,c.deathLoss?'Yes':'No',c.deathLossPrice||0,c.retained?'Yes':'No',c.movedToBeefSales?'Yes':'No',c.beefSalePrice||0,c.saleDate||''])
+  );
+
+  writeTable_(ss, 'Pastures', ['id','name','location','acres','lat','lon','notes'],
+    (d.pastures || []).map(p => [p.id,p.name,p.location||'',p.acres||0,p.lat,p.lon,p.notes||''])
+  );
+
+  writeTable_(ss, 'PastureMovements', ['id','date','from','to','count','tags','notes'],
+    (d.pastureMovements || []).map(m => [m.id,m.date||'',m.from||'',m.to||'',m.count||0,m.tags||'',m.notes||''])
+  );
+
+  writeTable_(ss, 'Health', ['id','animalType','animalId','kind','name','date','time','price','hasBooster','boosterDate','boosterType','cause','notes'],
+    (d.health || []).map(h => [h.id,h.animalType,h.animalId,h.kind,h.name,h.date||'',h.time||'',h.price||0,h.hasBooster?'Yes':'No',h.boosterDate||'',h.boosterType||'',h.cause||'',h.notes||''])
+  );
+
+  writeTable_(ss, 'Expenses', ['id','date','category','description','vendor','amount','head','months','rate'],
+    (d.expenses || []).map(e => [e.id,e.date||'',e.category||'',e.description||'',e.vendor||'',e.amount||0,e.head||0,e.months||0,e.rate||0])
+  );
+
+  writeTable_(ss, 'Beef_Sales', ['id','date','earTagColor','earTagNumber','sex','price','notes'],
+    (d.beefSales || []).map(b => [b.id,b.date||'',b.earTagColor||'',b.earTagNumber||'',b.sex||'',b.price||0,b.notes||''])
+  );
+}`;
+
+    function copyTextFallback(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        return navigator.clipboard.writeText(text).catch(() => legacyCopy(text));
+      }
+      legacyCopy(text);
+      return Promise.resolve();
+    }
+    function legacyCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); } catch {}
+      document.body.removeChild(ta);
+    }
+    function copyAppsScriptCode() {
+      copyTextFallback(APPS_SCRIPT_CODE).then(() => showToast('Apps Script copied! Paste in Extensions → Apps Script.'));
+    }
+
+    function saveSheetsConfig() {
+      const url = (document.getElementById('sheetsUrlInput')?.value || '').trim();
+      const autoSync = !!document.getElementById('sheetsAutoSyncChk')?.checked;
+      if (url && !/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec/.test(url)) {
+        showToast('Paste a valid Google Apps Script /exec Web App URL.');
+        return;
+      }
+      setSheetsUrl(url);
+      saveSheetsMeta({ autoSync });
+      showToast(url ? 'Sheets URL saved in this browser.' : 'Sheets URL cleared.');
+      openSheetsModal();
+    }
+
+    async function pullFromSheets() {
+      const url = getSheetsUrl();
+      if (!url) { showToast('Save your Apps Script /exec URL first.'); return; }
+      syncStatus = 'busy'; syncErrorMsg = ''; updateSyncDots();
+      try {
+        const res = await fetch(url, { method: 'GET', redirect: 'follow' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const text = await res.text();
+        let data;
+        try { data = JSON.parse(text); } catch { throw new Error('Endpoint did not return JSON (check Safari Private tab / deployment version).'); }
+        if (data && data.ok === false) throw new Error(data.error || 'Sheet returned an error');
+        const normalized = normalizeState(data);
+        const totalIncoming = normalized.animals.length + normalized.calves.length;
+        if (data.empty || totalIncoming === 0) {
+          syncStatus = 'ok'; saveSheetsMeta({ lastSynced: new Date().toISOString() }); updateSyncDots();
+          showToast('Sheet is empty — push your local data first.');
+          return;
+        }
+        state = normalized;
+        selectedHerdIds.clear(); selectedCalfIds.clear();
+        saveState(true);
+        syncStatus = 'ok'; saveSheetsMeta({ lastSynced: new Date().toISOString() }); updateSyncDots();
+        closeModal(); render();
+        showToast(`Pulled ${state.animals.length} animals & ${state.calves.length} calves.`);
+      } catch (err) {
+        syncStatus = 'err'; syncErrorMsg = err.message || 'Pull failed'; updateSyncDots();
+        showToast('Pull failed: ' + syncErrorMsg);
+      }
+    }
+
+    async function pushToSheets(silent = false) {
+      const url = getSheetsUrl();
+      if (!url) { if (!silent) showToast('Save your Apps Script /exec URL first.'); return; }
+      syncStatus = 'busy'; syncErrorMsg = ''; updateSyncDots();
+      try {
+        // Send a photo-free copy so Sheet cells stay lean and fast
+        const lean = {
+          ...state,
+          animals: state.animals.map(a => ({ ...a, photo: '', bullRegPhoto: '' })),
+          calves: state.calves.map(c => ({ ...c, photo: '' }))
+        };
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(lean),
+          redirect: 'follow'
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        if (data && data.ok === false) throw new Error(data.error || 'Push rejected');
+        syncStatus = 'ok'; saveSheetsMeta({ lastSynced: data.lastSynced || new Date().toISOString() }); updateSyncDots();
+        if (!silent) { showToast('Pushed all ranch data to Google Sheets!'); render(); }
+      } catch (err) {
+        syncStatus = 'err'; syncErrorMsg = err.message || 'Push failed'; updateSyncDots();
+        if (!silent) showToast('Push failed: ' + syncErrorMsg);
       }
     }
 
     function openSheetsModal() {
       let last = ''; try { last = localStorage.getItem(STORAGE_KEY + '_last_backup') || ''; } catch {}
-      openModal('Backup, Excel & Google Sheets', `
+      const url = getSheetsUrl();
+      const meta = getSheetsMeta();
+      openModal('Google Sheets Sync, Backup & Excel', `
         <div class="modal-body">
           <div class="section-box">
-            <div class="section-title">Backup (your data lives only on this device)</div>
-            <div class="small muted mb-2">Last backup: ${esc(last || 'never')}. Save the file somewhere safe (Files, iCloud Drive, email it to yourself).</div>
+            <div class="flex items-center justify-between mb-2">
+              <div class="section-title" style="margin:0">Google Sheets Live Sync (Apps Script)</div>
+              <span class="badge ${url ? (syncStatus==='err'?'b-red':'b-green') : 'b-gray'}">${url ? (syncStatus==='err'?'Error':'Connected') : 'Not set'}</span>
+            </div>
+            <div class="small muted mb-2">Your Web App URL stays only in this browser's storage (never hardcoded in the HTML file). Last sync: <strong>${esc(meta.lastSynced ? meta.lastSynced.slice(0,19).replace('T',' ') + ' UTC' : 'never')}</strong></div>
+            <div class="field mb-2">
+              <label>Apps Script Web App URL (ends with /exec)</label>
+              <input class="input" id="sheetsUrlInput" placeholder="https://script.google.com/macros/s/.../exec" value="${esc(url)}" />
+            </div>
+            <label class="check-row mb-2"><input type="checkbox" id="sheetsAutoSyncChk" ${meta.autoSync?'checked':''} /> Auto-push to Sheet after saving changes</label>
             <div class="flex gap-2 flex-wrap">
-              <button class="btn btn-primary btn-sm" onclick="exportJsonBackup()">⬇ Export JSON Backup</button>
-              <button class="btn btn-outline btn-sm" onclick="document.getElementById('restoreFileInput').click()">⬆ Restore JSON Backup</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="saveSheetsConfig()">Save Settings</button>
+              <button type="button" class="btn btn-sky btn-sm" onclick="pullFromSheets()">⬇ Pull from Sheet</button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="pushToSheets(false)">⬆ Push to Sheet</button>
+            </div>
+            ${syncStatus==='err' && syncErrorMsg ? `<div class="small mt-2" style="color:var(--red)"><strong>Last error:</strong> ${esc(syncErrorMsg)} (Tip: if Safari shows "Sorry, unable to open the file", test the URL in a Private tab first.)</div>` : ''}
+            <details class="mt-3">
+              <summary class="small bold" style="cursor:pointer;color:var(--slate)">Show single-source-of-truth Apps Script (Code.gs)</summary>
+              <p class="small muted mt-2 mb-2">Fixes split-tab conflicts &amp; column shifting by keeping canonical JSON in <code>Data</code> and rebuilding aligned <code>Herd</code>, <code>Calves</code>, <code>Pastures</code>, <code>PastureMovements</code>, <code>Health</code>, <code>Expenses</code>, and <code>Beef_Sales</code> tabs.</p>
+              <div class="code-box">${esc(APPS_SCRIPT_CODE)}</div>
+              <button type="button" class="btn btn-outline btn-sm mt-2" onclick="copyAppsScriptCode()">📋 Copy Apps Script Code</button>
+            </details>
+          </div>
+
+          <div class="section-box">
+            <div class="section-title">Local JSON Backup</div>
+            <div class="small muted mb-2">Last backup: ${esc(last || 'never')}. Save to Files, iCloud Drive, or email yourself a copy.</div>
+            <div class="flex gap-2 flex-wrap">
+              <button type="button" class="btn btn-primary btn-sm" onclick="exportJsonBackup()">⬇ Export JSON Backup</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('restoreFileInput').click()">⬆ Restore JSON Backup</button>
             </div>
           </div>
+
           <div class="section-box">
             <div class="section-title">Export CSV Files (UTF-8 for Excel &amp; Google Sheets)</div>
             <div class="flex gap-2 flex-wrap">
-              <button class="btn btn-primary btn-sm" onclick="exportCsv('herd')">Breeding Herd CSV</button>
-              <button class="btn btn-amber btn-sm" onclick="exportCsv('calves')">Calves CSV</button>
-              <button class="btn btn-sky btn-sm" onclick="exportCsv('health')">Health Records CSV</button>
-              <button class="btn btn-outline btn-sm" onclick="exportCsv('expenses')">Expenses CSV</button>
-              <button class="btn btn-outline btn-sm" onclick="exportCsv('pastures')">Pastures CSV</button>
-              <button class="btn btn-outline btn-sm" onclick="exportCsv('beef')">Beef Sales CSV</button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="exportCsv('herd')">Breeding Herd CSV</button>
+              <button type="button" class="btn btn-amber btn-sm" onclick="exportCsv('calves')">Calves CSV</button>
+              <button type="button" class="btn btn-sky btn-sm" onclick="exportCsv('health')">Health Records CSV</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="exportCsv('expenses')">Expenses CSV</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="exportCsv('pastures')">Pastures CSV</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="exportCsv('beef')">Beef Sales CSV</button>
             </div>
           </div>
-          <div class="small muted">Open any downloaded CSV directly in Microsoft Excel or upload to Google Sheets (File → Import → Upload).</div>
         </div>
         <div class="modal-foot">
-          <button class="btn btn-outline" onclick="closeModal()">Close</button>
+          <button type="button" class="btn btn-outline" onclick="closeModal()">Close</button>
         </div>
       `);
     }
@@ -2636,10 +3215,12 @@
       };
       const csv = [keys.join(','), ...rows.map(r => keys.map(k => cell(r[k])).join(','))].join('\r\n');
       const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+      const csvUrl = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
+      a.href = csvUrl;
       a.download = `sunrise-${kind}-${todayStr()}.csv`;
       a.click();
+      setTimeout(() => URL.revokeObjectURL(csvUrl), 1000);
       showToast(`Exported ${kind} CSV.`);
     }
 
@@ -2648,15 +3229,8 @@
     // ============================================================
     document.getElementById('sidebarLogo').innerHTML = EMBEDDED_LOGO_SVG;
     document.getElementById('mobileLogo').innerHTML = EMBEDDED_LOGO_SVG;
+    updateSyncDots();
     render();
-    // Everything lives only on this phone, so nudge for a backup once a week
-    (function backupReminder() {
-      let last = '';
-      try { last = localStorage.getItem(STORAGE_KEY + '_last_backup') || ''; } catch {}
-      if (!last || last < addDays(todayStr(), -7)) {
-        setTimeout(() => showToast(last ? `Last backup ${last}. Tap Export JSON Backup to stay safe.` : 'No backup yet. Tap Export JSON Backup (data lives only on this phone).'), 1200);
-      }
-    })();
   </script>
 </body>
 </html>
