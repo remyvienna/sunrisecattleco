@@ -3,471 +3,2087 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sunrise Cattle Company</title>
-  <meta name="theme-color" content="#33485C" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Sunrise Cattle" />
-
-  <!-- Webpage favicon & iPhone Home Screen PNG icons (upload PNGs + manifest.json next to index.html on GitHub Pages) -->
-  <link rel="icon" type="image/png" sizes="32x32" href="./favicon.png" />
-  <link rel="icon" type="image/png" sizes="180x180" href="./apple-touch-icon.png" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
-  <link rel="manifest" href="./manifest.json" />
-
+  <title>Sunrise Cattle Company — Ranch Manager</title>
+  <link rel="icon" type="image/png" href="favicon.png" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="manifest" href="manifest.json" />
   <style>
     :root {
       --slate: #33485C;
-      --slate-light: #435B71;
-      --slate-ring: #526D87;
+      --slate-dark: #253646;
       --sage: #5A7461;
-      --sage-hover: #6E8B75;
       --sage-soft: #E6EDE7;
-      --tan-bg: #F4EFE6;
-      --tan-border: #E2D6C3;
-      --tan-accent: #C4A47C;
-      --tan-dark: #A6845C;
+      --tan: #F4EFE6;
+      --tan-border: #DFD8CC;
+      --bg: #FAF8F4;
       --card: #FFFFFF;
-      --text: #222B33;
-      --muted: #64717D;
-      --red: #B8423A;
-      --red-soft: #FBE9E7;
-      --amber: #C48A2C;
-      --amber-soft: #FDF3E1;
-      --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Inter', sans-serif;
-      --font-western: 'Rockwell', 'Clarendon', 'Rye', 'Georgia', serif;
-      --radius: 12px;
-      --shadow: 0 2px 10px rgba(34, 43, 51, 0.06);
+      --text: #1F2933;
+      --muted: #64748B;
+      --amber: #B45309;
+      --amber-soft: #FEF3C7;
+      --red: #B91C1C;
+      --red-soft: #FEE2E2;
+      --green: #166534;
+      --green-soft: #DCFCE7;
+      --radius: 10px;
+      --shadow: 0 2px 8px rgba(51, 72, 92, 0.08);
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body { height: 100%; font-family: var(--font-sans); background: var(--tan-bg); color: var(--text); -webkit-font-smoothing: antialiased; }
-    button, input, select, textarea { font-family: inherit; font-size: 14px; }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
 
-    /* App Layout */
-    .app { display: flex; min-height: 100vh; }
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
     .sidebar {
-      width: 248px; flex-shrink: 0;
-      background: linear-gradient(180deg, var(--slate) 0%, var(--slate-light) 100%);
-      color: #F4EFE6; display: flex; flex-direction: column;
-      position: sticky; top: 0; height: 100vh; overflow-y: auto; z-index: 30;
-      border-right: 1px solid rgba(255,255,255,0.08);
+      width: 250px;
+      background: var(--slate);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      padding: 16px 12px;
+      flex-shrink: 0;
     }
-    .brand {
-      display: flex; align-items: center; gap: 11px; padding: 18px 16px;
-      border-bottom: 1px solid rgba(255,255,255,0.12);
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 8px 14px;
+      border-bottom: 1px solid rgba(255,255,255,0.14);
+      margin-bottom: 12px;
     }
-    .brand-logo { width: 42px; height: 42px; border-radius: 10px; overflow: hidden; flex-shrink: 0; box-shadow: 0 2px 6px rgba(0,0,0,0.28); }
-    .brand-title { font-family: var(--font-western); font-size: 14px; font-weight: 800; letter-spacing: 0.08em; line-height: 1.2; color: #FFFFFF; }
-    .brand-sub { font-size: 11px; color: var(--tan-accent); margin-top: 2px; }
+    .brand-logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 8px;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .brand-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      line-height: 1.15;
+    }
+    .brand-sub {
+      font-size: 11px;
+      opacity: 0.78;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
 
-    .nav { padding: 12px 10px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+    .nav {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+    }
     .nav-btn {
-      font-family: var(--font-western); letter-spacing: 0.03em;
-      display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px;
-      border: 0; border-radius: 10px; background: transparent; color: rgba(244,239,230,0.88);
-      text-align: left; cursor: pointer; font-size: 13.5px; transition: background 0.15s, color 0.15s;
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      color: rgba(255,255,255,0.88);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.15s;
     }
-    .nav-btn:hover { background: rgba(255,255,255,0.1); color: #FFF; }
-    .nav-btn.active { background: var(--sage); color: #FFF; font-weight: 700; box-shadow: 0 2px 6px rgba(0,0,0,0.18); }
+    .nav-btn:hover { background: rgba(255,255,255,0.12); color: #fff; }
+    .nav-btn.active { background: var(--sage); color: #fff; }
 
-    .side-footer { padding: 12px 10px 16px; border-top: 1px solid rgba(255,255,255,0.12); display: flex; flex-direction: column; gap: 6px; }
+    .side-footer {
+      border-top: 1px solid rgba(255,255,255,0.14);
+      padding-top: 10px;
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
     .side-util-btn {
-      font-family: var(--font-western); letter-spacing: 0.03em;
-      width: 100%; padding: 8px 10px; border-radius: 9px;
-      border: 1px solid rgba(226,214,195,0.28); background: rgba(255,255,255,0.08);
-      color: #F4EFE6; font-size: 12.5px; cursor: pointer; text-align: left; transition: background 0.15s;
+      width: 100%;
+      text-align: left;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.12);
+      color: #fff;
+      padding: 8px 10px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
     }
     .side-util-btn:hover { background: rgba(255,255,255,0.16); }
 
-    .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #94A3B8;
+      display: inline-block;
+    }
+    .sync-dot.ok { background: #4ADE80; }
+    .sync-dot.pending { background: #FBBF24; }
+
+    /* Main */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
     .topbar {
-      display: none; position: sticky; top: 0; z-index: 25;
-      background: linear-gradient(90deg, var(--slate), var(--slate-light));
-      color: #FFF; padding: 10px 14px; align-items: center; justify-content: space-between;
-      font-family: var(--font-western); letter-spacing: 0.06em;
-    }
-    .content { padding: 20px 22px 92px; max-width: 1320px; width: 100%; margin: 0 auto; }
-
-    /* Startup Pull Warning Banner */
-    .pull-warning-banner {
-      background: var(--amber-soft);
-      border-bottom: 2px solid var(--amber);
-      color: var(--text);
-      padding: 10px 18px;
-    }
-    .pull-warning-inner {
-      max-width: 1320px;
-      margin: 0 auto;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-    .pull-warning-copy {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 13px;
-    }
-    .pull-warning-meta {
-      font-size: 12px;
-      color: var(--muted);
-      margin-left: 6px;
-    }
-    .pull-warning-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    /* Daily Check Styles */
-    .dc-toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      background: #fff;
-      border: 1px solid var(--tan-border);
-      border-radius: 10px;
-      padding: 12px 14px;
-      margin-bottom: 14px;
-    }
-    .dc-pasture-card {
-      background: #fff;
-      border: 1px solid var(--tan-border);
-      border-radius: 10px;
-      margin-bottom: 14px;
-      overflow: hidden;
-    }
-    .dc-pasture-header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
+      display: none;
       background: var(--slate);
       color: #fff;
       padding: 10px 14px;
+      align-items: center;
+      justify-content: space-between;
     }
-    .dc-row {
+    .content {
+      padding: 20px 24px 80px;
+      max-width: 1280px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* Typography & Layout Helpers */
+    .flex { display: flex; }
+    .items-center { align-items: center; }
+    .justify-between { justify-content: space-between; }
+    .flex-wrap { flex-wrap: wrap; }
+    .gap-2 { gap: 8px; }
+    .gap-3 { gap: 12px; }
+    .hidden { display: none !important; }
+    .page-header {
       display: flex;
       flex-wrap: wrap;
+      justify-content: space-between;
       align-items: center;
-      gap: 10px;
-      padding: 10px 14px;
-      border-bottom: 1px solid #EFE8DC;
+      gap: 12px;
+      margin-bottom: 16px;
     }
-    .dc-row:last-child { border-bottom: none; }
-    .dc-check-label {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      min-width: 170px;
-      cursor: pointer;
-      font-weight: 600;
-      font-size: 14px;
-    }
-    .dc-check-label input[type="checkbox"] {
-      width: 20px;
-      height: 20px;
-      accent-color: var(--sage);
-      cursor: pointer;
-    }
-    .dc-note-input {
-      flex: 1;
-      min-width: 180px;
-      padding: 6px 10px;
-      border: 1px solid var(--tan-border);
-      border-radius: 6px;
-      font-size: 13px;
-    }
-    .dc-badge {
-      font-size: 12px;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: var(--tan-bg);
+    .page-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 24px;
+      font-weight: 700;
       color: var(--slate);
-      font-weight: 600;
+      margin: 0;
     }
-
-    /* Bottom nav for mobile */
-    .bottom-nav {
-      display: none; position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
-      background: var(--slate); border-top: 1px solid rgba(255,255,255,0.12);
-      padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
-      justify-content: space-around;
+    .page-sub {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 2px;
     }
-    .bottom-nav button {
-      font-family: var(--font-western);
-      background: none; border: 0; color: rgba(244,239,230,0.75); font-size: 9.5px;
-      display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 3px; cursor: pointer;
-      min-width: 44px;
-    }
-    .bottom-nav button.active { color: #FFF; }
-    .bottom-nav span.ico { font-size: 17px; }
-
-    /* Typography & Page Header */
-    .page-header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
-    .page-title { font-family: var(--font-western); font-size: 24px; color: var(--slate); letter-spacing: 0.03em; }
-    .page-sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
-
-    /* Cards & Grids */
-    .card {
-      background: var(--card); border: 1px solid var(--tan-border);
-      border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow);
-    }
-    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-
-    .kpi {
-      background: var(--card); border: 1px solid var(--tan-border);
-      border-top: 4px solid var(--sage); border-radius: var(--radius);
-      padding: 14px; box-shadow: var(--shadow);
-    }
-    .kpi.slate { border-top-color: var(--slate); }
-    .kpi.tan { border-top-color: var(--tan-accent); }
-    .kpi.red { border-top-color: var(--red); }
-    .kpi-label { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); font-weight: 700; }
-    .kpi-val { font-size: 24px; font-weight: 800; color: var(--slate); margin-top: 4px; }
-    .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
 
     /* Buttons */
     .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      padding: 8px 13px; border-radius: 9px; border: 1px solid transparent;
-      font-weight: 600; font-size: 13px; cursor: pointer; transition: all 0.14s; white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--sage);
+      color: #fff;
+      transition: opacity 0.15s;
     }
-    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
-    .btn-primary { background: var(--sage); color: #FFF; }
-    .btn-primary:hover { background: var(--sage-hover); }
-    .btn-sky { background: var(--slate); color: #FFF; }
-    .btn-sky:hover { background: var(--slate-light); }
-    .btn-amber { background: var(--tan-dark); color: #FFF; }
-    .btn-amber:hover { background: #92714C; }
-    .btn-danger { background: var(--red-soft); color: var(--red); border-color: #F2C4BF; }
-    .btn-danger:hover { background: var(--red); color: #FFF; }
-    .btn-outline { background: #FFF; color: var(--slate); border-color: var(--tan-border); }
-    .btn-outline:hover { background: var(--tan-bg); }
+    .btn:hover { opacity: 0.92; }
+    .btn-slate { background: var(--slate); color: #fff; }
+    .btn-outline {
+      background: #fff;
+      border-color: var(--tan-border);
+      color: var(--slate);
+    }
+    .btn-danger { background: var(--red); color: #fff; }
+    .btn-outline-danger {
+      background: #fff;
+      border-color: #FCA5A5;
+      color: var(--red);
+    }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 6px; }
 
-    /* Filters / Toolbar */
-    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
-    .input, .select, .textarea {
-      width: 100%; padding: 8px 10px; border: 1px solid var(--tan-border);
-      border-radius: 8px; background: #FFF; color: var(--text); outline: none;
+    /* Cards & KPIs */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--tan-border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
     }
-    @media (max-width: 820px) { .input, .select, .textarea { font-size: 16px; } }
-    .input:focus, .select:focus, .textarea:focus { border-color: var(--slate-ring); box-shadow: 0 0 0 3px rgba(82,109,135,0.16); }
-    .toolbar .input { width: auto; min-width: 190px; flex: 1; }
-    .toolbar .select { width: auto; min-width: 125px; }
+    .kpi-grid, .inv-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .kpi-card, .inv-kpi-card {
+      background: #fff;
+      border: 1px solid var(--tan-border);
+      border-top: 3px solid var(--sage);
+      border-radius: 10px;
+      padding: 12px 14px;
+      box-shadow: var(--shadow);
+    }
+    .kpi-card.slate-top, .inv-kpi-card.slate-top { border-top-color: var(--slate); }
+    .kpi-card.amber-top { border-top-color: var(--amber); }
+    .kpi-label, .inv-kpi-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .kpi-val, .inv-kpi-val {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--slate);
+      margin-top: 4px;
+    }
+    .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    .banner-amber {
+      background: var(--amber-soft);
+      border: 1px solid #FCD34D;
+      color: #78350F;
+      border-radius: 10px;
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      font-size: 13px;
+    }
+
+    /* Forms */
+    label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--slate);
+      margin-bottom: 4px;
+    }
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    input[type="url"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 7px 9px;
+      border: 1px solid var(--tan-border);
+      border-radius: 7px;
+      font-size: 13px;
+      background: #fff;
+      color: var(--text);
+      font-family: inherit;
+    }
+    textarea { resize: vertical; min-height: 60px; }
+    .form-grid, .inv-form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      align-items: end;
+    }
+    .inv-calc-pill {
+      display: inline-block;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: var(--sage-soft);
+      color: var(--slate);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .inv-inline-pull {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 6px;
+      padding: 6px 8px;
+      background: var(--tan);
+      border: 1px solid var(--tan-border);
+      border-radius: 8px;
+    }
+    .inv-inline-pull select { flex: 1; min-width: 180px; }
+    .inv-inline-pull input { width: 92px; }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th {
+      text-align: left;
+      padding: 8px 10px;
+      background: var(--tan);
+      color: var(--slate);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      border-bottom: 2px solid var(--tan-border);
+      white-space: nowrap;
+    }
+    td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--tan-border);
+      vertical-align: middle;
+    }
+    tr:hover td { background: #FCFBF8; }
+
+    /* Badges */
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--sage-soft);
+      color: var(--slate);
+    }
+    .badge-red { background: var(--red-soft); color: var(--red); }
+    .badge-amber { background: var(--amber-soft); color: var(--amber); }
+    .badge-green { background: var(--green-soft); color: var(--green); }
+    .badge-slate { background: #E2E8F0; color: var(--slate); }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(31, 41, 51, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 16px;
+    }
+    .modal {
+      background: #fff;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 780px;
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+    }
+    .modal-head {
+      padding: 14px 18px;
+      background: var(--slate);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-head h3 { margin: 0; font-size: 16px; }
+    .modal-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .modal-foot {
+      padding: 12px 18px;
+      border-top: 1px solid var(--tan-border);
+      background: var(--tan);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+    .tab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--tan-border);
+      padding-bottom: 8px;
+    }
+    .tab-pill {
+      padding: 6px 12px;
+      border-radius: 7px;
+      border: 1px solid var(--tan-border);
+      background: #fff;
+      color: var(--slate);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab-pill.active { background: var(--slate); color: #fff; border-color: var(--slate); }
+
+    .health-row {
+      border: 1px solid var(--tan-border);
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 8px;
+      background: #FCFBF8;
+    }
 
     /* Batch Bar */
     .batch-bar {
-      position: sticky; top: 8px; z-index: 20;
-      background: var(--slate); color: #FFF; border-radius: 12px;
-      padding: 10px 14px; margin-bottom: 12px;
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
-      box-shadow: 0 6px 18px rgba(34,43,51,0.22);
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--slate);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 99px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      z-index: 900;
     }
 
-    /* Tables */
-    .table-wrap { overflow-x: auto; background: #FFF; border: 1px solid var(--tan-border); border-radius: var(--radius); box-shadow: var(--shadow); }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th {
-      text-align: left; padding: 10px 12px; background: #FBF8F3; color: var(--slate);
-      font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.04em;
-      border-bottom: 1px solid var(--tan-border); white-space: nowrap;
-    }
-    td { padding: 10px 12px; border-bottom: 1px solid #EFE8DC; vertical-align: middle; }
-    tr:last-child td { border-bottom: 0; }
-    tr:hover td { background: #FCFAF6; }
-
-    /* Badges & Tag Chips */
-    .badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
-    .b-green { background: var(--sage-soft); color: var(--sage); }
-    .b-teal { background: #E4F0EE; color: #2D6A62; }
-    .b-sky { background: #E6ECF2; color: var(--slate); }
-    .b-amber { background: var(--amber-soft); color: #9A6B16; }
-    .b-red { background: var(--red-soft); color: var(--red); }
-    .b-gray { background: #ECE9E2; color: #555; }
-
-    .tag-chip {
-      display: inline-block; padding: 2px 8px; border-radius: 6px; font-weight: 800; font-size: 12px;
-      border: 1px solid rgba(0,0,0,0.16);
-    }
-    .tag-White { background: #FFFFFF; color: #222; }
-    .tag-Yellow { background: #F7D859; color: #222; }
-    .tag-Red { background: #C8463E; color: #FFF; }
-    .tag-Green { background: #4E8B57; color: #FFF; }
-    .tag-Blue { background: #3E72A8; color: #FFF; }
-    .tag-Orange { background: #E08238; color: #FFF; }
-    .tag-Black { background: #222831; color: #FFF; }
-    .tag-Pink { background: #EC6B99; color: #FFF; }
-    .tag-Purple { background: #7C5AA6; color: #FFF; }
-
-    .row-animal { display: flex; align-items: center; gap: 10px; }
-    .thumb {
-      width: 40px; height: 40px; border-radius: 8px; object-fit: cover;
-      background: var(--tan-bg); border: 1px solid var(--tan-border);
-      display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0;
-    }
-
-    /* Pills / Tabs */
-    .pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
-    .pill {
-      padding: 6px 12px; border-radius: 999px; border: 1px solid var(--tan-border);
-      background: #FFF; color: var(--slate); font-size: 12.5px; font-weight: 600; cursor: pointer;
-    }
-    .pill.active { background: var(--slate); color: #FFF; border-color: var(--slate); }
-
-    /* Modal */
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(25,35,45,0.58); z-index: 60;
-      display: none; align-items: center; justify-content: center; padding: 14px;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      background: #FFF; border-radius: 14px; width: 100%; max-width: 780px;
-      max-height: 92vh; overflow-y: auto; box-shadow: 0 20px 50px rgba(0,0,0,0.28);
-      border: 1px solid var(--tan-border);
-    }
-    .modal.sm { max-width: 460px; }
-    .modal-head {
-      position: sticky; top: 0; background: var(--slate); color: #FFF;
-      padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; z-index: 5;
-    }
-    .modal-head h2 { font-family: var(--font-western); font-size: 17px; letter-spacing: 0.03em; }
-    .modal-close { background: none; border: 0; color: #FFF; font-size: 22px; cursor: pointer; line-height: 1; }
-    .modal-body { padding: 16px 18px; }
-    .modal-foot {
-      position: sticky; bottom: 0; background: #FBF8F3; border-top: 1px solid var(--tan-border);
-      padding: 12px 18px; display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap;
-    }
-
-    .section-box {
-      border: 1px solid var(--tan-border); border-radius: 10px; padding: 12px;
-      margin-bottom: 12px; background: #FCFAF6;
-    }
-    .section-title { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--slate); margin-bottom: 8px; }
-    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-    .field { display: flex; flex-direction: column; gap: 4px; }
-    .field.full { grid-column: 1 / -1; }
-    .field label { font-size: 11.5px; font-weight: 700; color: var(--slate); }
-    .check-row { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; cursor: pointer; }
-
-    /* Toast */
-    .toast {
-      position: fixed; bottom: 20px; right: 20px; z-index: 100;
-      background: var(--slate); color: #FFF; padding: 10px 16px; border-radius: 10px;
-      font-size: 13px; font-weight: 600; box-shadow: 0 8px 24px rgba(0,0,0,0.22);
+    /* Mobile Bottom Nav */
+    .mobile-nav {
       display: none;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--slate);
+      color: #fff;
+      border-top: 1px solid rgba(255,255,255,0.15);
+      z-index: 800;
+      justify-content: space-around;
+      padding: 6px 2px;
     }
-    .toast.show { display: block; }
-
-    /* Helpers */
-    .flex { display: flex; }
-    .flex-wrap { flex-wrap: wrap; }
-    .items-center { align-items: center; }
-    .justify-between { justify-content: space-between; }
-    .gap-2 { gap: 8px; }
-    .gap-3 { gap: 12px; }
-    .mt-2 { margin-top: 8px; }
-    .mt-3 { margin-top: 12px; }
-    .mb-2 { margin-bottom: 8px; }
-    .mb-3 { margin-bottom: 12px; }
-    .small { font-size: 12px; }
-    .bold { font-weight: 700; }
-    .muted { color: var(--muted); }
-    .empty { text-align: center; padding: 28px 14px; color: var(--muted); }
-    .empty .big { font-size: 32px; margin-bottom: 6px; }
-    .hidden { display: none !important; }
-
-    /* Sync Dot & Banners */
-    .sync-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #94A3B8; flex-shrink: 0; }
-    .sync-dot.ok { background: #4ADE80; }
-    .sync-dot.busy { background: #FBBF24; }
-    .sync-dot.err { background: #F87171; }
-    .sync-pill {
-      display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px;
-      font-size: 11.5px; font-weight: 700; background: #ECE9E2; color: var(--slate); border: 1px solid var(--tan-border); cursor: pointer;
+    .mobile-nav button {
+      background: none;
+      border: none;
+      color: rgba(255,255,255,0.82);
+      font-size: 11px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      cursor: pointer;
     }
-    .sync-pill:hover { background: #E4DFD4; }
-    .banner {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 10px 14px; border-radius: 10px; margin-bottom: 14px; font-size: 13px;
-      background: var(--amber-soft); border: 1px solid #EED096; color: #744D0A;
-    }
-    .banner.danger { background: var(--red-soft); border-color: #F2C4BF; color: var(--red); }
-    .banner.ok { background: var(--sage-soft); border-color: #BFD2C2; color: var(--sage); }
-    .code-box {
-      width: 100%; max-height: 220px; overflow: auto; background: #1E293B; color: #E2E8F0;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 11.5px; line-height: 1.45; padding: 10px 12px; border-radius: 8px; white-space: pre;
-    }
-    .card { transition: box-shadow 0.15s ease, transform 0.15s ease; }
-    .card:hover { box-shadow: 0 4px 14px rgba(34, 43, 51, 0.09); }
-    .star-btn { background: none; border: 0; font-size: 16px; cursor: pointer; line-height: 1; padding: 2px 4px; border-radius: 6px; }
-    .star-btn:hover { background: var(--amber-soft); }
-
-    /* Weather Card */
-    .weather-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
-    .weather-day { background: var(--tan-bg); border: 1px solid var(--tan-border); border-radius: 8px; padding: 6px; text-align: center; font-size: 11.5px; }
+    .mobile-nav button.active { color: #fff; font-weight: 700; }
 
     /* Responsive */
-    @media (max-width: 960px) {
-      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
-    @media (max-width: 760px) {
+    @media (max-width: 820px) {
       .sidebar { display: none; }
       .topbar { display: flex; }
-      .bottom-nav { display: flex; }
-      .content { padding: 14px 12px 92px; }
-      .grid-2, .grid-3, .form-grid { grid-template-columns: 1fr; }
-      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .btn { min-height: 38px; }
-      .btn-sm { min-height: 34px; }
-      .toast { bottom: 76px; right: 12px; left: 12px; text-align: center; }
+      .mobile-nav { display: flex; }
+      .content { padding: 14px 12px 90px; }
     }
     @media print {
-      .sidebar, .topbar, .bottom-nav, .no-print, .batch-bar, .toast, .pull-warning-banner { display: none !important; }
-      .content { padding: 0; max-width: 100%; }
-      .card, .table-wrap { box-shadow: none; }
+      .sidebar, .topbar, .mobile-nav, .batch-bar, .no-print { display: none !important; }
+      .content { max-width: none; padding: 0; }
+      .card { box-shadow: none; break-inside: avoid; }
     }
   </style>
 </head>
 <body>
-  <div class="app">
-    <!-- Sidebar (Desktop) -->
-    <aside class="sidebar">
-      <div class="brand">
-        <div class="brand-logo" id="sidebarLogo"></div>
-        <div>
-          <div class="brand-title">SUNRISE<br />CATTLE CO.</div>
-          <div class="brand-sub">Ranch Manager</div>
+<div class="app-shell">
+  <!-- Desktop Sidebar -->
+  <aside class="sidebar">
+    <div class="brand-box">
+      <div class="brand-logo" id="sidebarLogo"></div>
+      <div>
+        <div class="brand-title">SUNRISE<br/>CATTLE CO.</div>
+        <div class="brand-sub">Ranch Manager</div>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <button class="nav-btn active" data-tab="dashboard" data-view="dashboard" onclick="go('dashboard')">🏠 Dashboard</button>
+      <button class="nav-btn" data-tab="herd" data-view="herd" onclick="go('herd')">🐄 Breeding Herd</button>
+      <button class="nav-btn" data-tab="calves" data-view="calves" onclick="go('calves')">🐮 Calves &amp; Beef Sales</button>
+      <button class="nav-btn" data-tab="pastures" data-view="pastures" onclick="go('pastures')">🌤 Pastures &amp; Weather</button>
+      <button class="nav-btn" data-tab="health" data-view="health" onclick="go('health')">💉 Health Records</button>
+      <button class="nav-btn" data-tab="performers" data-view="performers" onclick="go('performers')">⭐ High Performers</button>
+      <button class="nav-btn" data-tab="expenses" data-view="expenses" onclick="go('expenses')">🌾 Feed &amp; Expenses</button>
+    </nav>
+
+    <div class="side-footer">
+      <button class="side-util-btn" onclick="openDailyCheckModal()">✓ Daily Herd Check</button>
+      <button class="side-util-btn" onclick="openSheetsModal()" style="display:flex;align-items:center;justify-content:space-between;gap:6px">
+        <span>📊 Excel / Sheets</span>
+        <span class="sync-dot" id="sidebarSyncDot" title="Sync status"></span>
+      </button>
+      <button class="side-util-btn" onclick="exportJsonBackup()">⬇ Export JSON Backup</button>
+      <button class="side-util-btn" onclick="document.getElementById('restoreFileInput').click()">⬆ Restore JSON Backup</button>
+      <input type="file" id="restoreFileInput" accept=".json" class="hidden" onchange="handleRestoreFile(event)" />
+      <button class="side-util-btn" onclick="window.print()">🖨 Print View</button>
+      <button class="side-util-btn" onclick="confirmResetDemo()" style="opacity:.7">↺ Erase &amp; Load Sample Data</button>
+    </div>
+  </aside>
+
+  <!-- Main Area -->
+  <div class="main">
+    <header class="topbar">
+      <div class="flex items-center gap-2">
+        <div class="brand-logo" style="width:32px;height:32px;border-radius:7px" id="mobileLogo"></div>
+        <span style="font-size:14px;font-weight:800">SUNRISE CATTLE CO.</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button class="btn btn-sm" style="background:rgba(255,255,255,0.16);color:#fff" onclick="openDailyCheckModal()">✓ Check</button>
+        <button class="btn btn-sm" style="background:rgba(255,255,255,0.16);color:#fff" onclick="openSheetsModal()"><span class="sync-dot" id="mobileSyncDot"></span> 📊</button>
+      </div>
+    </header>
+
+    <main class="content" id="viewRoot"></main>
+  </div>
+</div>
+
+<!-- Mobile Bottom Navigation -->
+<nav class="mobile-nav">
+  <button data-tab="dashboard" onclick="go('dashboard')">🏠<span>Home</span></button>
+  <button data-tab="herd" onclick="go('herd')">🐄<span>Herd</span></button>
+  <button data-tab="calves" onclick="go('calves')">🐮<span>Calves</span></button>
+  <button data-tab="performers" onclick="go('performers')">⭐<span>Stars</span></button>
+  <button data-tab="expenses" onclick="go('expenses')">🌾<span>Feed/$</span></button>
+</nav>
+
+<!-- Floating Batch Bar -->
+<div id="batchBar" class="batch-bar hidden">
+  <strong id="batchCountText">0 selected</strong>
+  <button class="btn btn-sm" onclick="openBatchModal()">Batch Actions</button>
+  <button class="btn btn-sm btn-outline" style="color:var(--slate)" onclick="clearSelection()">Clear</button>
+</div>
+
+<!-- Modal Root -->
+<div id="modalRoot"></div>
+
+<script>
+/* =====================================================================
+   CONSTANTS & EMBEDDED LOGO
+===================================================================== */
+const STORAGE_KEY = 'sunrise_cattle_company_v2';
+const SHEETS_URL_KEY = 'sunrise_cattle_sheets_url';
+const SHEETS_META_KEY = 'sunrise_cattle_sheets_meta';
+const DESCRIPTIONS = ['Solid', 'Baldy', 'Brockle', 'White Face', 'Motley', 'RWF', 'BWF', 'Brindle', 'Spotted'];
+const TAG_COLORS = ['Yellow', 'Orange', 'Blue', 'Green', 'Red', 'White', 'Pink', 'Purple'];
+const TAG_TYPES = ['Large', 'Small', 'EID', 'Lost', 'Button'];
+
+const LOGO_SVG = `
+<svg viewBox="0 0 100 100" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+  <rect width="100" height="100" fill="#F4EFE6"/>
+  <circle cx="50" cy="48" r="24" fill="#D97706" opacity="0.25"/>
+  <path d="M22 58 A28 28 0 0 1 78 58 Z" fill="#C2410C"/>
+  <path d="M12 60 Q32 48 50 58 T88 60 L88 74 L12 74 Z" fill="#5A7461"/>
+  <path d="M10 66 Q50 58 90 66 L90 92 L10 92 Z" fill="#33485C"/>
+  <text x="50" y="79" text-anchor="middle" fill="#FFFFFF" font-family="Georgia,serif" font-size="11" font-weight="bold" letter-spacing="1">SUNRISE</text>
+  <text x="50" y="89" text-anchor="middle" fill="#DFD8CC" font-family="sans-serif" font-size="6.5" font-weight="bold" letter-spacing="1.2">CATTLE CO</text>
+</svg>`;
+
+/* =====================================================================
+   DEFAULT SAMPLE DATA & STATE NORMALIZATION
+===================================================================== */
+function todayISO() {
+  const d = new Date();
+  const off = d.getTimezoneOffset();
+  const local = new Date(d.getTime() - off * 60000);
+  return local.toISOString().slice(0, 10);
+}
+
+function uid(prefix = 'id') {
+  return prefix + '_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+}
+
+function escapeHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function defaultData() {
+  return {
+    herd: [
+      {
+        id: 'h_101', tagNum: '101', tagColor: 'Yellow', tagType: 'Large', sex: 'Cow', color: 'Black',
+        description: 'Solid', status: 'Active', pasture: 'Home Meadow', purchasePrice: 1850, purchaseDate: '2023-04-12',
+        seller: 'Valley Livestock', bcsBreeding: '6', bcsBreedingDate: '2026-05-10', bcsCalving: '5', bcsCalvingDate: '2026-02-20',
+        breedingDate: '2026-05-10', dueDate: '2027-02-17', bullUsed: 'B-501', star: true, regNum: '', nursingDiff: false, nursingNotes: '',
+        notes: 'Reliable top-producing cow.',
+        vaccinations: [{ id: 'v1', date: '2026-03-15', name: 'Bovi-Shield Gold FP5', price: 4.50, notes: 'Spring booster' }],
+        wormings: [{ id: 'w1', date: '2026-03-15', product: 'Ivomec Pour-On', price: 4.20, mlUsed: 30, bottleId: 'mi_2', notes: '' }],
+        medications: []
+      },
+      {
+        id: 'h_104', tagNum: '104', tagColor: 'Blue', tagType: 'EID', sex: 'Heifer', color: 'Red',
+        description: 'Baldy', status: 'Active', pasture: 'North Creek', purchasePrice: 1600, purchaseDate: '2025-11-01',
+        seller: 'Home Raised', bcsBreeding: '5', bcsBreedingDate: '2026-05-12', bcsCalving: '4', bcsCalvingDate: '2026-03-01',
+        breedingDate: '2026-05-12', dueDate: '2027-02-19', bullUsed: 'B-501', star: false, regNum: '', nursingDiff: false, nursingNotes: '',
+        notes: 'Watch condition score heading into winter.',
+        vaccinations: [],
+        wormings: [],
+        medications: [{ id: 'm1', date: '2026-04-02', product: 'Draxxin', price: 11.40, mlUsed: 6, bottleId: 'mi_1', notes: 'Mild respiratory signs' }]
+      },
+      {
+        id: 'h_501', tagNum: '501', tagColor: 'Orange', tagType: 'Large', sex: 'Bull', color: 'Black',
+        description: 'Solid', status: 'Active', pasture: 'Home Meadow', purchasePrice: 4800, purchaseDate: '2024-02-18',
+        seller: 'High Plains Angus', bcsBreeding: '', bcsCalving: '', regNum: 'AAA 20498112', star: true,
+        notes: 'Low birth weight herd sire.',
+        vaccinations: [], wormings: [], medications: []
+      }
+    ],
+    calves: [
+      {
+        id: 'c_1', tagNum: '601', tagColor: 'Green', tagType: 'Small', sex: 'Heifer', color: 'Black',
+        description: 'Solid', damTag: '101', birthDate: '2026-02-20', birthWt: 76, weanWt: 540, weanDate: '2026-09-20',
+        pasture: 'Home Meadow', retained: true, retainedPrice: 1450, outcome: 'Retained', notes: 'Strong replacement heifer.',
+        vaccinations: [], wormings: [], medications: []
+      },
+      {
+        id: 'c_2', tagNum: '602', tagColor: 'Yellow', tagType: 'Lost', sex: 'Steer', color: 'Red',
+        description: 'Baldy', damTag: '104', birthDate: '2026-03-01', birthWt: 82, weanWt: 585, weanDate: '2026-09-20',
+        pasture: 'North Creek', retained: false, retainedPrice: 0, outcome: 'Active', notes: 'Needs replacement tag.',
+        vaccinations: [], wormings: [], medications: []
+      }
+    ],
+    beefSales: [
+      { id: 'bs_1', date: '2026-10-15', buyer: 'Local Market', description: '2 Steers (2025 crop)', head: 2, amount: 3420, notes: 'Fall sale' }
+    ],
+    pastures: [
+      { id: 'p_1', name: 'Home Meadow', acres: 120, notes: 'Irrigated summer pasture' },
+      { id: 'p_2', name: 'North Creek', acres: 240, notes: 'Dryland hill pasture' }
+    ],
+    pastureMovements: [
+      { id: 'pm_1', date: '2026-06-01', from: 'Home Meadow', to: 'North Creek', count: 2, tags: '104, 602', notes: 'Rotated for summer grass' }
+    ],
+    feedPurchases: [
+      { id: 'fp_1', date: '2026-10-05', description: 'Alfalfa 3-String Bales', totalPrice: 2400, totalWeight: 12000, bales: 100, notes: 'First cutting, clean hay' },
+      { id: 'fp_2', date: '2026-11-12', description: 'Meadow Grass Round Bales', totalPrice: 1125, totalWeight: 15000, bales: 15, notes: 'Winter stockpile' }
+    ],
+    medInventory: [
+      { id: 'mi_1', category: 'Medication', productName: 'Draxxin', datePurchased: '2026-02-10', bottlePrice: 190.00, bottleSize: 100, notes: 'Exp 2028-01' },
+      { id: 'mi_2', category: 'Wormer', productName: 'Ivomec Pour-On', datePurchased: '2026-03-01', bottlePrice: 140.00, bottleSize: 1000, notes: '1 mL / 22 lb' }
+    ],
+    expenses: [
+      { id: 'ex_1', category: 'Pasture Lease (AUM)', date: '2026-05-01', name: 'North Creek Lease', head: 25, months: 4, rate: 28, amount: 2800, description: '25 head × 4 mos × $28/AUM' },
+      { id: 'ex_2', category: 'Day Work Paid', date: '2026-09-20', name: 'Jake Miller', amount: 250, description: 'Weaning & sorting crew' },
+      { id: 'ex_3', category: 'Misc', date: '2026-08-14', name: 'Co-op Supply', amount: 185.50, description: 'Salt blocks & fence staples' }
+    ],
+    dailyChecks: []
+  };
+}
+
+function normalizeState(raw) {
+  const base = defaultData();
+  if (!raw || typeof raw !== 'object') return base;
+  const out = { ...base, ...raw };
+  const arrKeys = ['herd', 'calves', 'beefSales', 'pastures', 'pastureMovements', 'feedPurchases', 'medInventory', 'expenses', 'dailyChecks'];
+  arrKeys.forEach(k => {
+    if (!Array.isArray(out[k])) out[k] = [];
+  });
+  // Ensure animal sub-arrays exist
+  out.herd.forEach(a => {
+    if (!Array.isArray(a.vaccinations)) a.vaccinations = [];
+    if (!Array.isArray(a.wormings)) a.wormings = [];
+    if (!Array.isArray(a.medications)) a.medications = [];
+    if (!a.tagNum && a.tag) a.tagNum = a.tag;
+  });
+  out.calves.forEach(c => {
+    if (!Array.isArray(c.vaccinations)) c.vaccinations = [];
+    if (!Array.isArray(c.wormings)) c.wormings = [];
+    if (!Array.isArray(c.medications)) c.medications = [];
+  });
+  return out;
+}
+
+let state = loadState();
+let currentView = 'dashboard';
+let selectedIds = new Set();
+let selectedType = 'herd'; // 'herd' or 'calves'
+let syncTimer = null;
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return defaultData();
+    return normalizeState(JSON.parse(raw));
+  } catch (e) {
+    return defaultData();
+  }
+}
+
+function saveState(skipSync = false) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {
+    console.error('Save error:', e);
+  }
+  if (!skipSync) scheduleAutoPush();
+  updateSyncDots();
+}
+
+function updateSyncDots() {
+  const url = localStorage.getItem(SHEETS_URL_KEY) || '';
+  const meta = JSON.parse(localStorage.getItem(SHEETS_META_KEY) || '{}');
+  const cls = url && meta.lastSynced ? 'sync-dot ok' : (url ? 'sync-dot pending' : 'sync-dot');
+  const sDot = document.getElementById('sidebarSyncDot');
+  const mDot = document.getElementById('mobileSyncDot');
+  if (sDot) sDot.className = cls;
+  if (mDot) mDot.className = cls;
+}
+
+function scheduleAutoPush() {
+  const url = localStorage.getItem(SHEETS_URL_KEY) || '';
+  const meta = JSON.parse(localStorage.getItem(SHEETS_META_KEY) || '{}');
+  if (!url || !meta.autoSync) return;
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(() => pushToSheets(true), 1200);
+}
+
+async function pushToSheets(silent = false) {
+  const url = localStorage.getItem(SHEETS_URL_KEY) || '';
+  if (!url) {
+    if (!silent) alert('Please enter your Google Apps Script Web App /exec URL first.');
+    return;
+  }
+  try {
+    const payload = JSON.stringify(state);
+    await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: payload
+    });
+    const meta = JSON.parse(localStorage.getItem(SHEETS_META_KEY) || '{}');
+    meta.lastSynced = new Date().toISOString();
+    localStorage.setItem(SHEETS_META_KEY, JSON.stringify(meta));
+    updateSyncDots();
+    if (!silent) alert('Successfully pushed to Google Sheets!');
+  } catch (e) {
+    if (!silent) alert('Push failed: ' + e.message);
+  }
+}
+
+async function pullFromSheets() {
+  const url = localStorage.getItem(SHEETS_URL_KEY) || '';
+  if (!url) {
+    alert('No Google Sheets URL configured yet.');
+    return;
+  }
+  try {
+    const res = await fetch(url);
+    const data = await res.json();
+    state = normalizeState(data);
+    saveState(true);
+    const meta = JSON.parse(localStorage.getItem(SHEETS_META_KEY) || '{}');
+    meta.lastSynced = new Date().toISOString();
+    localStorage.setItem(SHEETS_META_KEY, JSON.stringify(meta));
+    updateSyncDots();
+    renderCurrentView();
+    alert('Pulled latest data from Google Sheets!');
+  } catch (e) {
+    alert('Pull failed: ' + e.message);
+  }
+}
+
+/* =====================================================================
+   NAVIGATION
+===================================================================== */
+function go(view) {
+  currentView = view;
+  clearSelection();
+  document.querySelectorAll('.nav-btn, .mobile-nav button').forEach(btn => {
+    const tab = btn.getAttribute('data-tab') || btn.getAttribute('data-view');
+    btn.classList.toggle('active', tab === view);
+  });
+  renderCurrentView();
+}
+
+function renderCurrentView() {
+  if (currentView === 'dashboard') renderDashboard();
+  else if (currentView === 'herd') renderHerd();
+  else if (currentView === 'calves') renderCalves();
+  else if (currentView === 'pastures') renderPastures();
+  else if (currentView === 'health') renderHealth();
+  else if (currentView === 'performers') renderPerformers();
+  else if (currentView === 'expenses') renderExpenses();
+}
+
+/* =====================================================================
+   FINANCIAL CALCULATIONS
+===================================================================== */
+function getMedPerMl(bottle) {
+  const price = Number(bottle?.bottlePrice) || 0;
+  const size = Number(bottle?.bottleSize) || 0;
+  return size > 0 ? price / size : 0;
+}
+
+function calcTotalHerdValue() {
+  const herdVal = (state.herd || [])
+    .filter(a => a.status === 'Active')
+    .reduce((s, a) => s + (Number(a.purchasePrice) || 0), 0);
+  const retainedVal = (state.calves || [])
+    .filter(c => c.retained)
+    .reduce((s, c) => s + (Number(c.retainedPrice) || 0), 0);
+  return herdVal + retainedVal;
+}
+
+function calcTotalSales() {
+  return (state.beefSales || []).reduce((s, b) => s + (Number(b.amount) || 0), 0);
+}
+
+function calcTotalExpenses() {
+  const op = (state.expenses || []).reduce((s, e) => s + (Number(e.amount) || 0), 0);
+  const feed = (state.feedPurchases || []).reduce((s, f) => s + (Number(f.totalPrice) || 0), 0);
+  const meds = (state.medInventory || []).reduce((s, m) => s + (Number(m.bottlePrice) || 0), 0);
+  return op + feed + meds;
+}
+
+/* =====================================================================
+   1. DASHBOARD
+===================================================================== */
+function renderDashboard() {
+  const activeHerd = (state.herd || []).filter(a => a.status === 'Active');
+  const activeCalves = (state.calves || []).filter(c => c.outcome !== 'Sold');
+  const herdValue = calcTotalHerdValue();
+  const sales = calcTotalSales();
+  const expenses = calcTotalExpenses();
+  const netCash = sales - expenses;
+
+  const lostTags = [...activeHerd, ...activeCalves].filter(a => a.tagType === 'Lost');
+  const thinCows = activeHerd.filter(a =>
+    (a.bcsBreeding && Number(a.bcsBreeding) <= 4) ||
+    (a.bcsCalving && Number(a.bcsCalving) <= 4)
+  );
+  const sheetsUrl = localStorage.getItem(SHEETS_URL_KEY) || '';
+  const meta = JSON.parse(localStorage.getItem(SHEETS_META_KEY) || '{}');
+
+  const root = document.getElementById('viewRoot');
+  root.innerHTML = `
+    ${sheetsUrl && !meta.lastSynced ? `
+      <div class="banner-amber">
+        <span><strong>Google Sheets connected.</strong> Pull your latest sheet data before editing so you don't overwrite changes.</span>
+        <button class="btn btn-sm" onclick="pullFromSheets()">↓ Pull from Sheets</button>
+      </div>` : ''}
+
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Sunrise Cattle Company</h1>
+        <div class="page-sub">Breeding herd overview, daily checks, feed &amp; financial snapshot.</div>
+      </div>
+      <div class="flex gap-2 flex-wrap">
+        <button class="btn btn-outline" onclick="openDailyCheckModal()">✓ Daily Check</button>
+        <button class="btn" onclick="openAnimalModal('herd')">+ Add Animal</button>
+      </div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Active Breeding Herd</div>
+        <div class="kpi-val">${activeHerd.length}</div>
+        <div class="kpi-sub">${activeHerd.filter(a => a.sex === 'Bull').length} bulls · ${activeHerd.filter(a => a.sex !== 'Bull').length} cows/heifers</div>
+      </div>
+      <div class="kpi-card slate-top">
+        <div class="kpi-label">Calves on Ground</div>
+        <div class="kpi-val">${activeCalves.length}</div>
+        <div class="kpi-sub">${activeCalves.filter(c => c.retained).length} retained heifers</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Total Herd Value</div>
+        <div class="kpi-val">$${herdValue.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 })}</div>
+        <div class="kpi-sub">Active herd + retained heifers</div>
+      </div>
+      <div class="kpi-card slate-top">
+        <div class="kpi-label">Net Cash Flow</div>
+        <div class="kpi-val" style="color:${netCash >= 0 ? 'var(--green)' : 'var(--red)'}">
+          ${netCash >= 0 ? '+' : '-'}$${Math.abs(netCash).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
         </div>
+        <div class="kpi-sub">Sales $${sales.toFixed(0)} − Exp $${expenses.toFixed(0)}</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin:0 0 10px;color:var(--slate)">Ranch Attention</h3>
+      ${lostTags.length === 0 && thinCows.length === 0
+        ? `<div style="color:var(--muted);font-size:13px;">All caught up! No lost tags or thin cows (BCS ≤ 4) flagged.</div>`
+        : `<div style="display:flex;flex-direction:column;gap:8px;font-size:13px;">
+            ${lostTags.length ? `<div><span class="badge badge-red">Lost Tags (${lostTags.length})</span> ${lostTags.map(a => '#' + escapeHtml(a.tagNum)).join(', ')}</div>` : ''}
+            ${thinCows.length ? `<div><span class="badge badge-amber">Thin Cows BCS ≤ 4 (${thinCows.length})</span> ${thinCows.map(a => '#' + escapeHtml(a.tagNum) + ` (B:${a.bcsBreeding||'-'}/C:${a.bcsCalving||'-'})`).join(', ')}</div>` : ''}
+          </div>`
+      }
+    </div>
+  `;
+}
+
+/* =====================================================================
+   2. BREEDING HERD
+===================================================================== */
+function renderHerd() {
+  const list = state.herd || [];
+  const root = document.getElementById('viewRoot');
+  root.innerHTML = `
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Breeding Herd</h1>
+        <div class="page-sub">${list.filter(a => a.status === 'Active').length} active head · Select checkboxes for batch actions</div>
+      </div>
+      <button class="btn" onclick="openAnimalModal('herd')">+ Add Animal</button>
+    </div>
+
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th><input type="checkbox" onchange="toggleSelectAll('herd', this.checked)" /></th>
+              <th>★</th>
+              <th>Tag</th>
+              <th>Sex / Color</th>
+              <th>Desc</th>
+              <th>Pasture</th>
+              <th>BCS (B/C)</th>
+              <th>Value</th>
+              <th>Health Logs</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${list.length === 0 ? `<tr><td colspan="10" style="text-align:center;color:var(--muted);padding:16px;">No animals in herd yet.</td></tr>` :
+              list.map(a => {
+                const lowBcs = (a.bcsBreeding && Number(a.bcsBreeding) <= 4) || (a.bcsCalving && Number(a.bcsCalving) <= 4);
+                const hCount = (a.vaccinations?.length || 0) + (a.wormings?.length || 0) + (a.medications?.length || 0);
+                return `
+                  <tr>
+                    <td><input type="checkbox" ${selectedIds.has(a.id) ? 'checked' : ''} onchange="toggleSelect('herd', '${a.id}', this.checked)" /></td>
+                    <td><button class="btn btn-sm btn-outline" style="padding:2px 6px;" onclick="toggleStar('${a.id}')">${a.star ? '⭐' : '☆'}</button></td>
+                    <td>
+                      <strong>#${escapeHtml(a.tagNum)}</strong>
+                      <div style="font-size:11px;color:var(--muted)">${escapeHtml(a.tagColor || '')} ${a.tagType === 'Lost' ? '<span class="badge badge-red">Lost</span>' : escapeHtml(a.tagType || '')}</div>
+                    </td>
+                    <td>${escapeHtml(a.sex || '')}<div style="font-size:11px;color:var(--muted)">${escapeHtml(a.color || '')}</div></td>
+                    <td>${escapeHtml(a.description || '')}</td>
+                    <td>${escapeHtml(a.pasture || '')}</td>
+                    <td>${a.bcsBreeding || a.bcsCalving ? `<span class="badge ${lowBcs ? 'badge-red' : ''}">B:${a.bcsBreeding || '-'} / C:${a.bcsCalving || '-'}</span>` : '-'}</td>
+                    <td>$${(Number(a.purchasePrice) || 0).toLocaleString()}</td>
+                    <td><span class="badge badge-slate">${hCount} logs</span></td>
+                    <td style="white-space:nowrap;">
+                      <button class="btn btn-sm btn-outline" onclick="openAnimalModal('herd', '${a.id}')">Edit</button>
+                      <button class="btn btn-sm btn-outline-danger" onclick="deleteAnimal('herd', '${a.id}')">Del</button>
+                    </td>
+                  </tr>`;
+              }).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function toggleStar(id) {
+  const a = (state.herd || []).find(x => x.id === id);
+  if (!a) return;
+  a.star = !a.star;
+  saveState();
+  renderCurrentView();
+}
+
+/* =====================================================================
+   3. CALVES & BEEF SALES
+===================================================================== */
+function renderCalves() {
+  const calves = state.calves || [];
+  const sales = state.beefSales || [];
+  const root = document.getElementById('viewRoot');
+  root.innerHTML = `
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Calves &amp; Beef Sales</h1>
+        <div class="page-sub">Track weaning weights, retained heifers, and direct beef sales.</div>
+      </div>
+      <div class="flex gap-2">
+        <button class="btn btn-outline" onclick="openBeefSaleModal()">+ Add Beef Sale</button>
+        <button class="btn" onclick="openAnimalModal('calves')">+ Add Calf</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin:0 0 10px;color:var(--slate)">Calves</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th><input type="checkbox" onchange="toggleSelectAll('calves', this.checked)" /></th>
+              <th>Tag</th>
+              <th>Dam</th>
+              <th>Sex / Desc</th>
+              <th>Pasture</th>
+              <th>Birth / Wean Wt</th>
+              <th>Status / Value</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${calves.length === 0 ? `<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:14px;">No calves logged yet.</td></tr>` :
+              calves.map(c => `
+                <tr>
+                  <td><input type="checkbox" ${selectedIds.has(c.id) ? 'checked' : ''} onchange="toggleSelect('calves', '${c.id}', this.checked)" /></td>
+                  <td><strong>#${escapeHtml(c.tagNum)}</strong><div style="font-size:11px;color:var(--muted)">${escapeHtml(c.tagColor || '')} ${c.tagType === 'Lost' ? '<span class="badge badge-red">Lost</span>' : ''}</div></td>
+                  <td>#${escapeHtml(c.damTag || '-')}</td>
+                  <td>${escapeHtml(c.sex || '')} · ${escapeHtml(c.description || '')}</td>
+                  <td>${escapeHtml(c.pasture || '')}</td>
+                  <td>${c.birthWt || '-'} lb / ${c.weanWt || '-'} lb</td>
+                  <td>${c.retained ? `<span class="badge badge-green">Retained $${(Number(c.retainedPrice)||0).toLocaleString()}</span>` : escapeHtml(c.outcome || 'Active')}</td>
+                  <td style="white-space:nowrap;">
+                    <button class="btn btn-sm btn-outline" onclick="openAnimalModal('calves', '${c.id}')">Edit</button>
+                    <button class="btn btn-sm btn-outline-danger" onclick="deleteAnimal('calves', '${c.id}')">Del</button>
+                  </td>
+                </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin:0 0 10px;color:var(--slate)">Beef Sales</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Date</th><th>Buyer</th><th>Description</th><th>Head</th><th>Amount</th><th>Actions</th></tr>
+          </thead>
+          <tbody>
+            ${sales.length === 0 ? `<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:14px;">No beef sales logged yet.</td></tr>` :
+              sales.map(s => `
+                <tr>
+                  <td>${escapeHtml(s.date || '')}</td>
+                  <td>${escapeHtml(s.buyer || '')}</td>
+                  <td>${escapeHtml(s.description || '')}</td>
+                  <td>${s.head || 1}</td>
+                  <td><strong>$${(Number(s.amount)||0).toFixed(2)}</strong></td>
+                  <td style="white-space:nowrap;">
+                    <button class="btn btn-sm btn-outline" onclick="openBeefSaleModal('${s.id}')">Edit</button>
+                    <button class="btn btn-sm btn-outline-danger" onclick="deleteBeefSale('${s.id}')">Del</button>
+                  </td>
+                </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function openBeefSaleModal(id = null) {
+  const rec = id ? (state.beefSales || []).find(x => x.id === id) : { date: todayISO(), buyer: '', description: '', head: 1, amount: '', notes: '' };
+  showModal(id ? 'Edit Beef Sale' : 'Add Beef Sale', `
+    <div class="form-grid">
+      <div><label>Date</label><input type="date" id="bs-date" value="${escapeHtml(rec.date || todayISO())}" /></div>
+      <div><label>Buyer</label><input type="text" id="bs-buyer" value="${escapeHtml(rec.buyer || '')}" /></div>
+      <div><label>Head</label><input type="number" id="bs-head" min="1" value="${rec.head || 1}" /></div>
+      <div><label>Amount ($)</label><input type="number" id="bs-amount" step="0.01" value="${rec.amount || ''}" /></div>
+      <div style="grid-column:1/-1"><label>Description</label><input type="text" id="bs-desc" value="${escapeHtml(rec.description || '')}" /></div>
+    </div>
+  `, () => {
+    const obj = {
+      id: id || uid('bs'),
+      date: document.getElementById('bs-date').value,
+      buyer: document.getElementById('bs-buyer').value.trim(),
+      head: parseInt(document.getElementById('bs-head').value, 10) || 1,
+      amount: parseFloat(document.getElementById('bs-amount').value) || 0,
+      description: document.getElementById('bs-desc').value.trim()
+    };
+    if (id) {
+      const i = state.beefSales.findIndex(x => x.id === id);
+      if (i >= 0) state.beefSales[i] = obj;
+    } else state.beefSales.push(obj);
+    saveState();
+    closeModal();
+    renderCalves();
+  });
+}
+
+function deleteBeefSale(id) {
+  state.beefSales = (state.beefSales || []).filter(x => x.id !== id);
+  saveState();
+  renderCalves();
+}
+
+/* =====================================================================
+   4. PASTURES & WEATHER
+===================================================================== */
+function renderPastures() {
+  const pastures = state.pastures || [];
+  const moves = state.pastureMovements || [];
+  const root = document.getElementById('viewRoot');
+  root.innerHTML = `
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Pastures &amp; Weather</h1>
+        <div class="page-sub">Manage pastures and view recent herd movement logs.</div>
+      </div>
+      <button class="btn" onclick="openAddPastureModal()">+ Add Pasture</button>
+    </div>
+
+    <div class="kpi-grid">
+      ${pastures.map(p => {
+        const count = (state.herd || []).filter(a => a.status === 'Active' && a.pasture === p.name).length;
+        return `
+          <div class="kpi-card">
+            <div class="kpi-label">${escapeHtml(p.name)}</div>
+            <div class="kpi-val">${count} head</div>
+            <div class="kpi-sub">${p.acres || 0} acres · ${escapeHtml(p.notes || '')}</div>
+          </div>`;
+      }).join('')}
+    </div>
+
+    <div class="card">
+      <h3 style="margin:0 0 10px;color:var(--slate)">Recent Pasture Movements</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Date</th><th>From → To</th><th>Count</th><th>Tags</th><th>Notes</th></tr></thead>
+          <tbody>
+            ${moves.length === 0 ? `<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:14px;">No movements recorded yet.</td></tr>` :
+              moves.slice().reverse().map(m => `
+                <tr>
+                  <td>${escapeHtml(m.date || '')}</td>
+                  <td><strong>${escapeHtml(m.from || '')} → ${escapeHtml(m.to || '')}</strong></td>
+                  <td>${m.count || 0}</td>
+                  <td>${escapeHtml(m.tags || '')}</td>
+                  <td>${escapeHtml(m.notes || '')}</td>
+                </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function openAddPastureModal() {
+  showModal('Add Pasture', `
+    <div class="form-grid">
+      <div><label>Pasture Name</label><input type="text" id="p-name" /></div>
+      <div><label>Acres</label><input type="number" id="p-acres" /></div>
+      <div style="grid-column:1/-1"><label>Notes</label><input type="text" id="p-notes" /></div>
+    </div>
+  `, () => {
+    const name = document.getElementById('p-name').value.trim();
+    if (!name) return;
+    state.pastures.push({ id: uid('p'), name, acres: parseFloat(document.getElementById('p-acres').value) || 0, notes: document.getElementById('p-notes').value.trim() });
+    saveState();
+    closeModal();
+    renderPastures();
+  });
+}
+
+/* =====================================================================
+   5. HEALTH RECORDS
+===================================================================== */
+function renderHealth() {
+  const rows = [];
+  (state.herd || []).concat(state.calves || []).forEach(a => {
+    (a.vaccinations || []).forEach(v => rows.push({ tag: a.tagNum, type: 'Vaccination', date: v.date, product: v.name, ml: '', price: v.price || 0, notes: v.notes || '' }));
+    (a.wormings || []).forEach(w => rows.push({ tag: a.tagNum, type: 'Wormer', date: w.date, product: w.product, ml: w.mlUsed || '', price: w.price || 0, notes: w.notes || '' }));
+    (a.medications || []).forEach(m => rows.push({ tag: a.tagNum, type: 'Medication', date: m.date, product: m.product, ml: m.mlUsed || '', price: m.price || 0, notes: m.notes || '' }));
+  });
+  rows.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+  const root = document.getElementById('viewRoot');
+  root.innerHTML = `
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Health Records</h1>
+        <div class="page-sub">All vaccinations, wormings, and medications across herd and calves.</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Date</th><th>Tag</th><th>Type</th><th>Product</th><th>mL Used</th><th>Price</th><th>Notes</th></tr></thead>
+          <tbody>
+            ${rows.length === 0 ? `<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:14px;">No health logs yet. Edit an animal or run a Batch Action to log treatments.</td></tr>` :
+              rows.map(r => `
+                <tr>
+                  <td>${escapeHtml(r.date || '')}</td>
+                  <td><strong>#${escapeHtml(r.tag)}</strong></td>
+                  <td><span class="badge">${escapeHtml(r.type)}</span></td>
+                  <td>${escapeHtml(r.product || '')}</td>
+                  <td>${r.ml ? r.ml + ' mL' : '-'}</td>
+                  <td>$${(Number(r.price) || 0).toFixed(2)}</td>
+                  <td>${escapeHtml(r.notes || '')}</td>
+                </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+/* =====================================================================
+   6. HIGH PERFORMERS
+===================================================================== */
+function renderPerformers() {
+  const stars = (state.herd || []).filter(a => a.star);
+  const root = document.getElementById('viewRoot');
+  root.innerHTML = `
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">High Performers</h1>
+        <div class="page-sub">Starred breeding animals and body condition scores.</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Tag</th><th>Sex</th><th>Pasture</th><th>BCS (B/C)</th><th>Notes</th></tr></thead>
+          <tbody>
+            ${stars.length === 0 ? `<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:14px;">Star animals in the Breeding Herd tab to highlight them here.</td></tr>` :
+              stars.map(a => `
+                <tr>
+                  <td><strong>⭐ #${escapeHtml(a.tagNum)}</strong></td>
+                  <td>${escapeHtml(a.sex || '')}</td>
+                  <td>${escapeHtml(a.pasture || '')}</td>
+                  <td>${a.bcsBreeding || a.bcsCalving ? `B:${a.bcsBreeding || '-'} / C:${a.bcsCalving || '-'}` : '-'}</td>
+                  <td>${escapeHtml(a.notes || '')}</td>
+                </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+/* =====================================================================
+   7. NEW 'FEED & EXPENSES' TAB (data-tab="expenses")
+===================================================================== */
+function renderExpenses() {
+  const feeds = state.feedPurchases || [];
+  const meds = state.medInventory || [];
+  const ops = state.expenses || [];
+
+  // Feed KPIs
+  const totalFeedSpend = feeds.reduce((s, f) => s + (Number(f.totalPrice) || 0), 0);
+  const totalFeedLb = feeds.reduce((s, f) => s + (Number(f.totalWeight) || 0), 0);
+  const totalBales = feeds.reduce((s, f) => s + (Number(f.bales) || 0), 0);
+  const avgPerBale = totalBales > 0 ? totalFeedSpend / totalBales : 0;
+  const avgPerLb = totalFeedLb > 0 ? totalFeedSpend / totalFeedLb : 0;
+
+  // Med/Wormer Inventory KPIs
+  const totalMedSpend = meds.reduce((s, m) => s + (Number(m.bottlePrice) || 0), 0);
+  const totalMedMl = meds.reduce((s, m) => s + (Number(m.bottleSize) || 0), 0);
+  const medCount = meds.filter(m => m.category === 'Medication').length;
+  const wormerCount = meds.filter(m => m.category === 'Wormer').length;
+
+  const root = document.getElementById('viewRoot');
+  root.innerHTML = `
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">🌾 Feed &amp; Expenses</h1>
+        <div class="page-sub">Hay &amp; feed purchases, on-hand medication/wormer bottles, and ranch operating expenses.</div>
+      </div>
+    </div>
+
+    <!-- HAY & FEED PURCHASES LOG -->
+    <div class="card" data-section="feed-purchases">
+      <h3 style="margin:0 0 12px;color:var(--slate)">Hay &amp; Feed Purchases Log</h3>
+      <div class="inv-kpi-grid">
+        <div class="inv-kpi-card"><div class="inv-kpi-label">Total Feed Spend</div><div class="inv-kpi-val">$${totalFeedSpend.toFixed(2)}</div></div>
+        <div class="inv-kpi-card slate-top"><div class="inv-kpi-label">Total Bales</div><div class="inv-kpi-val">${totalBales.toLocaleString()}</div></div>
+        <div class="inv-kpi-card"><div class="inv-kpi-label">Avg $/Bale</div><div class="inv-kpi-val">$${avgPerBale.toFixed(2)}</div></div>
+        <div class="inv-kpi-card slate-top"><div class="inv-kpi-label">Avg $/lb</div><div class="inv-kpi-val">$${avgPerLb.toFixed(4)}</div></div>
       </div>
 
-      <nav class="nav">
-        <button class="nav-btn active" data-view="dashboard" onclick="go('dashboard')">🏠 Dashboard</button>
-        <button class="nav-btn" data-view="herd" onclick="go('herd')">🐄 Breeding Herd</button>
-        <button class="nav-btn" data-view="calves" onclick="go('calves')">🐮 Calves &amp; Beef Sales</button>
-        <button class="nav-btn" data-view="pastures" onclick="go('pastures')">🌤 Pastures &amp; Weather</button>
-        <button class="nav-btn" data-view="health" onclick="go('health')">💉 Health Records</button>
-        <button class="nav-btn" data-view="performers" onclick="go('performers')">⭐ High Performers</button>
-        <button class="nav-btn" data-view="expenses" onclick="go('expenses')">💵 Expenses</button>
-      </nav>
+      <form id="feedPurchaseForm" onsubmit="saveFeedPurchase(event)" style="margin-bottom:14px;">
+        <input type="hidden" id="fp-id" />
+        <div class="inv-form-grid">
+          <div><label>Date</label><input type="date" id="fp-date" value="${todayISO()}" required /></div>
+          <div style="grid-column:span 2"><label>Description</label><input type="text" id="fp-desc" placeholder="e.g., Alfalfa 3-string bales" required /></div>
+          <div><label>Total Price ($)</label><input type="number" id="fp-price" step="0.01" min="0" placeholder="0.00" oninput="updateFeedLiveCalc()" required /></div>
+          <div><label>Total Weight (lb)</label><input type="number" id="fp-weight" step="0.01" min="0" placeholder="0" oninput="updateFeedLiveCalc()" /></div>
+          <div><label># of Bales</label><input type="number" id="fp-bales" step="1" min="0" placeholder="0" oninput="updateFeedLiveCalc()" /></div>
+          <div><label>Notes</label><input type="text" id="fp-notes" placeholder="Supplier, cutting..." /></div>
+        </div>
+        <div class="flex flex-wrap justify-between items-center gap-2" style="margin-top:10px;">
+          <div class="flex gap-2 flex-wrap">
+            <span class="inv-calc-pill" id="fp-live-bale">$/Bale: $0.00</span>
+            <span class="inv-calc-pill" id="fp-live-lb">$/lb: $0.0000</span>
+          </div>
+          <div class="flex gap-2">
+            <button type="button" class="btn btn-outline btn-sm hidden" id="fp-cancel-btn" onclick="resetFeedForm()">Cancel</button>
+            <button type="submit" class="btn btn-sm" id="fp-submit-btn">+ Add Feed Purchase</button>
+          </div>
+        </div>
+      </form>
 
-      <div class="side-footer">
-        <button class="side-util-btn" onclick="openDailyCheck()">✓ Daily Herd Check</button>
-        <button class="side-util-btn" onclick="openSheetsModal()" style="display:flex;align-items:center;justify-content:space-between;gap:6px">
-          <span>📊 Excel / Sheets</span>
-          <span class="sync-dot" id="sidebarSyncDot" title="Sync status"></span>
-        </button>
-        <button class="side-util-btn" onclick="exportJsonBackup()">⬇ Export JSON Backup</button>
-        <button class="side-util-btn" onclick="document.getElementById('restoreFileInput').click()">⬆ Restore JSON Backup</button>
-        <input type="file" id="restoreFileInput" accept=".json" class="hidden" onchange="handleRestoreFile(event)" />
-        <button class="side-util
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Date</th><th>Description</th><th>Total Price</th><th>Weight (lb)</th><th>Bales</th><th>$/Bale</th><th>$/lb</th><th>Notes</th><th>Actions</th></tr></thead>
+          <tbody>
+            ${feeds.length === 0 ? `<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:14px;">No feed purchases logged yet.</td></tr>` :
+              feeds.slice().sort((a,b) => (b.date||'').localeCompare(a.date||'')).map(f => {
+                const perBale = Number(f.bales) > 0 ? (Number(f.totalPrice)||0) / Number(f.bales) : 0;
+                const perLb = Number(f.totalWeight) > 0 ? (Number(f.totalPrice)||0) / Number(f.totalWeight) : 0;
+                return `
+                  <tr>
+                    <td>${escapeHtml(f.date || '')}</td>
+                    <td><strong>${escapeHtml(f.description || '')}</strong></td>
+                    <td>$${(Number(f.totalPrice)||0).toFixed(2)}</td>
+                    <td>${(Number(f.totalWeight)||0).toLocaleString()}</td>
+                    <td>${Number(f.bales)||0}</td>
+                    <td>$${perBale.toFixed(2)}</td>
+                    <td>$${perLb.toFixed(4)}</td>
+                    <td>${escapeHtml(f.notes || '')}</td>
+                    <td style="white-space:nowrap;">
+                      <button class="btn btn-sm btn-outline" onclick="editFeedPurchase('${f.id}')">Edit</button>
+                      <button class="btn btn-sm btn-outline-danger" onclick="deleteFeedPurchase('${f.id}')">Delete</button>
+                    </td>
+                  </tr>`;
+              }).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- MEDICATIONS & WORMER ON-HAND INVENTORY -->
+    <div class="card" data-section="med-inventory">
+      <h3 style="margin:0 0 12px;color:var(--slate)">Medications &amp; Wormer On-Hand Inventory</h3>
+      <div class="inv-kpi-grid">
+        <div class="inv-kpi-card"><div class="inv-kpi-label">Total Bottle Spend</div><div class="inv-kpi-val">$${totalMedSpend.toFixed(2)}</div></div>
+        <div class="inv-kpi-card slate-top"><div class="inv-kpi-label">Total Volume (mL)</div><div class="inv-kpi-val">${totalMedMl.toLocaleString()} mL</div></div>
+        <div class="inv-kpi-card"><div class="inv-kpi-label">Medication Bottles</div><div class="inv-kpi-val">${medCount}</div></div>
+        <div class="inv-kpi-card slate-top"><div class="inv-kpi-label">Wormer Bottles</div><div class="inv-kpi-val">${wormerCount}</div></div>
+      </div>
+
+      <form id="medInvForm" onsubmit="saveMedInventory(event)" style="margin-bottom:14px;">
+        <input type="hidden" id="mi-id" />
+        <div class="inv-form-grid">
+          <div>
+            <label>Category</label>
+            <select id="mi-category" required>
+              <option value="Medication">Medication</option>
+              <option value="Wormer">Wormer</option>
+            </select>
+          </div>
+          <div style="grid-column:span 2"><label>Product Name</label><input type="text" id="mi-name" placeholder="e.g., Draxxin, Ivomec Pour-On" required /></div>
+          <div><label>Date Purchased</label><input type="date" id="mi-date" value="${todayISO()}" required /></div>
+          <div><label>Bottle Price ($)</label><input type="number" id="mi-price" step="0.01" min="0" placeholder="0.00" oninput="updateMedLiveCalc()" required /></div>
+          <div><label>Bottle Size (mL)</label><input type="number" id="mi-size" step="0.01" min="0" placeholder="250" oninput="updateMedLiveCalc()" required /></div>
+          <div><label>Notes</label><input type="text" id="mi-notes" placeholder="Lot #, exp date..." /></div>
+        </div>
+        <div class="flex flex-wrap justify-between items-center gap-2" style="margin-top:10px;">
+          <span class="inv-calc-pill" id="mi-live-ml">$/mL: $0.0000</span>
+          <div class="flex gap-2">
+            <button type="button" class="btn btn-outline btn-sm hidden" id="mi-cancel-btn" onclick="resetMedInvForm()">Cancel</button>
+            <button type="submit" class="btn btn-sm" id="mi-submit-btn">+ Add Bottle</button>
+          </div>
+        </div>
+      </form>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Category</th><th>Product Name</th><th>Date Purchased</th><th>Bottle Price</th><th>Size (mL)</th><th>$/mL</th><th>Notes</th><th>Actions</th></tr></thead>
+          <tbody>
+            ${meds.length === 0 ? `<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:14px;">No on-hand bottles added yet.</td></tr>` :
+              meds.slice().sort((a,b) => (b.datePurchased||'').localeCompare(a.datePurchased||'')).map(m => `
+                <tr>
+                  <td><span class="badge">${escapeHtml(m.category || 'Medication')}</span></td>
+                  <td><strong>${escapeHtml(m.productName || '')}</strong></td>
+                  <td>${escapeHtml(m.datePurchased || '')}</td>
+                  <td>$${(Number(m.bottlePrice)||0).toFixed(2)}</td>
+                  <td>${Number(m.bottleSize)||0} mL</td>
+                  <td><strong>$${getMedPerMl(m).toFixed(4)}</strong></td>
+                  <td>${escapeHtml(m.notes || '')}</td>
+                  <td style="white-space:nowrap;">
+                    <button class="btn btn-sm btn-outline" onclick="editMedInventory('${m.id}')">Edit</button>
+                    <button class="btn btn-sm btn-outline-danger" onclick="deleteMedInventory('${m.id}')">Delete</button>
+                  </td>
+                </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- RANCH OPERATING EXPENSES (AUM Leases, Day Work, Misc) -->
+    <div class="card">
+      <div class="flex justify-between items-center flex-wrap gap-2" style="margin-bottom:10px;">
+        <h3 style="margin:0;color:var(--slate)">Ranch Operating Expenses (Leases / Day Work / Misc)</h3>
+        <button class="btn btn-sm" onclick="openExpenseModal()">+ Add Expense</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Date</th><th>Category</th><th>Name</th><th>Description</th><th>Amount</th><th>Actions</th></tr></thead>
+          <tbody>
+            ${ops.length === 0 ? `<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:14px;">No operating expenses yet.</td></tr>` :
+              ops.map(e => `
+                <tr>
+                  <td>${escapeHtml(e.date || '')}</td>
+                  <td><span class="badge badge-slate">${escapeHtml(e.category || '')}</span></td>
+                  <td>${escapeHtml(e.name || '')}</td>
+                  <td>${escapeHtml(e.description || '')}</td>
+                  <td><strong>$${(Number(e.amount)||0).toFixed(2)}</strong></td>
+                  <td style="white-space:nowrap;">
+                    <button class="btn btn-sm btn-outline" onclick="openExpenseModal('${e.id}')">Edit</button>
+                    <button class="btn btn-sm btn-outline-danger" onclick="deleteExpense('${e.id}')">Delete</button>
+                  </td>
+                </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+/* Feed Purchases CRUD */
+function updateFeedLiveCalc() {
+  const price = parseFloat(document.getElementById('fp-price')?.value) || 0;
+  const weight = parseFloat(document.getElementById('fp-weight')?.value) || 0;
+  const bales = parseFloat(document.getElementById('fp-bales')?.value) || 0;
+  document.getElementById('fp-live-bale').textContent = `$/Bale: $${(bales > 0 ? price / bales : 0).toFixed(2)}`;
+  document.getElementById('fp-live-lb').textContent = `$/lb: $${(weight > 0 ? price / weight : 0).toFixed(4)}`;
+}
+function saveFeedPurchase(e) {
+  e.preventDefault();
+  const id = document.getElementById('fp-id').value;
+  const rec = {
+    id: id || uid('fp'),
+    date: document.getElementById('fp-date').value,
+    description: document.getElementById('fp-desc').value.trim(),
+    totalPrice: parseFloat(document.getElementById('fp-price').value) || 0,
+    totalWeight: parseFloat(document.getElementById('fp-weight').value) || 0,
+    bales: parseInt(document.getElementById('fp-bales').value, 10) || 0,
+    notes: document.getElementById('fp-notes').value.trim()
+  };
+  if (id) {
+    const idx = state.feedPurchases.findIndex(x => x.id === id);
+    if (idx !== -1) state.feedPurchases[idx] = rec;
+  } else state.feedPurchases.push(rec);
+  saveState();
+  renderExpenses();
+}
+function editFeedPurchase(id) {
+  const f = (state.feedPurchases || []).find(x => x.id === id);
+  if (!f) return;
+  document.getElementById('fp-id').value = f.id;
+  document.getElementById('fp-date').value = f.date || '';
+  document.getElementById('fp-desc').value = f.description || '';
+  document.getElementById('fp-price').value = f.totalPrice || '';
+  document.getElementById('fp-weight').value = f.totalWeight || '';
+  document.getElementById('fp-bales').value = f.bales || '';
+  document.getElementById('fp-notes').value = f.notes || '';
+  document.getElementById('fp-submit-btn').textContent = 'Save Changes';
+  document.getElementById('fp-cancel-btn').classList.remove('hidden');
+  updateFeedLiveCalc();
+}
+function deleteFeedPurchase(id) {
+  state.feedPurchases = (state.feedPurchases || []).filter(x => x.id !== id);
+  saveState();
+  renderExpenses();
+}
+function resetFeedForm() {
+  document.getElementById('feedPurchaseForm')?.reset();
+  document.getElementById('fp-id').value = '';
+  document.getElementById('fp-date').value = todayISO();
+  document.getElementById('fp-submit-btn').textContent = '+ Add Feed Purchase';
+  document.getElementById('fp-cancel-btn').classList.add('hidden');
+  updateFeedLiveCalc();
+}
+
+/* Med Inventory CRUD */
+function updateMedLiveCalc() {
+  const price = parseFloat(document.getElementById('mi-price')?.value) || 0;
+  const size = parseFloat(document.getElementById('mi-size')?.value) || 0;
+  document.getElementById('mi-live-ml').textContent = `$/mL: $${(size > 0 ? price / size : 0).toFixed(4)}`;
+}
+function saveMedInventory(e) {
+  e.preventDefault();
+  const id = document.getElementById('mi-id').value;
+  const rec = {
+    id: id || uid('mi'),
+    category: document.getElementById('mi-category').value,
+    productName: document.getElementById('mi-name').value.trim(),
+    datePurchased: document.getElementById('mi-date').value,
+    bottlePrice: parseFloat(document.getElementById('mi-price').value) || 0,
+    bottleSize: parseFloat(document.getElementById('mi-size').value) || 0,
+    notes: document.getElementById('mi-notes').value.trim()
+  };
+  if (id) {
+    const idx = state.medInventory.findIndex(x => x.id === id);
+    if (idx !== -1) state.medInventory[idx] = rec;
+  } else state.medInventory.push(rec);
+  saveState();
+  renderExpenses();
+}
+function editMedInventory(id) {
+  const m = (state.medInventory || []).find(x => x.id === id);
+  if (!m) return;
+  document.getElementById('mi-id').value = m.id;
+  document.getElementById('mi-category').value = m.category || 'Medication';
+  document.getElementById('mi-name').value = m.productName || '';
+  document.getElementById('mi-date').value = m.datePurchased || '';
+  document.getElementById('mi-price').value = m.bottlePrice || '';
+  document.getElementById('mi-size').value = m.bottleSize || '';
+  document.getElementById('mi-notes').value = m.notes || '';
+  document.getElementById('mi-submit-btn').textContent = 'Save Changes';
+  document.getElementById('mi-cancel-btn').classList.remove('hidden');
+  updateMedLiveCalc();
+}
+function deleteMedInventory(id) {
+  state.medInventory = (state.medInventory || []).filter(x => x.id !== id);
+  saveState();
+  renderExpenses();
+}
+function resetMedInvForm() {
+  document.getElementById('medInvForm')?.reset();
+  document.getElementById('mi-id').value = '';
+  document.getElementById('mi-date').value = todayISO();
+  document.getElementById('mi-submit-btn').textContent = '+ Add Bottle';
+  document.getElementById('mi-cancel-btn').classList.add('hidden');
+  updateMedLiveCalc();
+}
+
+/* General Expense Modal (AUM Lease / Day Work / Misc) */
+function openExpenseModal(id = null) {
+  const ex = id ? (state.expenses || []).find(x => x.id === id) : { category: 'Pasture Lease (AUM)', date: todayISO(), name: '', head: '', months: '', rate: '', amount: '', description: '' };
+  showModal(id ? 'Edit Expense' : 'Add Expense', `
+    <div class="form-grid">
+      <div>
+        <label>Category</label>
+        <select id="ex-cat" onchange="toggleAumFields()">
+          <option ${ex.category === 'Pasture Lease (AUM)' ? 'selected' : ''}>Pasture Lease (AUM)</option>
+          <option ${ex.category === 'Day Work Paid' ? 'selected' : ''}>Day Work Paid</option>
+          <option ${ex.category === 'Misc' ? 'selected' : ''}>Misc</option>
+        </select>
+      </div>
+      <div><label>Date</label><input type="date" id="ex-date" value="${escapeHtml(ex.date || todayISO())}" /></div>
+      <div><label>Name</label><input type="text" id="ex-name" value="${escapeHtml(ex.name || '')}" /></div>
+      <div><label>Amount ($)</label><input type="number" id="ex-amount" step="0.01" value="${ex.amount || ''}" /></div>
+    </div>
+    <div id="aum-calc-wrap" class="form-grid" style="margin-top:10px;background:var(--tan);padding:10px;border-radius:8px;${ex.category === 'Pasture Lease (AUM)' ? '' : 'display:none;'}">
+      <div><label># of Head</label><input type="number" id="ex-head" value="${ex.head || ''}" oninput="calcAumAmount()" /></div>
+      <div><label>Months</label><input type="number" id="ex-months" step="0.1" value="${ex.months || ''}" oninput="calcAumAmount()" /></div>
+      <div><label>Rate ($/AUM)</label><input type="number" id="ex-rate" step="0.01" value="${ex.rate || ''}" oninput="calcAumAmount()" /></div>
+    </div>
+    <div style="margin-top:10px;"><label>Description</label><input type="text" id="ex-desc" value="${escapeHtml(ex.description || '')}" /></div>
+  `, () => {
+    const obj = {
+      id: id || uid('ex'),
+      category: document.getElementById('ex-cat').value,
+      date: document.getElementById('ex-date').value,
+      name: document.getElementById('ex-name').value.trim(),
+      head: parseFloat(document.getElementById('ex-head')?.value) || 0,
+      months: parseFloat(document.getElementById('ex-months')?.value) || 0,
+      rate: parseFloat(document.getElementById('ex-rate')?.value) || 0,
+      amount: parseFloat(document.getElementById('ex-amount').value) || 0,
+      description: document.getElementById('ex-desc').value.trim()
+    };
+    if (id) {
+      const i = state.expenses.findIndex(x => x.id === id);
+      if (i >= 0) state.expenses[i] = obj;
+    } else state.expenses.push(obj);
+    saveState();
+    closeModal();
+    renderExpenses();
+  });
+}
+function toggleAumFields() {
+  const wrap = document.getElementById('aum-calc-wrap');
+  if (!wrap) return;
+  wrap.style.display = document.getElementById('ex-cat').value === 'Pasture Lease (AUM)' ? 'grid' : 'none';
+}
+function calcAumAmount() {
+  const h = parseFloat(document.getElementById('ex-head')?.value) || 0;
+  const m = parseFloat(document.getElementById('ex-months')?.value) || 0;
+  const r = parseFloat(document.getElementById('ex-rate')?.value) || 0;
+  if (h && m && r) document.getElementById('ex-amount').value = (h * m * r).toFixed(2);
+}
+function deleteExpense(id) {
+  state.expenses = (state.expenses || []).filter(x => x.id !== id);
+  saveState();
+  renderExpenses();
+}
+
+/* =====================================================================
+   ON-HAND INVENTORY PULL HELPERS (Animal Edit Modal + Batch Modal)
+===================================================================== */
+function buildOnHandOptions(category, selectedId = '') {
+  const list = (state.medInventory || []).filter(m => !category || m.category === category);
+  const opts = [`<option value="">-- From On-Hand Inventory --</option>`];
+  list.forEach(m => {
+    const perMl = getMedPerMl(m);
+    const sel = m.id === selectedId ? 'selected' : '';
+    opts.push(`<option value="${m.id}" ${sel}>${escapeHtml(m.productName)} ($${perMl.toFixed(4)}/mL)</option>`);
+  });
+  return opts.join('');
+}
+
+function applyOnHandBottle(containerEl, category) {
+  if (!containerEl) return;
+  const select = containerEl.querySelector('.onhand-select');
+  const mlInput = containerEl.querySelector('.onhand-ml');
+  const nameInput = containerEl.querySelector('.onhand-name');
+  const priceInput = containerEl.querySelector('.onhand-price');
+  if (!select || !select.value) return;
+  const bottle = (state.medInventory || []).find(m => m.id === select.value);
+  if (!bottle) return;
+  if (nameInput) nameInput.value = bottle.productName;
+  const mlUsed = parseFloat(mlInput?.value) || 0;
+  if (priceInput && mlUsed > 0) {
+    priceInput.value = (mlUsed * getMedPerMl(bottle)).toFixed(2);
+  }
+}
+
+function renderOnHandPullRow(category, selectedBottleId = '', mlUsed = '') {
+  return `
+    <div class="inv-inline-pull">
+      <select class="onhand-select" onchange="applyOnHandBottle(this.closest('.health-row, .batch-panel'), '${category}')">
+        ${buildOnHandOptions(category, selectedBottleId)}
+      </select>
+      <input type="number" class="onhand-ml" step="0.1" min="0" placeholder="mL Used" value="${mlUsed}"
+        oninput="applyOnHandBottle(this.closest('.health-row, .batch-panel'), '${category}')" />
+    </div>
+  `;
+}
+
+/* =====================================================================
+   ANIMAL EDIT MODAL (with Wormer & Medication On-Hand Pull Rows)
+===================================================================== */
+function openAnimalModal(type, id = null) {
+  const arr = type === 'calves' ? state.calves : state.herd;
+  const rec = id ? arr.find(x => x.id === id) : {
+    tagNum: '', tagColor: 'Yellow', tagType: 'Large', sex: type === 'calves' ? 'Heifer' : 'Cow',
+    color: 'Black', description: 'Solid', status: 'Active', pasture: state.pastures[0]?.name || '',
+    purchasePrice: '', retained: false, retainedPrice: '', bcsBreeding: '', bcsCalving: '',
+    vaccinations: [], wormings: [], medications: []
+  };
+
+  const pastureOpts = (state.pastures || []).map(p => `<option value="${escapeHtml(p.name)}" ${p.name === rec.pasture ? 'selected' : ''}>${escapeHtml(p.name)}</option>`).join('');
+  const descOpts = DESCRIPTIONS.map(d => `<option value="${d}" ${d === rec.description ? 'selected' : ''}>${d}</option>`).join('');
+  const tagColorOpts = TAG_COLORS.map(c => `<option value="${c}" ${c === rec.tagColor ? 'selected' : ''}>${c}</option>`).join('');
+  const tagTypeOpts = TAG_TYPES.map(t => `<option value="${t}" ${t === rec.tagType ? 'selected' : ''}>${t}</option>`).join('');
+
+  const wormRows = (rec.wormings || []).map(w => buildWormRowHtml(w)).join('');
+  const medRows = (rec.medications || []).map(m => buildMedRowHtml(m)).join('');
+
+  showModal(id ? `Edit #${rec.tagNum}` : (type === 'calves' ? 'Add Calf' : 'Add Animal'), `
+    <div class="form-grid">
+      <div><label>Tag #</label><input type="text" id="a-tag" value="${escapeHtml(rec.tagNum || '')}" /></div>
+      <div><label>Tag Color</label><select id="a-tagcolor">${tagColorOpts}</select></div>
+      <div><label>Tag Type</label><select id="a-tagtype">${tagTypeOpts}</select></div>
+      <div><label>Sex</label>
+        <select id="a-sex">
+          ${['Cow', 'Heifer', 'Bull', 'Steer'].map(s => `<option ${s === rec.sex ? 'selected' : ''}>${s}</option>`).join('')}
+        </select>
+      </div>
+      <div><label>Color</label><input type="text" id="a-color" value="${escapeHtml(rec.color || '')}" /></div>
+      <div><label>Description</label><select id="a-desc">${descOpts}</select></div>
+      <div><label>Pasture</label><select id="a-pasture">${pastureOpts}</select></div>
+      ${type === 'herd'
+        ? `<div><label>Purchase Price ($)</label><input type="number" id="a-price" step="0.01" value="${rec.purchasePrice || ''}" /></div>
+           <div><label>BCS Breeding (1-9)</label><input type="number" id="a-bcsb" min="1" max="9" value="${rec.bcsBreeding || ''}" /></div>
+           <div><label>BCS Calving (1-9)</label><input type="number" id="a-bcsc" min="1" max="9" value="${rec.bcsCalving || ''}" /></div>`
+        : `<div><label>Dam Tag #</label><input type="text" id="a-dam" value="${escapeHtml(rec.damTag || '')}" /></div>
+           <div><label>Birth Wt (lb)</label><input type="number" id="a-bwt" value="${rec.birthWt || ''}" /></div>
+           <div><label>Wean Wt (lb)</label><input type="number" id="a-wwt" value="${rec.weanWt || ''}" /></div>
+           <div><label>Retained Heifer?</label><select id="a-retained"><option value="0" ${!rec.retained ? 'selected' : ''}>No</option><option value="1" ${rec.retained ? 'selected' : ''}>Yes</option></select></div>
+           <div><label>Retained Value ($)</label><input type="number" id="a-retprice" step="0.01" value="${rec.retainedPrice || ''}" /></div>`
+      }
+    </div>
+
+    <div style="margin-top:14px;">
+      <div class="flex justify-between items-center" style="margin-bottom:6px;">
+        <strong style="color:var(--slate);font-size:13px;">Worming Logs</strong>
+        <button type="button" class="btn btn-sm btn-outline" onclick="addWormRow()">+ Add Wormer</button>
+      </div>
+      <div id="wormRowsWrap">${wormRows}</div>
+    </div>
+
+    <div style="margin-top:14px;">
+      <div class="flex justify-between items-center" style="margin-bottom:6px;">
+        <strong style="color:var(--slate);font-size:13px;">Medication Logs</strong>
+        <button type="button" class="btn btn-sm btn-outline" onclick="addMedRow()">+ Add Medication</button>
+      </div>
+      <div id="medRowsWrap">${medRows}</div>
+    </div>
+  `, () => {
+    const wormings = Array.from(document.querySelectorAll('#wormRowsWrap .health-row')).map(row => ({
+      id: uid('w'),
+      bottleId: row.querySelector('.onhand-select')?.value || '',
+      mlUsed: parseFloat(row.querySelector('.onhand-ml')?.value) || 0,
+      date: row.querySelector('.h-date')?.value || todayISO(),
+      product: row.querySelector('.onhand-name')?.value.trim() || '',
+      price: parseFloat(row.querySelector('.onhand-price')?.value) || 0,
+      notes: row.querySelector('.h-notes')?.value.trim() || ''
+    })).filter(x => x.product);
+
+    const medications = Array.from(document.querySelectorAll('#medRowsWrap .health-row')).map(row => ({
+      id: uid('m'),
+      bottleId: row.querySelector('.onhand-select')?.value || '',
+      mlUsed: parseFloat(row.querySelector('.onhand-ml')?.value) || 0,
+      date: row.querySelector('.h-date')?.value || todayISO(),
+      product: row.querySelector('.onhand-name')?.value.trim() || '',
+      price: parseFloat(row.querySelector('.onhand-price')?.value) || 0,
+      notes: row.querySelector('.h-notes')?.value.trim() || ''
+    })).filter(x => x.product);
+
+    const newPasture = document.getElementById('a-pasture').value;
+    if (id && rec.pasture && rec.pasture !== newPasture) {
+      state.pastureMovements.push({
+        id: uid('pm'), date: todayISO(), from: rec.pasture, to: newPasture,
+        count: 1, tags: document.getElementById('a-tag').value.trim(), notes: 'Single edit move'
+      });
+    }
+
+    const updated = {
+      ...rec,
+      id: id || uid(type === 'calves' ? 'c' : 'h'),
+      tagNum: document.getElementById('a-tag').value.trim(),
+      tagColor: document.getElementById('a-tagcolor').value,
+      tagType: document.getElementById('a-tagtype').value,
+      sex: document.getElementById('a-sex').value,
+      color: document.getElementById('a-color').value.trim(),
+      description: document.getElementById('a-desc').value,
+      pasture: newPasture,
+      wormings,
+      medications
+    };
+
+    if (type === 'herd') {
+      updated.purchasePrice = parseFloat(document.getElementById('a-price').value) || 0;
+      updated.bcsBreeding = document.getElementById('a-bcsb').value;
+      updated.bcsCalving = document.getElementById('a-bcsc').value;
+    } else {
+      updated.damTag = document.getElementById('a-dam').value.trim();
+      updated.birthWt = parseFloat(document.getElementById('a-bwt').value) || '';
+      updated.weanWt = parseFloat(document.getElementById('a-wwt').value) || '';
+      updated.retained = document.getElementById('a-retained').value === '1';
+      updated.retainedPrice = parseFloat(document.getElementById('a-retprice').value) || 0;
+    }
+
+    if (id) {
+      const idx = arr.findIndex(x => x.id === id);
+      if (idx !== -1) arr[idx] = updated;
+    } else arr.push(updated);
+
+    saveState();
+    closeModal();
+    renderCurrentView();
+  });
+}
+
+function buildWormRowHtml(w = {}) {
+  return `
+    <div class="health-row">
+      ${renderOnHandPullRow('Wormer', w.bottleId || '', w.mlUsed || '')}
+      <div class="form-grid">
+        <div><label>Date</label><input type="date" class="h-date" value="${escapeHtml(w.date || todayISO())}" /></div>
+        <div><label>Wormer Product</label><input type="text" class="onhand-name" value="${escapeHtml(w.product || '')}" placeholder="Product name" /></div>
+        <div><label>Price ($)</label><input type="number" class="onhand-price" step="0.01" value="${w.price !== undefined && w.price !== '' ? w.price : ''}" /></div>
+        <div><label>Notes</label><input type="text" class="h-notes" value="${escapeHtml(w.notes || '')}" /></div>
+      </div>
+      <div style="text-align:right;margin-top:6px;">
+        <button type="button" class="btn btn-sm btn-outline-danger" onclick="this.closest('.health-row').remove()">Remove</button>
+      </div>
+    </div>
+  `;
+}
+
+function buildMedRowHtml(m = {}) {
+  return `
+    <div class="health-row">
+      ${renderOnHandPullRow('Medication', m.bottleId || '', m.mlUsed || '')}
+      <div class="form-grid">
+        <div><label>Date</label><input type="date" class="h-date" value="${escapeHtml(m.date || todayISO())}" /></div>
+        <div><label>Medication Product</label><input type="text" class="onhand-name" value="${escapeHtml(m.product || '')}" placeholder="Product name" /></div>
+        <div><label>Price ($)</label><input type="number" class="onhand-price" step="0.01" value="${m.price !== undefined && m.price !== '' ? m.price : ''}" /></div>
+        <div><label>Notes / Symptoms</label><input type="text" class="h-notes" value="${escapeHtml(m.notes || '')}" /></div>
+      </div>
+      <div style="text-align:right;margin-top:6px;">
+        <button type="button" class="btn btn-sm btn-outline-danger" onclick="this.closest('.health-row').remove()">Remove</button>
+      </div>
+    </div>
+  `;
+}
+
+function addWormRow() {
+  document.getElementById('wormRowsWrap')?.insertAdjacentHTML('beforeend', buildWormRowHtml());
+}
+function addMedRow() {
+  document.getElementById('medRowsWrap')?.insertAdjacentHTML('beforeend', buildMedRowHtml());
+}
+
+function deleteAnimal(type, id) {
+  if (!confirm('Delete this animal?')) return;
+  if (type === 'calves') state.calves = state.calves.filter(x => x.id !== id);
+  else state.herd = state.herd.filter(x => x.id !== id);
+  saveState();
+  renderCurrentView();
+}
+
+/* =====================================================================
+   BATCH SELECTION & BATCH ACTION MODAL (with Wormer & Med On-Hand Pull)
+===================================================================== */
+function toggleSelect(type, id, checked) {
+  selectedType = type;
+  if (checked) selectedIds.add(id);
+  else selectedIds.delete(id);
+  updateBatchBar();
+}
+function toggleSelectAll(type, checked) {
+  selectedType = type;
+  selectedIds.clear();
+  if (checked) {
+    const arr = type === 'calves' ? state.calves : state.herd;
+    arr.forEach(a => selectedIds.add(a.id));
+  }
+  updateBatchBar();
+  renderCurrentView();
+}
+function clearSelection() {
+  selectedIds.clear();
+  updateBatchBar();
+}
+function updateBatchBar() {
+  const bar = document.getElementById('batchBar');
+  if (!bar) return;
+  if (selectedIds.size > 0) {
+    bar.classList.remove('hidden');
+    document.getElementById('batchCountText').textContent = `${selectedIds.size} selected`;
+  } else {
+    bar.classList.add('hidden');
+  }
+}
+
+function openBatchModal() {
+  const pastureOpts = (state.pastures || []).map(p => `<option value="${escapeHtml(p.name)}">${escapeHtml(p.name)}</option>`).join('');
+  showModal(`Batch Actions (${selectedIds.size} head)`, `
+    <div class="tab-bar">
+      <button type="button" class="tab-pill active" onclick="switchBatchTab('move', this)">Move Pasture</button>
+      <button type="button" class="tab-pill" onclick="switchBatchTab('wormer', this)">Log Wormer</button>
+      <button type="button" class="tab-pill" onclick="switchBatchTab('med', this)">Log Medication</button>
+    </div>
+
+    <div id="batch-tab-move" class="batch-panel">
+      <div class="form-grid">
+        <div><label>Move To Pasture</label><select id="b-pasture">${pastureOpts}</select></div>
+        <div><label>Date</label><input type="date" id="b-move-date" value="${todayISO()}" /></div>
+        <div style="grid-column:1/-1"><label>Notes</label><input type="text" id="b-move-notes" /></div>
+      </div>
+    </div>
+
+    <div id="batch-tab-wormer" class="batch-panel hidden">
+      ${renderOnHandPullRow('Wormer')}
+      <div class="form-grid">
+        <div><label>Date</label><input type="date" class="h-date" id="bw-date" value="${todayISO()}" /></div>
+        <div><label>Wormer Product</label><input type="text" class="onhand-name" id="bw-name" placeholder="Product name" /></div>
+        <div><label>Price / Head ($)</label><input type="number" class="onhand-price" id="bw-price" step="0.01" /></div>
+        <div><label>Notes</label><input type="text" id="bw-notes" /></div>
+      </div>
+    </div>
+
+    <div id="batch-tab-med" class="batch-panel hidden">
+      ${renderOnHandPullRow('Medication')}
+      <div class="form-grid">
+        <div><label>Date</label><input type="date" class="h-date" id="bm-date" value="${todayISO()}" /></div>
+        <div><label>Medication Product</label><input type="text" class="onhand-name" id="bm-name" placeholder="Product name" /></div>
+        <div><label>Price / Head ($)</label><input type="number" class="onhand-price" id="bm-price" step="0.01" /></div>
+        <div><label>Notes</label><input type="text" id="bm-notes" /></div>
+      </div>
+    </div>
+  `, () => {
+    const arr = selectedType === 'calves' ? state.calves : state.herd;
+    const targets = arr.filter(a => selectedIds.has(a.id));
+    if (!document.getElementById('batch-tab-move').classList.contains('hidden')) {
+      const to = document.getElementById('b-pasture').value;
+      targets.forEach(a => a.pasture = to);
+      state.pastureMovements.push({
+        id: uid('pm'), date: document.getElementById('b-move-date').value,
+        from: 'Multiple', to, count: targets.length,
+        tags: targets.map(t => t.tagNum).join(', '),
+        notes: document.getElementById('b-move-notes').value.trim()
+      });
+    } else if (!document.getElementById('batch-tab-wormer').classList.contains('hidden')) {
+      const panel = document.getElementById('batch-tab-wormer');
+      const bottleId = panel.querySelector('.onhand-select')?.value || '';
+      const mlUsed = parseFloat(panel.querySelector('.onhand-ml')?.value) || 0;
+      const product = document.getElementById('bw-name').value.trim();
+      const price = parseFloat(document.getElementById('bw-price').value) || 0;
+      const date = document.getElementById('bw-date').value;
+      const notes = document.getElementById('bw-notes').value.trim();
+      if (product) targets.forEach(a => a.wormings.push({ id: uid('w'), date, product, price, mlUsed, bottleId, notes }));
+    } else if (!document.getElementById('batch-tab-med').classList.contains('hidden')) {
+      const panel = document.getElementById('batch-tab-med');
+      const bottleId = panel.querySelector('.onhand-select')?.value || '';
+      const mlUsed = parseFloat(panel.querySelector('.onhand-ml')?.value) || 0;
+      const product = document.getElementById('bm-name').value.trim();
+      const price = parseFloat(document.getElementById('bm-price').value) || 0;
+      const date = document.getElementById('bm-date').value;
+      const notes = document.getElementById('bm-notes').value.trim();
+      if (product) targets.forEach(a => a.medications.push({ id: uid('m'), date, product, price, mlUsed, bottleId, notes }));
+    }
+    saveState();
+    closeModal();
+    clearSelection();
+    renderCurrentView();
+  });
+}
+
+function switchBatchTab(name, btn) {
+  document.querySelectorAll('.batch-panel').forEach(p => p.classList.add('hidden'));
+  document.getElementById('batch-tab-' + name)?.classList.remove('hidden');
+  btn.parentElement.querySelectorAll('.tab-pill').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+/* =====================================================================
+   DAILY HERD CHECK MODAL
+===================================================================== */
+function openDailyCheckModal() {
+  const date = todayISO();
+  const active = (state.herd || []).filter(a => a.status === 'Active');
+  showModal('✓ Daily Herd Check', `
+    <div style="margin-bottom:10px;"><label>Date</label><input type="date" id="dc-date" value="${date}" /></div>
+    <div style="display:flex;flex-direction:column;gap:6px;">
+      ${active.map(a => `
+        <div class="flex items-center justify-between gap-2" style="padding:8px;border:1px solid var(--tan-border);border-radius:8px;">
+          <label style="display:flex;align-items:center;gap:8px;margin:0;text-transform:none;font-size:13px;">
+            <input type="checkbox" class="dc-cb" data-tag="${escapeHtml(a.tagNum)}" checked />
+            <strong>#${escapeHtml(a.tagNum)}</strong> (${escapeHtml(a.pasture || '')})
+          </label>
+          <input type="text" class="dc-note" data-tag="${escapeHtml(a.tagNum)}" placeholder="Note (optional)" style="max-width:200px;" />
+        </div>`).join('')}
+    </div>
+  `, () => {
+    const entries = Array.from(document.querySelectorAll('.dc-cb')).map(cb => ({
+      tag: cb.getAttribute('data-tag'),
+      seen: cb.checked,
+      note: document.querySelector(`.dc-note[data-tag="${cb.getAttribute('data-tag')}"]`)?.value.trim() || ''
+    }));
+    state.dailyChecks.push({ id: uid('dc'), date: document.getElementById('dc-date').value, entries });
+    saveState();
+    closeModal();
+    alert('Daily Herd Check saved!');
+  });
+}
+
+/* =====================================================================
+   GOOGLE SHEETS SYNC MODAL
+===================================================================== */
+function openSheetsModal() {
+  const url = localStorage.getItem(SHEETS_URL_KEY) || '';
+  const meta = JSON.parse(localStorage.getItem(SHEETS_META_KEY) || '{}');
+  showModal('📊 Google Sheets Live Sync', `
+    <div style="font-size:13px;color:var(--muted);margin-bottom:10px;">
+      Paste your Google Apps Script Web App <code>/exec</code> URL below to push and pull your ranch data.
+    </div>
+    <label>Web App /exec URL</label>
+    <input type="url" id="gs-url" value="${escapeHtml(url)}" placeholder="https://script.google.com/macros/s/.../exec" />
+    <div class="flex items-center gap-2" style="margin-top:10px;">
+      <input type="checkbox" id="gs-auto" style="width:auto;" ${meta.autoSync ? 'checked' : ''} />
+      <label style="margin:0;text-transform:none;font-size:13px;">Auto-push on save (1.2s debounce)</label>
+    </div>
+    <div class="flex gap-2 flex-wrap" style="margin-top:12px;">
+      <button type="button" class="btn btn-sm" onclick="pushToSheets()">↑ Push to Sheets Now</button>
+      <button type="button" class="btn btn-sm btn-outline" onclick="pullFromSheets()">↓ Pull from Sheets</button>
+    </div>
+    <div style="font-size:11px;color:var(--muted);margin-top:8px;">
+      Last synced: ${meta.lastSynced ? new Date(meta.lastSynced).toLocaleString() : 'Never'}
+    </div>
+  `, () => {
+    const u = document.getElementById('gs-url').value.trim();
+    const auto = document.getElementById('gs-auto').checked;
+    localStorage.setItem(SHEETS_URL_KEY, u);
+    localStorage.setItem(SHEETS_META_KEY, JSON.stringify({ ...meta, autoSync: auto }));
+    updateSyncDots();
+    closeModal();
+  });
+}
+
+/* =====================================================================
+   JSON BACKUP / RESTORE / RESET
+===================================================================== */
+function exportJsonBackup() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `Sunrise_Cattle_Co_Backup_${todayISO()}.json`;
+  a.click();
+}
+function handleRestoreFile(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      state = normalizeState(JSON.parse(ev.target.result));
+      saveState();
+      renderCurrentView();
+      alert('Backup restored!');
+    } catch (err) {
+      alert('Invalid JSON backup file.');
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+}
+function confirmResetDemo() {
+  if (!confirm('Erase current data and reload sample data?')) return;
+  state = defaultData();
+  saveState();
+  renderCurrentView();
+}
+
+/* =====================================================================
+   MODAL INFRASTRUCTURE
+===================================================================== */
+function showModal(title, bodyHtml, onSave) {
+  const root = document.getElementById('modalRoot');
+  root.innerHTML = `
+    <div class="modal-backdrop" onclick="if(event.target===this) closeModal()">
+      <div class="modal">
+        <div class="modal-head">
+          <h3>${escapeHtml(title)}</h3>
+          <button class="btn btn-sm" style="background:rgba(255,255,255,0.2);color:#fff" onclick="closeModal()">✕</button>
+        </div>
+        <div class="modal-body">${bodyHtml}</div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button>
+          <button type="button" class="btn" id="modalSaveBtn">Save</button>
+        </div>
+      </div>
+    </div>
+  `;
+  document.getElementById('modalSaveBtn').onclick = onSave;
+}
+function closeModal() {
+  document.getElementById('modalRoot').innerHTML = '';
+}
+
+/* =====================================================================
+   INIT
+===================================================================== */
+document.getElementById('sidebarLogo').innerHTML = LOGO_SVG;
+document.getElementById('mobileLogo').innerHTML = LOGO_SVG;
+updateSyncDots();
+renderCurrentView();
+</script>
+</body>
+</html>
