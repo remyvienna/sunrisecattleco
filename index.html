@@ -885,7 +885,8 @@
         ],
         medInventory: [
           { id: 'mi_1', category: 'Medication', productName: 'LA-200 (Oxytetracycline)', datePurchased: '2026-03-10', bottlePrice: 45.00, bottleSize: 250, notes: 'Exp 2028-02' },
-          { id: 'mi_2', category: 'Wormer', productName: 'Ivermectin Pour-On', datePurchased: '2026-03-15', bottlePrice: 120.00, bottleSize: 1000, notes: '1 mL / 22 lb' }
+          { id: 'mi_2', category: 'Wormer', productName: 'Ivermectin Pour-On', datePurchased: '2026-03-15', bottlePrice: 120.00, bottleSize: 1000, notes: '1 mL / 22 lb' },
+          { id: 'mi_3', category: 'Vaccination', productName: 'Bovi-Shield GOLD FP5', datePurchased: '2026-03-20', bottlePrice: 162.50, bottleSize: 100, notes: '50-dose bottle (2 mL/dose)' }
         ],
         dailyChecks: [],
         pastureMovements: [
@@ -2358,6 +2359,7 @@
             </div>
 
             <div class="batch-pane ${tab==='vaccine'?'':'hidden'}" data-pane="vaccine">
+              ${renderOnHandPicker('Vaccination')}
               <div class="form-grid">
                 <div class="field"><label>Vaccine</label><input class="input" name="vaxName" list="vaccineSuggestions" placeholder="Bovi-Shield GOLD FP5" /></div>
                 <div class="field"><label>Date</label><input class="input" type="date" name="vaxDate" value="${todayStr()}" /></div>
@@ -2800,7 +2802,7 @@
       openModal(h.id ? `Edit ${h.kind}` : `Add ${h.kind}`, `
         <form onsubmit="saveHealth(event, '${h.id}')">
           <div class="modal-body">
-            ${(h.kind === 'Medication' || h.kind === 'Wormer') ? renderOnHandPicker(h.kind) : ''}
+            ${renderOnHandPicker(h.kind)}
             <div class="form-grid">
               <div class="field">
                 <label>Animal</label>
@@ -2919,7 +2921,7 @@
     }
 
     // ============================================================
-    // EXPENSES & ON-HAND MEDICATION/WORMER INVENTORY
+    // EXPENSES & ON-HAND VACCINATION/MEDICATION/WORMER INVENTORY
     // ============================================================
     function renderExpenses() {
       const totals = {};
@@ -2932,7 +2934,7 @@
         <div class="page-header">
           <div>
             <h1 class="page-title">Ranch Expenses</h1>
-            <p class="page-sub">Track Day Work, Pasture Lease (AUM), Supplement, Feed, Miscellaneous, and On-Hand Med/Wormer Inventory.</p>
+            <p class="page-sub">Track Day Work, Pasture Lease (AUM), Supplement, Feed, Miscellaneous, and On-Hand Vaccination/Med/Wormer Inventory.</p>
           </div>
           <button class="btn btn-primary no-print" onclick="openExpenseModal()">+ Add Expense</button>
         </div>
@@ -3041,7 +3043,7 @@
     }
 
     // ============================================================
-    // MEDICATION & WORMER ON-HAND INVENTORY (COST PER HEAD)
+    // VACCINATION, MEDICATION & WORMER ON-HAND INVENTORY
     // ============================================================
     function getMedPerMl(bottle) {
       const price = Number(bottle?.bottlePrice) || 0;
@@ -3058,7 +3060,7 @@
         <div class="card mt-3">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
             <div>
-              <div class="section-title" style="margin:0">Medications &amp; Wormer On-Hand Inventory</div>
+              <div class="section-title" style="margin:0">Vaccinations, Medications &amp; Wormer On-Hand Inventory</div>
               <div class="small muted">Track bottles to auto-calculate exact cost per head (mL × $/mL)</div>
             </div>
             <div class="flex gap-2">
@@ -3073,11 +3075,12 @@
               <div class="field">
                 <label>Category</label>
                 <select class="select" id="mi-category">
+                  <option value="Vaccination">Vaccination</option>
                   <option value="Medication">Medication</option>
                   <option value="Wormer">Wormer</option>
                 </select>
               </div>
-              <div class="field"><label>Product Name *</label><input class="input" id="mi-name" required placeholder="Draxxin, Ivermectin..." /></div>
+              <div class="field"><label>Product Name *</label><input class="input" id="mi-name" required placeholder="Bovi-Shield, Draxxin, Ivermectin..." /></div>
               <div class="field"><label>Date Purchased</label><input class="input" type="date" id="mi-date" value="${todayStr()}" /></div>
               <div class="field"><label>Bottle Price ($) *</label><input class="input" type="number" step="0.01" id="mi-price" required oninput="updateBottleLiveRate()" /></div>
               <div class="field"><label>Bottle Size (mL) *</label><input class="input" type="number" step="0.1" id="mi-size" required oninput="updateBottleLiveRate()" /></div>
@@ -3098,7 +3101,7 @@
               <tbody>
                 ${meds.length ? meds.map(m => `
                   <tr>
-                    <td><span class="badge ${m.category==='Wormer'?'b-amber':'b-sky'}">${esc(m.category)}</span></td>
+                    <td><span class="badge ${m.category==='Vaccination'?'b-green':m.category==='Wormer'?'b-amber':'b-sky'}">${esc(m.category)}</span></td>
                     <td class="small bold">${esc(m.productName)}</td>
                     <td class="small">${fmtMoney(m.bottlePrice)}</td>
                     <td class="small">${num(m.bottleSize)} mL</td>
@@ -3200,8 +3203,8 @@
       const ml = Number(document.getElementById('oh-ml-used')?.value) || 0;
       const bottle = (state.medInventory || []).find(m => m.id === bottleId);
       if (!bottle) return;
-      const nameEl = document.querySelector('#modalContent input[name="name"], #modalContent input[name="medName"], #modalContent input[name="wormName"], #imName');
-      const priceEl = document.querySelector('#modalContent input[name="price"], #modalContent input[name="medPrice"], #modalContent input[name="wormPrice"], #imPrice');
+      const nameEl = document.querySelector('#modalContent input[name="name"], #modalContent input[name="vaxName"], #modalContent input[name="medName"], #modalContent input[name="wormName"], #imName');
+      const priceEl = document.querySelector('#modalContent input[name="price"], #modalContent input[name="vaxPrice"], #modalContent input[name="medPrice"], #modalContent input[name="wormPrice"], #imPrice');
       if (nameEl) nameEl.value = bottle.productName;
       if (priceEl && ml > 0) priceEl.value = (ml * getMedPerMl(bottle)).toFixed(2);
     }
