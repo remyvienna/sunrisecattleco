@@ -87,6 +87,39 @@
     }
     .content { padding: 20px 22px 92px; max-width: 1320px; width: 100%; margin: 0 auto; }
 
+    /* Startup Pull Warning Banner */
+    .pull-warning-banner {
+      background: var(--amber-soft);
+      border-bottom: 2px solid var(--amber);
+      color: var(--text);
+      padding: 10px 18px;
+    }
+    .pull-warning-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .pull-warning-copy {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+    }
+    .pull-warning-meta {
+      font-size: 12px;
+      color: var(--muted);
+      margin-left: 6px;
+    }
+    .pull-warning-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
     /* Bottom nav for mobile */
     .bottom-nav {
       display: none; position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
@@ -252,6 +285,37 @@
     .field label { font-size: 11.5px; font-weight: 700; color: var(--slate); }
     .check-row { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; cursor: pointer; }
 
+    /* Daily Herd Check & On-Hand Inventory */
+    .dc-toolbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; background: #fff; border: 1px solid var(--tan-border);
+      border-radius: 10px; padding: 12px 14px; margin-bottom: 14px;
+    }
+    .dc-pasture-card {
+      background: #fff; border: 1px solid var(--tan-border);
+      border-radius: 10px; margin-bottom: 12px; overflow: hidden;
+    }
+    .dc-pasture-header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 8px; background: var(--sage); color: #fff; padding: 8px 12px;
+    }
+    .dc-row {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+      padding: 8px 12px; border-top: 1px solid #EFE8DC;
+    }
+    .dc-check-label {
+      display: flex; align-items: center; gap: 8px; min-width: 170px;
+      cursor: pointer; font-weight: 600; font-size: 13.5px;
+    }
+    .dc-check-label input[type="checkbox"] {
+      width: 18px; height: 18px; accent-color: var(--sage); cursor: pointer;
+    }
+    .inv-inline-pull {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+      padding: 8px; margin-bottom: 8px; background: var(--tan-bg);
+      border: 1px solid var(--tan-border); border-radius: 8px;
+    }
+
     /* Toast */
     .toast {
       position: fixed; bottom: 20px; right: 20px; z-index: 100;
@@ -327,7 +391,7 @@
       .toast { bottom: 76px; right: 12px; left: 12px; text-align: center; }
     }
     @media print {
-      .sidebar, .topbar, .bottom-nav, .no-print, .batch-bar, .toast { display: none !important; }
+      .sidebar, .topbar, .bottom-nav, .no-print, .batch-bar, .toast, .pull-warning-banner { display: none !important; }
       .content { padding: 0; max-width: 100%; }
       .card, .table-wrap { box-shadow: none; }
     }
@@ -356,6 +420,7 @@
       </nav>
 
       <div class="side-footer">
+        <button class="side-util-btn" onclick="openDailyCheck()">✓ Daily Herd Check</button>
         <button class="side-util-btn" onclick="openSheetsModal()" style="display:flex;align-items:center;justify-content:space-between;gap:6px">
           <span>📊 Excel / Sheets</span>
           <span class="sync-dot" id="sidebarSyncDot" title="Sync status"></span>
@@ -370,13 +435,38 @@
 
     <!-- Main Area -->
     <div class="main">
+      <!-- Startup Pull from Sheets Warning Banner -->
+      <div id="pull-warning-banner" class="pull-warning-banner" style="display:none;">
+        <div class="pull-warning-inner">
+          <div class="pull-warning-copy">
+            <span aria-hidden="true">⚠️</span>
+            <div>
+              <strong style="color:var(--slate);">Sync Reminder:</strong>
+              <span>Pull the latest herd records from Google Sheets before making edits so you don't overwrite newer changes.</span>
+              <span id="pull-warning-last-synced" class="pull-warning-meta"></span>
+            </div>
+          </div>
+          <div class="pull-warning-actions">
+            <button type="button" id="pull-warning-btn" class="btn btn-sky btn-sm" onclick="handleStartupPull()">
+              ↓ Pull from Sheets Now
+            </button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="dismissPullWarning()">
+              Dismiss
+            </button>
+          </div>
+        </div>
+      </div>
+
       <!-- Mobile Topbar -->
       <header class="topbar">
         <div class="flex items-center gap-2">
           <div class="brand-logo" style="width:32px;height:32px;border-radius:7px" id="mobileLogo"></div>
           <span style="font-size:14px;font-weight:800">SUNRISE CATTLE CO.</span>
         </div>
-        <button class="btn btn-sm" style="background:rgba(255,255,255,0.16);color:#FFF;gap:6px" onclick="openSheetsModal()"><span class="sync-dot" id="mobileSyncDot"></span>📊</button>
+        <div class="flex items-center gap-2">
+          <button class="btn btn-sm" style="background:rgba(255,255,255,0.16);color:#FFF" onclick="openDailyCheck()">✓ Check</button>
+          <button class="btn btn-sm" style="background:rgba(255,255,255,0.16);color:#FFF;gap:6px" onclick="openSheetsModal()"><span class="sync-dot" id="mobileSyncDot"></span>📊</button>
+        </div>
       </header>
 
       <main class="content" id="viewRoot"></main>
@@ -418,6 +508,33 @@
       <div class="modal-foot">
         <button class="btn btn-outline" onclick="closeConfirm()">Cancel</button>
         <button class="btn btn-danger" id="confirmYesBtn">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Daily Herd Check Modal -->
+  <div id="daily-check-modal" style="display:none; position:fixed; inset:0; background:rgba(25,35,45,0.58); z-index:9999; overflow-y:auto; padding:14px;">
+    <div style="max-width:860px; margin:0 auto; background:var(--tan-bg); border-radius:12px; overflow:hidden; box-shadow:0 12px 32px rgba(0,0,0,0.28); border:1px solid var(--tan-border);">
+      <div style="display:flex; align-items:center; justify-content:space-between; background:var(--slate); color:#fff; padding:14px 18px;">
+        <div>
+          <h2 style="margin:0; font-size:18px; font-family:var(--font-western);">Daily Herd Check</h2>
+          <div id="dc-summary" style="font-size:12px; opacity:0.9; margin-top:2px;">0 / 0 seen</div>
+        </div>
+        <button type="button" onclick="closeDailyCheck()" style="background:transparent; border:1px solid rgba(255,255,255,0.4); color:#fff; border-radius:6px; padding:6px 12px; cursor:pointer; font-weight:600;">Close</button>
+      </div>
+
+      <div style="padding:14px 18px;">
+        <div class="dc-toolbar">
+          <div class="flex items-center gap-2 flex-wrap">
+            <label for="dc-date" class="small bold" style="color:var(--slate);">Check Date:</label>
+            <input type="date" id="dc-date" class="input" style="width:auto;" onchange="renderDailyCheckList()" />
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <button type="button" class="btn btn-primary btn-sm" onclick="markAllDailyCheck(true)">Mark All Seen</button>
+            <button type="button" class="btn btn-amber btn-sm" onclick="saveDailyCheck()">Save Daily Check</button>
+          </div>
+        </div>
+        <div id="dc-list"></div>
       </div>
     </div>
   </div>
@@ -505,13 +622,12 @@
     let selectedHerdIds = new Set();
     let selectedCalfIds = new Set();
     let weatherCache = {};
-    let parsedImportRows = [];
     let pendingConfirmCb = null;
+    let dcWorkingMap = {};
 
     function uid(prefix = 'id') {
       return prefix + '_' + Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
     }
-    // Local calendar date (the old version used UTC, which is tomorrow after 4 pm in California)
     function localDateStr(d) {
       return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
     }
@@ -640,6 +756,40 @@
       autoPushTimer = setTimeout(() => pushToSheets(true), 1200);
     }
 
+    // ============================================================
+    // STARTUP PULL WARNING BANNER
+    // ============================================================
+    function showStartupPullWarning() {
+      if (!getSheetsUrl()) return;
+      const banner = document.getElementById('pull-warning-banner');
+      const lastSyncedEl = document.getElementById('pull-warning-last-synced');
+      if (!banner) return;
+      try {
+        const meta = getSheetsMeta();
+        if (meta.lastSynced && lastSyncedEl) {
+          const dt = new Date(meta.lastSynced);
+          if (!Number.isNaN(dt.getTime())) {
+            lastSyncedEl.textContent = `(Last synced: ${dt.toLocaleString()})`;
+          }
+        }
+      } catch (e) {}
+      banner.style.display = 'block';
+    }
+    function dismissPullWarning() {
+      const banner = document.getElementById('pull-warning-banner');
+      if (banner) banner.style.display = 'none';
+    }
+    async function handleStartupPull() {
+      const btn = document.getElementById('pull-warning-btn');
+      if (btn) { btn.disabled = true; btn.textContent = 'Pulling...'; }
+      try {
+        await pullFromSheets();
+        dismissPullWarning();
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = '↓ Pull from Sheets Now'; }
+      }
+    }
+
     function defaultData() {
       const p1 = { id: 'p_home', name: 'Home Meadow', location: 'Valle Vista, CA', lat: 33.75, lon: -116.89, acres: 160, notes: 'Irrigated bermuda & clover' };
       const p2 = { id: 'p_north', name: 'North Ridge', location: 'Hemet, CA', lat: 33.79, lon: -116.95, acres: 320, notes: 'Spring/summer native range' };
@@ -733,6 +883,11 @@
           { id: 'e_3', date: '2026-04-10', category: 'Supplement', description: 'Mineral tubs & trace salt blocks', amount: 420, head: 0, months: 0, rate: 0, vendor: 'Valley Feed' },
           { id: 'e_4', date: '2026-04-22', category: 'Feed', description: 'Grass hay bales (2 tons)', amount: 560, head: 0, months: 0, rate: 0, vendor: 'Valley Feed' }
         ],
+        medInventory: [
+          { id: 'mi_1', category: 'Medication', productName: 'LA-200 (Oxytetracycline)', datePurchased: '2026-03-10', bottlePrice: 45.00, bottleSize: 250, notes: 'Exp 2028-02' },
+          { id: 'mi_2', category: 'Wormer', productName: 'Ivermectin Pour-On', datePurchased: '2026-03-15', bottlePrice: 120.00, bottleSize: 1000, notes: '1 mL / 22 lb' }
+        ],
+        dailyChecks: [],
         pastureMovements: [
           { id: 'pm_1', date: '2026-03-01', from: 'North Ridge', to: 'Home Meadow', count: 2, tags: 'White #101, Yellow #208', notes: 'Spring turnout' }
         ],
@@ -750,10 +905,19 @@
     function normalizeState(raw) {
       const d = raw && typeof raw === 'object' ? raw : {};
       const arr = k => Array.isArray(d[k]) ? d[k].filter(x => x && typeof x === 'object') : [];
-      const out = { schemaVersion: SCHEMA_VERSION, pastures: arr('pastures'), animals: arr('animals'), calves: arr('calves'),
-                    health: arr('health'), expenses: arr('expenses'), beefSales: arr('beefSales'), pastureMovements: arr('pastureMovements') };
+      const out = {
+        schemaVersion: SCHEMA_VERSION,
+        pastures: arr('pastures'),
+        animals: arr('animals').length ? arr('animals') : arr('herd'),
+        calves: arr('calves'),
+        health: arr('health'),
+        expenses: arr('expenses'),
+        beefSales: arr('beefSales'),
+        pastureMovements: arr('pastureMovements'),
+        dailyChecks: arr('dailyChecks'),
+        medInventory: arr('medInventory')
+      };
 
-      // Make every id safe to put in the page; remap any unsafe ones and the links that use them
       const remap = {};
       const fixId = (rec, prefix) => {
         const id = str(rec.id);
@@ -768,13 +932,14 @@
       out.health.forEach(r => fixId(r, 'h'));
       out.expenses.forEach(r => fixId(r, 'e'));
       out.beefSales.forEach(r => fixId(r, 'bs'));
+      out.medInventory.forEach(r => fixId(r, 'mi'));
       const link = v => { v = str(v); if (remap[v]) return remap[v]; return SAFE_ID.test(v) ? v : ''; };
 
       const pastureIds = new Set(out.pastures.map(p => p.id));
       const fixPasture = v => { v = link(v); return pastureIds.has(v) ? v : ''; };
 
       out.pastures.forEach(p => {
-        if ((p.acres === undefined || p.acres === '' || p.acres === 0) && p.acreage !== undefined) p.acres = p.acreage; // old field name
+        if ((p.acres === undefined || p.acres === '' || p.acres === 0) && p.acreage !== undefined) p.acres = p.acreage;
         delete p.acreage;
         p.acres = num(p.acres); p.name = str(p.name); p.location = str(p.location); p.notes = str(p.notes);
         p.lat = (p.lat === '' || p.lat === undefined || p.lat === null) ? '' : num(p.lat);
@@ -783,7 +948,7 @@
 
       const NUM_A = ['purchasePrice', 'salvagePrice', 'deathLossPrice', 'soldPrice'];
       out.animals.forEach(a => {
-        if (!Array.isArray(a.aiHormones) && Array.isArray(a.hormones)) a.aiHormones = a.hormones; // old field name
+        if (!Array.isArray(a.aiHormones) && Array.isArray(a.hormones)) a.aiHormones = a.hormones;
         delete a.hormones;
         a.aiHormones = (Array.isArray(a.aiHormones) ? a.aiHormones : []).map(h => ({ hormone: str(h && h.hormone), date: str(h && h.date) }));
         NUM_A.forEach(k => a[k] = num(a[k]));
@@ -803,7 +968,7 @@
         c.photo = safePhoto(c.photo);
         c.damId = link(c.damId); if (!animalIds.has(c.damId)) c.damId = '';
         c.pastureId = fixPasture(c.pastureId);
-        if (c.dateTurnedOut && c.birthDate && c.dateTurnedOut < c.birthDate) c.dateTurnedOut = ''; // leftover from the cow form
+        if (c.dateTurnedOut && c.birthDate && c.dateTurnedOut < c.birthDate) c.dateTurnedOut = '';
       });
 
       out.health.forEach(h => {
@@ -812,7 +977,7 @@
       });
 
       out.expenses.forEach(e => {
-        if (e.category === 'Pasture Lease') e.category = 'Pasture Lease (AUM)'; // old category name
+        if (e.category === 'Pasture Lease') e.category = 'Pasture Lease (AUM)';
         if (e.head === undefined && e.headCount !== undefined) e.head = e.headCount;
         if (e.rate === undefined && e.ratePerAum !== undefined) e.rate = e.ratePerAum;
         delete e.headCount; delete e.ratePerAum;
@@ -820,7 +985,15 @@
         e.category = str(e.category) || 'Miscellaneous';
       });
 
-      // Support alternate Sunrise Google Sheet field names (e.g. Raw_Backup / Herd / Calves tabs)
+      out.medInventory.forEach(m => {
+        m.category = str(m.category) || 'Medication';
+        m.productName = str(m.productName);
+        m.datePurchased = str(m.datePurchased);
+        m.bottlePrice = num(m.bottlePrice);
+        m.bottleSize = num(m.bottleSize);
+        m.notes = str(m.notes);
+      });
+
       const findPastureByName = name => {
         const q = str(name).trim().toLowerCase();
         if (!q) return '';
@@ -859,6 +1032,7 @@
         if (!c.tagType) c.tagType = str(c.tag_type || 'Large');
         if (!c.description && c.desc) c.description = str(c.desc);
         if (!c.appearanceNotes && c.notes) c.appearanceNotes = str(c.notes);
+        if (!c.pastureId && c.pasture) c.pastureId = findPastureByName(c.pasture);
         if (!c.birthWeight && c.birthWt !== undefined) c.birthWeight = num(c.birthWt);
         if (!c.weanWeight && c.weanWt !== undefined) c.weanWeight = num(c.weanWt);
         c.weanDate = str(c.weanDate || '');
@@ -894,7 +1068,6 @@
       try {
         const parsed = JSON.parse(raw);
         if (!parsed.schemaVersion || parsed.schemaVersion < SCHEMA_VERSION) {
-          // Keep an untouched copy of the old data before upgrading it, just in case
           try { if (!localStorage.getItem(STORAGE_KEY + '_before_upgrade')) localStorage.setItem(STORAGE_KEY + '_before_upgrade', raw); } catch {}
           const upgraded = normalizeState(parsed);
           try { localStorage.setItem(STORAGE_KEY, JSON.stringify(upgraded)); } catch {}
@@ -902,7 +1075,6 @@
         }
         return normalizeState(parsed);
       } catch {
-        // Never silently replace real data with sample data
         loadCorruptWarn = true;
         return normalizeState({});
       }
@@ -944,7 +1116,6 @@
       document.getElementById('confirmBackdrop').classList.remove('open');
       pendingConfirmCb = null;
     }
-    // Sold / Salvage / Death Loss can't all be ticked at once
     document.addEventListener('change', ev => {
       const t = ev.target;
       if (!t || t.type !== 'checkbox' || !['sold', 'salvage', 'deathLoss'].includes(t.name) || !t.checked || !t.form) return;
@@ -958,6 +1129,7 @@
     document.addEventListener('keydown', ev => {
       if (ev.key === 'Escape') {
         if (document.getElementById('confirmBackdrop').classList.contains('open')) closeConfirm();
+        else if (document.getElementById('daily-check-modal').style.display === 'block') closeDailyCheck();
         else if (document.getElementById('modalBackdrop').classList.contains('open')) closeModal();
       }
     });
@@ -972,14 +1144,11 @@
         const h = document.getElementById(targetHiddenId);
         if (h) h.value = val;
         const p = document.getElementById(targetPreviewId);
-        if (p) {
-          p.innerHTML = `<img src="${esc(val)}" style="width:100%;height:100%;object-fit:cover;border-radius:8px" />`;
-        }
+        if (p) p.innerHTML = `<img src="${esc(val)}" style="width:100%;height:100%;object-fit:cover;border-radius:8px" />`;
       };
       reader.readAsDataURL(file);
     }
 
-    // Shrinks a photo to at most maxPx on its long side as JPEG (a phone photo goes from ~4 MB to ~100 KB)
     function shrinkImage(dataUrl, maxPx, quality) {
       return new Promise((resolve, reject) => {
         const img = new Image();
@@ -997,7 +1166,6 @@
     }
 
     function render() {
-      // Keep the cursor in a search box while the page redraws (old version lost focus on every keystroke)
       const ae = document.activeElement;
       const keepId = ae && ae.id && ae.closest && ae.closest('#viewRoot') ? ae.id : null;
       const selStart = keepId && typeof ae.selectionStart === 'number' ? ae.selectionStart : null;
@@ -1068,6 +1236,7 @@
               <span class="sync-dot ${sheetsConnected ? (syncStatus==='err'?'err':syncStatus==='busy'?'busy':'ok') : ''}"></span>
               ${sheetsConnected ? (sMeta.lastSynced ? 'Synced ' + esc(sMeta.lastSynced.slice(5,16).replace('T',' ')) : 'Sheets Connected') : 'Connect Sheets'}
             </button>
+            <button class="btn btn-outline btn-sm" onclick="openDailyCheck()">✓ Daily Check</button>
             <button class="btn btn-primary" onclick="openAnimalModal()">+ Add Animal</button>
             <button class="btn btn-amber" onclick="openCalfModal()">+ Add Calf</button>
           </div>
@@ -1516,6 +1685,7 @@
                   <button type="button" class="btn btn-outline btn-sm" onclick="toggleInlineMedForm()">+ Log Medication</button>
                 </div>
                 <div id="inlineMedForm" class="hidden" style="background:#FFF;padding:10px;border:1px solid var(--tan-border);border-radius:8px;margin-bottom:8px">
+                  ${renderOnHandPicker('Medication')}
                   <div class="form-grid">
                     <div class="field"><label>Date</label><input class="input" type="date" id="imDate" value="${todayStr()}" /></div>
                     <div class="field"><label>Time</label><input class="input" type="time" id="imTime" /></div>
@@ -1945,6 +2115,7 @@
                   <button type="button" class="btn btn-outline btn-sm" onclick="toggleInlineMedForm()">+ Log Medication</button>
                 </div>
                 <div id="inlineMedForm" class="hidden" style="background:#FFF;padding:10px;border:1px solid var(--tan-border);border-radius:8px;margin-bottom:8px">
+                  ${renderOnHandPicker('Medication')}
                   <div class="form-grid">
                     <div class="field"><label>Date</label><input class="input" type="date" id="imDate" value="${todayStr()}" /></div>
                     <div class="field"><label>Time</label><input class="input" type="time" id="imTime" /></div>
@@ -2198,6 +2369,7 @@
             </div>
 
             <div class="batch-pane ${tab==='wormer'?'':'hidden'}" data-pane="wormer">
+              ${renderOnHandPicker('Wormer')}
               <div class="form-grid">
                 <div class="field"><label>Wormer</label><input class="input" name="wormName" list="wormerSuggestions" placeholder="Ivermectin Pour-On" /></div>
                 <div class="field"><label>Date</label><input class="input" type="date" name="wormDate" value="${todayStr()}" /></div>
@@ -2207,6 +2379,7 @@
             </div>
 
             <div class="batch-pane ${tab==='med'?'':'hidden'}" data-pane="med">
+              ${renderOnHandPicker('Medication')}
               <div class="form-grid">
                 <div class="field"><label>Medication</label><input class="input" name="medName" list="medSuggestions" placeholder="LA-200" /></div>
                 <div class="field"><label>Date</label><input class="input" type="date" name="medDate" value="${todayStr()}" /></div>
@@ -2509,7 +2682,7 @@
             lo: Math.round(data.daily.temperature_2m_min[i]), rain: data.daily.precipitation_probability_max[i] || 0
           }));
         } catch {
-          weatherCache[p.id] = 'error'; // never show made-up numbers
+          weatherCache[p.id] = 'error';
         }
       }
       render();
@@ -2525,16 +2698,15 @@
     }
     function medRowHtml(m) {
       return `
-                  <div class="flex items-center justify-between small" id="medrow-${m.id}" style="padding:5px 0;border-bottom:1px solid #EFE8DC">
-                    <span><strong>${esc(m.name)}</strong> &middot; ${esc(m.date)} ${esc(m.time||'')} &middot; ${esc(m.cause||'')} (${fmtMoney(m.price)})</span>
-                    <button type="button" class="btn btn-danger btn-sm" onclick="deleteInlineMedication('${m.id}')">✕</button>
-                  </div>`;
+        <div class="flex items-center justify-between small" id="medrow-${m.id}" style="padding:5px 0;border-bottom:1px solid #EFE8DC">
+          <span><strong>${esc(m.name)}</strong> &middot; ${esc(m.date)} ${esc(m.time||'')} &middot; ${esc(m.cause||'')} (${fmtMoney(m.price)})</span>
+          <button type="button" class="btn btn-danger btn-sm" onclick="deleteInlineMedication('${m.id}')">✕</button>
+        </div>`;
     }
     function bumpMedCount(delta) {
       const el = document.getElementById('medCount');
       if (el) el.textContent = Math.max(0, Number(el.textContent || 0) + delta);
     }
-    // Adds the medication in place so anything typed in the open animal/calf form is kept
     function saveInlineMedication(animalType, animalId) {
       const name = document.getElementById('imName')?.value.trim();
       if (!name) return showToast('Enter a medication name.');
@@ -2628,6 +2800,7 @@
       openModal(h.id ? `Edit ${h.kind}` : `Add ${h.kind}`, `
         <form onsubmit="saveHealth(event, '${h.id}')">
           <div class="modal-body">
+            ${(h.kind === 'Medication' || h.kind === 'Wormer') ? renderOnHandPicker(h.kind) : ''}
             <div class="form-grid">
               <div class="field">
                 <label>Animal</label>
@@ -2746,7 +2919,7 @@
     }
 
     // ============================================================
-    // EXPENSES
+    // EXPENSES & ON-HAND MEDICATION/WORMER INVENTORY
     // ============================================================
     function renderExpenses() {
       const totals = {};
@@ -2759,7 +2932,7 @@
         <div class="page-header">
           <div>
             <h1 class="page-title">Ranch Expenses</h1>
-            <p class="page-sub">Track Day Work, Pasture Lease (AUM), Supplement, Feed, and Miscellaneous costs.</p>
+            <p class="page-sub">Track Day Work, Pasture Lease (AUM), Supplement, Feed, Miscellaneous, and On-Hand Med/Wormer Inventory.</p>
           </div>
           <button class="btn btn-primary no-print" onclick="openExpenseModal()">+ Add Expense</button>
         </div>
@@ -2790,6 +2963,8 @@
             </tbody>
           </table>
         </div>
+
+        ${renderMedInventoryCard()}
       `;
     }
 
@@ -2866,6 +3041,308 @@
     }
 
     // ============================================================
+    // MEDICATION & WORMER ON-HAND INVENTORY (COST PER HEAD)
+    // ============================================================
+    function getMedPerMl(bottle) {
+      const price = Number(bottle?.bottlePrice) || 0;
+      const size = Number(bottle?.bottleSize) || 0;
+      return size > 0 ? price / size : 0;
+    }
+
+    function renderMedInventoryCard() {
+      const meds = state.medInventory || [];
+      const totalSpend = meds.reduce((s, m) => s + (Number(m.bottlePrice) || 0), 0);
+      const totalMl = meds.reduce((s, m) => s + (Number(m.bottleSize) || 0), 0);
+
+      return `
+        <div class="card mt-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <div>
+              <div class="section-title" style="margin:0">Medications &amp; Wormer On-Hand Inventory</div>
+              <div class="small muted">Track bottles to auto-calculate exact cost per head (mL × $/mL)</div>
+            </div>
+            <div class="flex gap-2">
+              <span class="badge b-sky">Spend: ${fmtMoney(totalSpend)}</span>
+              <span class="badge b-green">${totalMl.toLocaleString()} mL total</span>
+            </div>
+          </div>
+
+          <form onsubmit="saveMedBottle(event)" class="mb-3">
+            <input type="hidden" id="mi-id" />
+            <div class="form-grid">
+              <div class="field">
+                <label>Category</label>
+                <select class="select" id="mi-category">
+                  <option value="Medication">Medication</option>
+                  <option value="Wormer">Wormer</option>
+                </select>
+              </div>
+              <div class="field"><label>Product Name *</label><input class="input" id="mi-name" required placeholder="Draxxin, Ivermectin..." /></div>
+              <div class="field"><label>Date Purchased</label><input class="input" type="date" id="mi-date" value="${todayStr()}" /></div>
+              <div class="field"><label>Bottle Price ($) *</label><input class="input" type="number" step="0.01" id="mi-price" required oninput="updateBottleLiveRate()" /></div>
+              <div class="field"><label>Bottle Size (mL) *</label><input class="input" type="number" step="0.1" id="mi-size" required oninput="updateBottleLiveRate()" /></div>
+              <div class="field"><label>Notes</label><input class="input" id="mi-notes" placeholder="Lot #, exp date..." /></div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mt-2">
+              <span class="badge b-teal" id="mi-live-rate">$/mL: $0.0000</span>
+              <div class="flex gap-2">
+                <button type="button" class="btn btn-outline btn-sm hidden" id="mi-cancel-btn" onclick="resetMedBottleForm()">Cancel</button>
+                <button type="submit" class="btn btn-primary btn-sm" id="mi-submit-btn">+ Add Bottle</button>
+              </div>
+            </div>
+          </form>
+
+          <div class="table-wrap" style="box-shadow:none; border:1px solid var(--tan-border);">
+            <table>
+              <thead><tr><th>Category</th><th>Product</th><th>Price</th><th>Size (mL)</th><th>$/mL</th><th>Date</th><th class="no-print">Actions</th></tr></thead>
+              <tbody>
+                ${meds.length ? meds.map(m => `
+                  <tr>
+                    <td><span class="badge ${m.category==='Wormer'?'b-amber':'b-sky'}">${esc(m.category)}</span></td>
+                    <td class="small bold">${esc(m.productName)}</td>
+                    <td class="small">${fmtMoney(m.bottlePrice)}</td>
+                    <td class="small">${num(m.bottleSize)} mL</td>
+                    <td class="small bold">$${getMedPerMl(m).toFixed(4)}</td>
+                    <td class="small muted">${esc(m.datePurchased || '')}</td>
+                    <td class="no-print">
+                      <div class="flex gap-2">
+                        <button type="button" class="btn btn-outline btn-sm" onclick="editMedBottle('${m.id}')">Edit</button>
+                        <button type="button" class="btn btn-danger btn-sm" onclick="deleteMedBottle('${m.id}')">✕</button>
+                      </div>
+                    </td>
+                  </tr>`).join('') : `<tr><td colspan="7" class="empty">No bottles on hand yet.</td></tr>`}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function updateBottleLiveRate() {
+      const p = Number(document.getElementById('mi-price')?.value) || 0;
+      const s = Number(document.getElementById('mi-size')?.value) || 0;
+      const el = document.getElementById('mi-live-rate');
+      if (el) el.textContent = `$/mL: $${(s > 0 ? p / s : 0).toFixed(4)}`;
+    }
+
+    function saveMedBottle(e) {
+      e.preventDefault();
+      if (!Array.isArray(state.medInventory)) state.medInventory = [];
+      const id = document.getElementById('mi-id').value;
+      const rec = {
+        id: id || uid('mi'),
+        category: document.getElementById('mi-category').value,
+        productName: document.getElementById('mi-name').value.trim(),
+        datePurchased: document.getElementById('mi-date').value || todayStr(),
+        bottlePrice: Number(document.getElementById('mi-price').value) || 0,
+        bottleSize: Number(document.getElementById('mi-size').value) || 0,
+        notes: document.getElementById('mi-notes').value.trim()
+      };
+      if (id) {
+        const idx = state.medInventory.findIndex(x => x.id === id);
+        if (idx >= 0) state.medInventory[idx] = rec;
+      } else {
+        state.medInventory.push(rec);
+      }
+      saveState();
+      render();
+      showToast(id ? 'Bottle updated.' : 'Bottle added to inventory.');
+    }
+
+    function editMedBottle(id) {
+      const m = (state.medInventory || []).find(x => x.id === id);
+      if (!m) return;
+      document.getElementById('mi-id').value = m.id;
+      document.getElementById('mi-category').value = m.category || 'Medication';
+      document.getElementById('mi-name').value = m.productName || '';
+      document.getElementById('mi-date').value = m.datePurchased || todayStr();
+      document.getElementById('mi-price').value = m.bottlePrice || '';
+      document.getElementById('mi-size').value = m.bottleSize || '';
+      document.getElementById('mi-notes').value = m.notes || '';
+      document.getElementById('mi-submit-btn').textContent = 'Save Changes';
+      document.getElementById('mi-cancel-btn').classList.remove('hidden');
+      updateBottleLiveRate();
+      document.getElementById('mi-name')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function resetMedBottleForm() {
+      ['mi-id','mi-name','mi-price','mi-size','mi-notes'].forEach(i => { const el = document.getElementById(i); if (el) el.value = ''; });
+      const d = document.getElementById('mi-date'); if (d) d.value = todayStr();
+      document.getElementById('mi-submit-btn').textContent = '+ Add Bottle';
+      document.getElementById('mi-cancel-btn').classList.add('hidden');
+      updateBottleLiveRate();
+    }
+
+    function deleteMedBottle(id) {
+      confirmDelete('Delete this bottle from on-hand inventory?', () => {
+        state.medInventory = (state.medInventory || []).filter(m => m.id !== id);
+        saveState();
+        render();
+        showToast('Bottle deleted.');
+      });
+    }
+
+    function renderOnHandPicker(category = '') {
+      const list = (state.medInventory || []).filter(m => !category || m.category === category);
+      const opts = list.map(m => `<option value="${m.id}">${esc(m.productName)} ($${getMedPerMl(m).toFixed(4)}/mL)</option>`).join('');
+      return `
+        <div class="inv-inline-pull">
+          <select class="select" style="flex:1; min-width:180px;" id="oh-bottle-sel" onchange="applyOnHandCost()">
+            <option value="">-- Pull from On-Hand Inventory --</option>
+            ${opts}
+          </select>
+          <input class="input" type="number" step="0.1" min="0" id="oh-ml-used" placeholder="mL / head" style="width:110px;" oninput="applyOnHandCost()" />
+        </div>`;
+    }
+
+    function applyOnHandCost() {
+      const bottleId = document.getElementById('oh-bottle-sel')?.value;
+      const ml = Number(document.getElementById('oh-ml-used')?.value) || 0;
+      const bottle = (state.medInventory || []).find(m => m.id === bottleId);
+      if (!bottle) return;
+      const nameEl = document.querySelector('#modalContent input[name="name"], #modalContent input[name="medName"], #modalContent input[name="wormName"], #imName');
+      const priceEl = document.querySelector('#modalContent input[name="price"], #modalContent input[name="medPrice"], #modalContent input[name="wormPrice"], #imPrice');
+      if (nameEl) nameEl.value = bottle.productName;
+      if (priceEl && ml > 0) priceEl.value = (ml * getMedPerMl(bottle)).toFixed(2);
+    }
+
+    // ============================================================
+    // DAILY HERD CHECK
+    // ============================================================
+    function openDailyCheck() {
+      if (!Array.isArray(state.dailyChecks)) state.dailyChecks = [];
+      const dateInput = document.getElementById('dc-date');
+      if (dateInput && !dateInput.value) dateInput.value = todayStr();
+      document.getElementById('daily-check-modal').style.display = 'block';
+      renderDailyCheckList();
+    }
+
+    function closeDailyCheck() {
+      document.getElementById('daily-check-modal').style.display = 'none';
+    }
+
+    function getActiveAnimalsForCheck() {
+      return (state.animals || []).filter(a => !a.sold && !a.salvage && !a.deathLoss);
+    }
+
+    function renderDailyCheckList() {
+      const dateStr = document.getElementById('dc-date').value || todayStr();
+      const existing = (state.dailyChecks || []).filter(c => c.date === dateStr);
+      dcWorkingMap = {};
+      existing.forEach(c => {
+        dcWorkingMap[c.animalId] = { seen: !!c.seen, notes: c.notes || '' };
+      });
+
+      const active = getActiveAnimalsForCheck();
+      const grouped = {};
+      active.forEach(a => {
+        const pName = getPastureName(a.pastureId);
+        if (!grouped[pName]) grouped[pName] = [];
+        grouped[pName].push(a);
+      });
+
+      const container = document.getElementById('dc-list');
+      if (!active.length) {
+        container.innerHTML = '<div class="card empty">No active animals found.</div>';
+        updateDailyCheckSummary();
+        return;
+      }
+
+      container.innerHTML = Object.keys(grouped).sort((a, b) => a.localeCompare(b)).map(pName => {
+        const animals = grouped[pName].sort(sortByTagNumber);
+        const rows = animals.map(a => {
+          const entry = dcWorkingMap[a.id] || { seen: false, notes: '' };
+          return `
+            <div class="dc-row">
+              <label class="dc-check-label">
+                <input type="checkbox" ${entry.seen ? 'checked' : ''} onchange="toggleDailyCheckAnimal('${esc(a.id)}', this.checked)" />
+                <span class="tag-chip tag-${esc(a.earTagColor)}">#${esc(a.earTagNumber)}</span>
+                <span class="small muted">${esc(a.sex)}</span>
+              </label>
+              <input type="text" class="input" style="flex:1; min-width:180px;" placeholder="Notes (e.g., limping, close to calving)"
+                value="${esc(entry.notes)}" oninput="updateDailyCheckNote('${esc(a.id)}', this.value)" />
+            </div>`;
+        }).join('');
+
+        return `
+          <div class="dc-pasture-card">
+            <div class="dc-pasture-header">
+              <strong>${esc(pName)} (${animals.length})</strong>
+              <button type="button" class="btn btn-sm" style="background:rgba(255,255,255,0.2); color:#fff; border:1px solid rgba(255,255,255,0.4);"
+                onclick="markPastureSeen('${esc(pName)}')">Mark Pasture Seen</button>
+            </div>
+            ${rows}
+          </div>`;
+      }).join('');
+
+      updateDailyCheckSummary();
+    }
+
+    function toggleDailyCheckAnimal(animalId, checked) {
+      if (!dcWorkingMap[animalId]) dcWorkingMap[animalId] = { seen: false, notes: '' };
+      dcWorkingMap[animalId].seen = !!checked;
+      updateDailyCheckSummary();
+    }
+
+    function updateDailyCheckNote(animalId, text) {
+      if (!dcWorkingMap[animalId]) dcWorkingMap[animalId] = { seen: false, notes: '' };
+      dcWorkingMap[animalId].notes = text;
+    }
+
+    function markPastureSeen(pastureName) {
+      getActiveAnimalsForCheck().forEach(a => {
+        if (getPastureName(a.pastureId) === pastureName) {
+          if (!dcWorkingMap[a.id]) dcWorkingMap[a.id] = { seen: false, notes: '' };
+          dcWorkingMap[a.id].seen = true;
+        }
+      });
+      persistDailyCheckWorking(document.getElementById('dc-date').value || todayStr());
+      renderDailyCheckList();
+    }
+
+    function markAllDailyCheck(val) {
+      getActiveAnimalsForCheck().forEach(a => {
+        if (!dcWorkingMap[a.id]) dcWorkingMap[a.id] = { seen: false, notes: '' };
+        dcWorkingMap[a.id].seen = !!val;
+      });
+      persistDailyCheckWorking(document.getElementById('dc-date').value || todayStr());
+      renderDailyCheckList();
+    }
+
+    function updateDailyCheckSummary() {
+      const active = getActiveAnimalsForCheck();
+      const seen = active.filter(a => dcWorkingMap[a.id] && dcWorkingMap[a.id].seen).length;
+      const el = document.getElementById('dc-summary');
+      if (el) el.textContent = `${seen} / ${active.length} seen`;
+    }
+
+    function persistDailyCheckWorking(dateStr) {
+      if (!Array.isArray(state.dailyChecks)) state.dailyChecks = [];
+      state.dailyChecks = state.dailyChecks.filter(c => c.date !== dateStr);
+      getActiveAnimalsForCheck().forEach(a => {
+        const entry = dcWorkingMap[a.id] || { seen: false, notes: '' };
+        state.dailyChecks.push({
+          id: `dc_${dateStr}_${a.id}`,
+          date: dateStr,
+          pasture: getPastureName(a.pastureId),
+          animalId: a.id,
+          earTagColor: a.earTagColor || '',
+          earTagNumber: a.earTagNumber || '',
+          seen: !!entry.seen,
+          notes: entry.notes || ''
+        });
+      });
+    }
+
+    function saveDailyCheck() {
+      const dateStr = document.getElementById('dc-date').value || todayStr();
+      persistDailyCheckWorking(dateStr);
+      saveState();
+      showToast(`Daily check saved for ${dateStr}`);
+      closeDailyCheck();
+    }
+
+    // ============================================================
     // BACKUP, RESTORE, EXCEL & GOOGLE SHEETS
     // ============================================================
     function exportJsonBackup() {
@@ -2888,8 +3365,9 @@
       reader.onload = ev => {
         try {
           const data = JSON.parse(ev.target.result);
-          if (!data || !Array.isArray(data.animals)) throw new Error('Invalid format');
-          confirmDelete(`Restore backup with ${data.animals.length} animals and ${(data.calves||[]).length} calves? This replaces what is on this phone now.`, () => {
+          if (!data || (!Array.isArray(data.animals) && !Array.isArray(data.herd))) throw new Error('Invalid format');
+          const count = (data.animals || data.herd || []).length;
+          confirmDelete(`Restore backup with ${count} animals and ${(data.calves||[]).length} calves? This replaces what is on this phone now.`, () => {
             state = normalizeState(data);
             closeModal();
             selectedHerdIds.clear();
@@ -2952,9 +3430,11 @@ function doPost(e) {
   try {
     const raw = e && e.postData && e.postData.contents ? e.postData.contents : '{}';
     const data = JSON.parse(raw);
-    if (!data || !Array.isArray(data.animals)) {
+    const herdList = Array.isArray(data.animals) ? data.animals : (Array.isArray(data.herd) ? data.herd : null);
+    if (!data || !herdList) {
       return jsonOut_({ ok: false, error: 'Missing animals array in payload' });
     }
+    data.animals = herdList;
     writeCanonicalJson_(data);
     rebuildReadableTabs_(data);
     return jsonOut_({ ok: true, lastSynced: new Date().toISOString() });
@@ -2970,10 +3450,9 @@ function jsonOut_(obj) {
 function readCanonicalJson_() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const sh = ss.getSheetByName(SHEET_DATA);
-  if (!sh) return { ok: true, empty: true, animals: [], calves: [], pastures: [], health: [], expenses: [], beefSales: [], pastureMovements: [] };
-  const lastRow = sh.getLastRow();
-  if (lastRow < 2) return { ok: true, empty: true, animals: [], calves: [], pastures: [], health: [], expenses: [], beefSales: [], pastureMovements: [] };
-  const chunks = sh.getRange(2, 2, lastRow - 1, 1).getValues().map(r => r[0] || '').join('');
+  const empty = { ok: true, empty: true, animals: [], calves: [], pastures: [], health: [], expenses: [], beefSales: [], pastureMovements: [], dailyChecks: [], medInventory: [] };
+  if (!sh || sh.getLastRow() < 2) return empty;
+  const chunks = sh.getRange(2, 2, sh.getLastRow() - 1, 1).getValues().map(r => r[0] || '').join('');
   try { return JSON.parse(chunks); } catch (e) { return { ok: false, error: 'Corrupt Data tab JSON: ' + e }; }
 }
 
@@ -2995,7 +3474,6 @@ function writeTable_(ss, name, headers, rows) {
   sh.clearContents();
   sh.getRange(1, 1, 1, headers.length).setValues([headers]).setFontWeight('bold');
   if (rows.length) {
-    // Keep exact column alignment — empty strings stay in place, no shifting
     const safeRows = rows.map(r => headers.map((_, idx) => r[idx] === undefined || r[idx] === null ? '' : r[idx]));
     sh.getRange(2, 1, safeRows.length, headers.length).setValues(safeRows);
   }
@@ -3035,6 +3513,17 @@ function rebuildReadableTabs_(d) {
   writeTable_(ss, 'Beef_Sales', ['id','date','earTagColor','earTagNumber','sex','price','notes'],
     (d.beefSales || []).map(b => [b.id,b.date||'',b.earTagColor||'',b.earTagNumber||'',b.sex||'',b.price||0,b.notes||''])
   );
+
+  writeTable_(ss, 'Med_Inventory', ['id','category','productName','datePurchased','bottlePrice','bottleSizeMl','pricePerMl','notes'],
+    (d.medInventory || []).map(m => {
+      const pr = Number(m.bottlePrice)||0, sz = Number(m.bottleSize)||0;
+      return [m.id||'',m.category||'',m.productName||'',m.datePurchased||'',pr,sz,sz>0?(pr/sz).toFixed(4):0,m.notes||''];
+    })
+  );
+
+  writeTable_(ss, 'Daily_Checks', ['id','date','pasture','animalId','earTagColor','earTagNumber','seen','notes'],
+    (d.dailyChecks || []).map(chk => [chk.id||'',chk.date||'',chk.pasture||'',chk.animalId||'',chk.earTagColor||'',chk.earTagNumber||'',chk.seen?'Yes':'No',chk.notes||''])
+  );
 }`;
 
     function copyTextFallback(text) {
@@ -3065,6 +3554,7 @@ function rebuildReadableTabs_(d) {
       setSheetsUrl(url);
       saveSheetsMeta({ autoSync });
       showToast(url ? 'Sheets URL saved in this browser.' : 'Sheets URL cleared.');
+      showStartupPullWarning();
       openSheetsModal();
     }
 
@@ -3103,7 +3593,6 @@ function rebuildReadableTabs_(d) {
       if (!url) { if (!silent) showToast('Save your Apps Script /exec URL first.'); return; }
       syncStatus = 'busy'; syncErrorMsg = ''; updateSyncDots();
       try {
-        // Send a photo-free copy so Sheet cells stay lean and fast
         const lean = {
           ...state,
           animals: state.animals.map(a => ({ ...a, photo: '', bullRegPhoto: '' })),
@@ -3151,7 +3640,7 @@ function rebuildReadableTabs_(d) {
             ${syncStatus==='err' && syncErrorMsg ? `<div class="small mt-2" style="color:var(--red)"><strong>Last error:</strong> ${esc(syncErrorMsg)} (Tip: if Safari shows "Sorry, unable to open the file", test the URL in a Private tab first.)</div>` : ''}
             <details class="mt-3">
               <summary class="small bold" style="cursor:pointer;color:var(--slate)">Show single-source-of-truth Apps Script (Code.gs)</summary>
-              <p class="small muted mt-2 mb-2">Fixes split-tab conflicts &amp; column shifting by keeping canonical JSON in <code>Data</code> and rebuilding aligned <code>Herd</code>, <code>Calves</code>, <code>Pastures</code>, <code>PastureMovements</code>, <code>Health</code>, <code>Expenses</code>, and <code>Beef_Sales</code> tabs.</p>
+              <p class="small muted mt-2 mb-2">Keeps canonical JSON in <code>Data</code> and rebuilds aligned <code>Herd</code>, <code>Calves</code>, <code>Pastures</code>, <code>PastureMovements</code>, <code>Health</code>, <code>Expenses</code>, <code>Beef_Sales</code>, <code>Med_Inventory</code>, and <code>Daily_Checks</code> tabs.</p>
               <div class="code-box">${esc(APPS_SCRIPT_CODE)}</div>
               <button type="button" class="btn btn-outline btn-sm mt-2" onclick="copyAppsScriptCode()">📋 Copy Apps Script Code</button>
             </details>
@@ -3187,7 +3676,6 @@ function rebuildReadableTabs_(d) {
     function tagLabel(x) { return x ? `${x.earTagColor} #${x.earTagNumber}` : ''; }
     function exportCsv(kind) {
       let rows = [];
-      // Add human-readable columns next to the internal ids so the sheet makes sense in Excel
       if (kind === 'herd') rows = state.animals.slice().sort(sortByTagNumber).map(a => ({
         tag: tagLabel(a), pasture: a.pastureId ? getPastureName(a.pastureId) : '',
         status: a.deathLoss ? 'Death Loss' : a.sold ? 'Sold' : a.salvage ? 'Salvage' : a.isDry ? 'Dry' : 'Active',
@@ -3210,7 +3698,7 @@ function rebuildReadableTabs_(d) {
         if (Array.isArray(v)) v = v.map(x => typeof x === 'object' ? Object.values(x).join(' ') : x).join('; ');
         else if (v && typeof v === 'object') v = JSON.stringify(v);
         v = String(v ?? '');
-        if (/^[=+\-@]/.test(v) && !/^-?\d/.test(v)) v = "'" + v; // stop spreadsheet formula injection
+        if (/^[=+\-@]/.test(v) && !/^-?\d/.test(v)) v = "'" + v;
         return `"${v.replace(/"/g, '""')}"`;
       };
       const csv = [keys.join(','), ...rows.map(r => keys.map(k => cell(r[k])).join(','))].join('\r\n');
@@ -3230,6 +3718,7 @@ function rebuildReadableTabs_(d) {
     document.getElementById('sidebarLogo').innerHTML = EMBEDDED_LOGO_SVG;
     document.getElementById('mobileLogo').innerHTML = EMBEDDED_LOGO_SVG;
     updateSyncDots();
+    showStartupPullWarning();
     render();
   </script>
 </body>
